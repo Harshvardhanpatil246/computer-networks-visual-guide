@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 17: Transmission Media (wired vs wireless) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 17</h4>
+    <a href="#media">1. What is a transmission medium?</a>
+    <a href="#twisted">2. Twisted pair cable</a>
+    <a href="#coax">3. Coaxial cable</a>
+    <a href="#fibre">4. Fibre-optic cable</a>
+    <a href="#terms">5. Attenuation, noise, bandwidth</a>
+    <a href="#wireless">6. Radio, microwave, infrared</a>
+    <a href="#wifi">7. Wi-Fi: 2.4 GHz vs 5 GHz</a>
+    <a href="#differences">8. Comparison tables</a>
+    <a href="#choose">9. Choosing the right medium</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 17: Transmission Media (wired vs wireless)</h1>
+      <p class="oneliner">In one line: a <b>transmission medium</b> is the <b>physical path</b> a signal travels on, from sender to receiver. <b>Guided (wired)</b> media keep the signal in a cable: <b>twisted pair, coaxial, fibre optic</b>. <b>Unguided (wireless)</b> media send it through air or space: <b>radio waves, microwaves, infrared</b>.</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 1 named the <b>medium</b> as one of the parts of every network. Lesson 6 put it under the <b>Physical layer</b> (layer 1), which turns bits into signals. Lesson 16 gave us the <b>repeater</b>, which fixes weak signals on long cables.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: <b>low for company technical interviews</b>. None of the fresher lists we checked put transmission media among the most-asked topics, and the mass-recruiter topic lists don't mention it. But it is <b>common in MCQ rounds and in government/bank exams</b> (IBPS SO lists "Data Communication"), and prep lists do ask short questions: "types of transmission media", "why are wires twisted?", "advantages of fibre", "maximum UTP length", "straight-through vs crossover". Learn the <b>two categories, the three cables, the three wireless types and the key terms</b>; skip deep physics.</div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What are the categories of Transmission media?" (IndiaBIX Q41) · "What are the types of Transmission media?" (IndiaBIX Q94) · "What is the purpose of cables being shielded and having twisted pairs?" (Guru99 Q31) · "What advantages does fiber optics have over other media?" (Guru99 Q63) · "What is the maximum length allowed for a UTP cable?" (Guru99 Q10) · "Tell us about UTP cable." (Simplilearn) · "When do you Need a Crossover Cable?" (Tecmint Q16) · "What is bandwidth?" (Unstop Q20, IndiaBIX Q93) · "Tell us the maximum segment length of the 100Base-FX network." (Simplilearn; also Guru99 Q100).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="media">
+      <h2>1. What is a transmission medium? Guided vs unguided <span class="pill must">🔴 Know the two categories</span></h2>
+      <p class="sub"><b>Why:</b> bits are just 1s and 0s inside a computer. To reach another device they must travel as a <b>signal</b> (an electric pulse, a flash of light, or a radio wave) over some <b>physical path</b>. That path is the <b>transmission medium</b>. It belongs to the <b>Physical layer</b> (layer 1) part of the picture: the Physical layer decides how bits become signals on it. Some textbooks place the medium itself just <b>below</b> layer 1 and jokingly call it "layer 0"; either way, it is the bottom of the stack.</p>
+      <div data-scene="overview"></div>
+      <table>
+        <tr><th></th><th>Guided (wired, bounded)</th><th>Unguided (wireless, unbounded)</th></tr>
+        <tr><td>Signal travels</td><td>Inside a physical cable</td><td>Through air, water or space</td></tr>
+        <tr><td>Signal form</td><td>Electric current (copper) or light (fibre)</td><td>Electromagnetic waves</td></tr>
+        <tr><td>Types</td><td><b>Twisted pair, coaxial, fibre optic</b></td><td><b>Radio waves, microwaves, infrared</b></td></tr>
+        <tr><td>Everyday example</td><td>Ethernet cable to your PC, cable TV wire, home fibre</td><td>Wi-Fi, mobile data, Bluetooth, TV remote</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="twisted">
+      <h2>2. Twisted pair cable (the Ethernet cable) <span class="pill imp">🟡 Most likely to be asked</span></h2>
+      <p class="sub">Copper wires twisted together in <b>pairs</b>. A normal Ethernet cable has <b>4 pairs = 8 wires</b>. It is the cable that plugs into your laptop's or PC's Ethernet port.</p>
+      <div data-scene="twisted"></div>
+      <div class="explain">
+        <p><b>Why twist the wires?</b> Nearby motors, power cables and other pairs create <b>electromagnetic interference (EMI)</b>: unwanted electrical noise. If the two wires of a pair ran straight, the nearer wire would pick up more noise. Twisting makes each wire swap places again and again, so <b>both wires pick up about the same noise</b>. The receiver reads the <b>difference</b> between the two wires, so the equal noise <b>cancels out</b>. Twisting also reduces <b>crosstalk</b>: signal leaking from one pair into a neighbouring pair. Pairs in one cable use different twist rates for the same reason.</p>
+      </div>
+      <table>
+        <tr><th></th><th>UTP (Unshielded Twisted Pair)</th><th>STP (Shielded Twisted Pair)</th></tr>
+        <tr><td>Shield</td><td>None, just plastic insulation and an outer jacket</td><td>Foil or braided metal around the pairs and/or the whole cable</td></tr>
+        <tr><td>Noise protection</td><td>Good (from twisting alone)</td><td>Better (twisting + shield)</td></tr>
+        <tr><td>Cost, handling</td><td>Cheaper, thinner, easier to install</td><td>Costlier, stiffer, shield must be grounded</td></tr>
+        <tr><td>Used in</td><td><b>Most home and office Ethernet</b>, telephone lines</td><td>Factories, near heavy machinery, high-EMI places</td></tr>
+      </table>
+      <h3>Categories ("Cat") and typical speeds <span class="pill aware">🟢</span></h3>
+      <table>
+        <tr><th>Category</th><th>Frequency it is rated for</th><th>Typical Ethernet speed</th><th>Max length</th></tr>
+        <tr><td><b>Cat5e</b></td><td>100 MHz</td><td><b>1 Gbps</b> (up to 2.5 Gbps)</td><td>100 m</td></tr>
+        <tr><td><b>Cat6</b></td><td>250 MHz</td><td>1 Gbps at 100 m; <b>10 Gbps only up to 55 m</b></td><td>100 m (55 m for 10 Gbps)</td></tr>
+        <tr><td><b>Cat6a</b></td><td>500 MHz</td><td><b>10 Gbps</b></td><td>100 m</td></tr>
+      </table>
+      <ul>
+        <li><b>100 m</b> per cable run (usually 90 m fixed cable + 10 m patch cords). Longer runs need a switch or repeater in between (Lesson 16).</li>
+        <li><b>Sources differ</b> on the Cat6 10 Gbps distance: 55 m is the common figure; some guidance gives 37–55 m depending on how much crosstalk there is. Speeds also depend on the devices at both ends. Say "about 55 m" if asked.</li>
+        <li><b>Connector:</b> <b>RJ-45</b> (8 pins) for Ethernet. The smaller <b>RJ-11</b> is used for telephone cables.</li>
+        <li><span class="pill aware">🟢</span> <b>Straight-through vs crossover:</b> a straight-through cable connects <b>different</b> devices (PC → switch). A crossover cable swaps the send and receive wires to connect <b>similar</b> devices directly (PC → PC). Today most ports support <b>Auto-MDI-X</b> and fix this automatically, so a normal straight-through cable works almost everywhere.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="coax">
+      <h2>3. Coaxial cable <span class="pill aware">🟢 Awareness</span></h2>
+      <pre style="background:var(--bg2);padding:12px;border-radius:10px;overflow:auto">  ┌─ outer plastic jacket
+  │ ┌─ metal braid / foil shield   (blocks outside noise)
+  │ │ ┌─ insulating layer (dielectric)
+  │ │ │ ┌─ central copper conductor  (carries the signal)
+  ▼ ▼ ▼ ▼
+ ( ( ( ● ) ) )     one conductor in the centre, shield around it: "co-axial" = same axis</pre>
+      <ul>
+        <li><b>Structure:</b> a single copper conductor in the centre, an insulating layer, a metal shield, and an outer jacket. The shield gives it good protection from interference.</li>
+        <li><b>Used for:</b> <b>cable TV</b> and <b>cable broadband</b> (internet over the cable-TV line), CCTV cameras. <b>Older Ethernet</b> (10BASE2 "thinnet", 10BASE5 "thicknet") used coax with a <b>bus topology</b> (Lesson 4).</li>
+        <li><b>Today:</b> office LANs no longer use coax; twisted pair and fibre replaced it. Some prep sites answer "Is coax still used in computer networks?" with a flat "No". A better answer: "Not for LANs any more, but cable-internet connections still run over coax."</li>
+        <li>Connectors: <b>BNC</b> (old Ethernet, CCTV), <b>F-type</b> (cable TV).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="fibre">
+      <h2>4. Fibre-optic cable <span class="pill imp">🟡 Know its advantages</span></h2>
+      <p class="sub">Carries data as <b>pulses of light</b> through very thin glass (sometimes plastic) strands. Light on = 1, light off = 0. A laser or LED sends; a light detector receives.</p>
+      <div data-scene="fibre"></div>
+      <ul>
+        <li><b>Structure:</b> <b>core</b> (glass that carries the light) → <b>cladding</b> (glass around the core with a <b>lower refractive index</b>, meaning it bends light less) → protective coating and jacket.</li>
+        <li><b>Total internal reflection:</b> when light inside the core hits the core–cladding boundary at a shallow enough angle (beyond the <i>critical angle</i>), <b>all of it reflects back</b> into the core. So the light zig-zags along the core and stays trapped, even around gentle bends.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Single-mode fibre (SMF)</th><th>Multi-mode fibre (MMF)</th></tr>
+        <tr><td>Core size</td><td>Very thin: about <b>8–10 µm</b></td><td>Wider: <b>50 or 62.5 µm</b></td></tr>
+        <tr><td>Light paths</td><td>One path (one "mode")</td><td>Many paths, which arrive at slightly different times (<b>modal dispersion</b>), so pulses smear</td></tr>
+        <tr><td>Light source</td><td>Laser</td><td>LED or low-cost laser (VCSEL)</td></tr>
+        <tr><td>Distance</td><td><b>Long</b>: 10 km, 40 km and more (undersea cables use it with amplifiers)</td><td><b>Short</b>: hundreds of metres (e.g. 10 Gbps up to about 300–400 m on newer grades)</td></tr>
+        <tr><td>Used in</td><td>ISP and telecom backbones, undersea cables, home fibre (FTTH)</td><td>Inside buildings, campuses, data centres</td></tr>
+      </table>
+      <div class="explain">
+        <p><b>Advantages:</b> very <b>high bandwidth</b>; <b>low attenuation</b>, so <b>long distances</b> without boosting; <b>immune to EMI</b> (light is not affected by electrical noise, so it can run next to power lines); hard to tap secretly; thin and light. <b>Disadvantages:</b> costlier to install, fragile (must not be bent sharply), joining (splicing) needs special tools and skill.</p>
+        <p><b>Where you meet it:</b> <b>FTTH</b> (Fibre To The Home): the fibre plan at home ends in a small box (often called an <b>ONT</b>) that turns light into Ethernet and Wi-Fi. <b>Undersea cables</b> made of fibre join countries and carry most international internet traffic: see them on the <a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TeleGeography Submarine Cable Map</a> (from Lessons 1 and 2).</p>
+      </div>
+    </section>
+
+    <section class="block" id="terms">
+      <h2>5. Key terms: attenuation, noise, interference, bandwidth <span class="pill imp">🟡 Common MCQ words</span></h2>
+      <div data-scene="atten"></div>
+      <table>
+        <tr><th>Term</th><th>Meaning in simple words</th><th>Example / fix</th></tr>
+        <tr><td><b>Attenuation</b></td><td>The signal gets <b>weaker</b> as it travels (loss of energy). Measured in decibels (dB).</td><td>Fix: keep cables within their maximum length; use <b>repeaters</b> or amplifiers (Lesson 16). Fibre has the lowest attenuation.</td></tr>
+        <tr><td><b>Noise</b></td><td><b>Unwanted</b> signal added on the way (from heat, other cables, interference).</td><td>Too much noise compared with the signal → bits read wrongly.</td></tr>
+        <tr><td><b>Interference / EMI</b></td><td>Noise caused by other electrical or radio sources (motors, power lines, microwave ovens, other Wi-Fi).</td><td>Fix: twisting, shielding (STP, coax), or fibre.</td></tr>
+        <tr><td><b>Crosstalk</b></td><td>Signal from one wire pair leaking into a neighbouring pair.</td><td>Fix: twisting, different twist rates, shielding.</td></tr>
+        <tr><td><b>Bandwidth</b></td><td>The <b>maximum</b> amount of data a medium/link can carry per second (in networking, bits per second). In physics, the range of frequencies (Hz).</td><td>Fibre &gt; copper. A 100 Mbps plan = bandwidth.</td></tr>
+        <tr><td><b>Throughput</b> 🟢</td><td>The data <b>actually</b> delivered per second; usually lower than bandwidth.</td><td>Congestion, overhead and retransmissions lower it.</td></tr>
+        <tr><td><b>Latency</b> 🟢</td><td>The <b>delay</b> for data to travel, in milliseconds. More bandwidth does not mean lower latency.</td><td>Geostationary satellite links have high latency (very long path).</td></tr>
+        <tr><td><b>Line of sight</b></td><td>Sender and receiver must "see" each other in a straight line, with nothing blocking.</td><td>Needed by microwave towers and infrared.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="wireless">
+      <h2>6. Unguided media: radio waves, microwaves, infrared <span class="pill imp">🟡</span></h2>
+      <div data-scene="wireless"></div>
+      <table>
+        <tr><th></th><th>Radio waves</th><th>Microwaves</th><th>Infrared</th></tr>
+        <tr><td>Frequency (textbook ranges*)</td><td>Lowest: about 3 kHz – 1 GHz</td><td>Higher: about 1 – 300 GHz</td><td>Highest: about 300 GHz – 400 THz</td></tr>
+        <tr><td>Direction</td><td><b>Omnidirectional</b> (all directions)</td><td><b>Unidirectional</b>: narrow focused beam</td><td>Directional, short beam</td></tr>
+        <tr><td>Line of sight needed?</td><td>No</td><td><b>Yes</b> (towers must see each other)</td><td><b>Yes</b></td></tr>
+        <tr><td>Through walls?</td><td><b>Yes</b></td><td>Poorly</td><td><b>No</b>, blocked by walls</td></tr>
+        <tr><td>Range</td><td>Long (AM/FM radio covers cities)</td><td>Long: tower to tower (limited by the horizon), and satellites</td><td>Very short (one room)</td></tr>
+        <tr><td>Examples</td><td>FM/AM radio, Wi-Fi, mobile networks, Bluetooth</td><td>Microwave tower links, satellite TV/internet, mobile backhaul</td><td>TV remote, some sensors</td></tr>
+      </table>
+      <div class="explain">
+        <p><b>*Sources differ on the boundaries.</b> The ranges above are the common textbook (Forouzan-style) ones. Other references define microwaves as 300 MHz – 300 GHz and treat them as <b>part of</b> radio waves. By the textbook ranges, Wi-Fi (2.4/5 GHz) and much mobile traffic actually fall in the microwave band, yet most explanations simply say "Wi-Fi uses radio waves". <b>Safe interview answer:</b> "Wi-Fi uses radio waves, in the 2.4, 5 and 6 GHz bands." Don't memorise exact boundaries for interviews; know the <b>pattern</b>: lower frequency → longer range and passes walls; higher frequency → needs line of sight, shorter range, more capacity.</p>
+        <p><b>Satellite</b> <span class="pill aware">🟢</span>: a microwave relay in space. Useful where cables are hard to lay (remote villages, ships, planes, disaster areas). Geostationary satellites sit about 36,000 km up, so the signal path is long and latency is high; newer low-Earth-orbit satellites fly much lower, so their delay is lower.</p>
+      </div>
+    </section>
+
+    <section class="block" id="wifi">
+      <h2>7. Wi-Fi bands: 2.4 GHz vs 5 GHz <span class="pill aware">🟢 Awareness</span></h2>
+      <p class="sub">Your home router often shows two networks, like "Home" and "Home_5G". Here, "5G" means the <b>5 GHz band</b>, not 5G mobile.</p>
+      <table>
+        <tr><th></th><th>2.4 GHz</th><th>5 GHz</th></tr>
+        <tr><td>Range, walls</td><td><b>Longer range</b>, passes walls better</td><td><b>Shorter range</b>, absorbed more by walls</td></tr>
+        <tr><td>Speed</td><td>Lower (narrow channels)</td><td><b>Higher</b> (wider channels allowed)</td></tr>
+        <tr><td>Crowding</td><td>Crowded: few non-overlapping channels; shared with Bluetooth, microwave ovens, neighbours' Wi-Fi</td><td>Many more channels, less interference</td></tr>
+        <tr><td>Use it for</td><td>Far rooms, smart-home devices</td><td>Streaming, video calls, gaming near the router</td></tr>
+      </table>
+      <p>Newer Wi-Fi 6E and Wi-Fi 7 also use a <b>6 GHz</b> band (even more channels, even shorter range). Remember the one-liner: <b>"2.4 GHz = range, 5 GHz = speed."</b></p>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>8. Comparison tables <span class="pill must">🔴 MCQ favourite</span></h2>
+      <h3>8.1 Twisted pair vs coaxial vs fibre optic</h3>
+      <table>
+        <tr><th>Feature</th><th>Twisted pair</th><th>Coaxial</th><th>Fibre optic</th></tr>
+        <tr><td>Carries</td><td>Electric signals (copper)</td><td>Electric signals (copper)</td><td><b>Light</b> (glass)</td></tr>
+        <tr><td>Bandwidth</td><td>Medium (Cat6a: 10 Gbps)</td><td>Medium–high</td><td><b>Highest</b></td></tr>
+        <tr><td>Distance per run</td><td>100 m (Ethernet)</td><td>Hundreds of metres (old Ethernet: 185 m / 500 m)</td><td><b>Kilometres</b> (single-mode)</td></tr>
+        <tr><td>Noise / EMI</td><td>Affected; twisting/shield helps</td><td>Better (shield)</td><td><b>Immune</b></td></tr>
+        <tr><td>Cost</td><td><b>Cheapest</b></td><td>Moderate</td><td>Highest to install</td></tr>
+        <tr><td>Installation</td><td>Easiest</td><td>Moderate (stiffer)</td><td>Hardest (fragile, special tools)</td></tr>
+        <tr><td>Security</td><td>Easier to tap</td><td>Easier to tap</td><td><b>Hard to tap</b></td></tr>
+        <tr><td>Typical use</td><td>Office/home LAN, phone lines</td><td>Cable TV, cable broadband, CCTV</td><td>Backbones, data centres, FTTH, undersea</td></tr>
+      </table>
+      <h3>8.2 Guided vs unguided</h3>
+      <table>
+        <tr><th>Feature</th><th>Guided (wired)</th><th>Unguided (wireless)</th></tr>
+        <tr><td>Path</td><td>Physical cable</td><td>Air / space</td></tr>
+        <tr><td>Speed, reliability</td><td>Usually <b>higher</b> and more stable</td><td>Lower, varies with distance, walls and interference</td></tr>
+        <tr><td>Security</td><td>Better (attacker needs physical access)</td><td>Weaker (anyone in range can receive: needs encryption like WPA2/WPA3)</td></tr>
+        <tr><td>Mobility</td><td>None</td><td><b>Full</b></td></tr>
+        <tr><td>Setup</td><td>Cabling work, costly to change</td><td>Quick, easy to expand</td></tr>
+        <tr><td>Examples</td><td>Ethernet cable, coax, fibre</td><td>Wi-Fi, 4G/5G, Bluetooth, satellite, IR</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="choose">
+      <h2>9. Choosing the right medium: scenarios <span class="pill imp">🟡</span></h2>
+      <div data-scene="choose"></div>
+      <table>
+        <tr><th>Situation</th><th>Best choice</th><th>Why</th></tr>
+        <tr><td>Data-centre backbone, links between buildings</td><td><b>Fibre optic</b></td><td>Highest bandwidth, long distance, no EMI</td></tr>
+        <tr><td>Office desks to a switch on the same floor</td><td><b>Cat6 (or Cat6a) UTP</b></td><td>Cheap, easy, enough speed within 100 m</td></tr>
+        <tr><td>Laptops/phones moving around a campus</td><td><b>Wi-Fi</b></td><td>Mobility</td></tr>
+        <tr><td>Remote village, ship, disaster area</td><td><b>Satellite / microwave</b></td><td>No cables needed over long distances</td></tr>
+        <tr><td>Factory floor next to heavy motors</td><td><b>STP or fibre</b></td><td>Strong EMI</td></tr>
+        <tr><td>Connecting two countries</td><td><b>Undersea fibre</b> (satellite as backup)</td><td>Huge capacity, lower delay than satellite</td></tr>
+      </table>
+      <div class="explain"><p><b>Software engineer's angle:</b> when a video call lags, the medium matters. Wired Ethernet is usually more stable than Wi-Fi; on Wi-Fi, 5 GHz near the router is faster than 2.4 GHz through walls. Cloud regions are linked by fibre; a satellite link adds noticeable delay.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A transmission medium is the physical path through which signals travel from sender to receiver. It is of two types: guided or wired media, like twisted pair, coaxial cable and fibre optic, where the signal stays inside a cable; and unguided or wireless media, like radio waves, microwaves and infrared, where the signal travels through air or space."</p>
+      <h3>🗣️ 30-second answer: "Explain the types of transmission media"</h3>
+      <p class="say">"Guided media use cables. Twisted pair is copper wire twisted in pairs to cancel interference; it's the Ethernet cable, cheap, good up to 100 metres. Coaxial cable has a central conductor with a shield; it's used for cable TV. Fibre optic carries light using total internal reflection; it has the highest bandwidth, goes many kilometres and is immune to electromagnetic interference, so it's used for backbones and undersea cables. Unguided media are wireless: radio waves go in all directions and through walls, like Wi-Fi; microwaves need line of sight, like tower and satellite links; infrared is short range and blocked by walls, like a TV remote."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What are the types (categories) of transmission media?</summary>Guided (wired): twisted pair, coaxial, fibre optic. Unguided (wireless): radio waves, microwaves, infrared (satellite is a microwave link).</details>
+      <details class="qa"><summary>Q2. Why are the wires in a twisted pair twisted? Why shield them?</summary>Twisting makes both wires pick up the same noise, which cancels at the receiver, and it reduces crosstalk between pairs. Shielding (STP) blocks outside interference further.</details>
+      <details class="qa"><summary>Q3. What advantages does fibre optic have over copper?</summary>Much higher bandwidth, low attenuation (long distance), immune to EMI, hard to tap, thin and light. Downsides: cost, fragility, special tools to join.</details>
+      <details class="qa"><summary>Q4. What is the maximum length of a UTP (Ethernet) cable?</summary>100 m per run (about 90 m fixed + 10 m patch). Use a switch or repeater for more.</details>
+      <details class="qa"><summary>Q5. UTP vs STP?</summary>UTP has no shield: cheaper, easier, used in most LANs. STP adds foil/braid: better noise protection, costlier, for high-EMI places.</details>
+      <details class="qa"><summary>Q6. What is attenuation? How do you fix it?</summary>Loss of signal strength over distance. Keep cables within limits and use repeaters/amplifiers; or use fibre, which has low attenuation.</details>
+      <details class="qa"><summary>Q7. What is bandwidth?</summary>The maximum data a link can carry per second (bps). Throughput is what you actually get; latency is the delay.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Single-mode vs multi-mode fibre?</summary>Single-mode: thin core (~8–10 µm), one light path, laser, long distance. Multi-mode: wider core (50/62.5 µm), many paths, LED/VCSEL, short distance.</details>
+      <details class="qa"><summary>Why does fibre not suffer from EMI?</summary>It carries light, not electric current, and glass does not conduct, so electrical noise has nothing to disturb.</details>
+      <details class="qa"><summary>Which wireless medium needs line of sight?</summary>Microwaves and infrared. Radio waves do not.</details>
+      <details class="qa"><summary>Why does a TV remote not work from another room?</summary>Infrared cannot pass through walls and needs line of sight.</details>
+      <details class="qa"><summary>Straight-through vs crossover cable?</summary>Straight-through: different devices (PC–switch). Crossover: similar devices (PC–PC). Auto-MDI-X makes this mostly irrelevant today.</details>
+      <details class="qa"><summary>2.4 GHz vs 5 GHz Wi-Fi?</summary>2.4 GHz: longer range, through walls, slower, crowded. 5 GHz: faster, more channels, shorter range.</details>
+      <details class="qa"><summary>Is coaxial cable still used?</summary>Not for office LANs any more, but yes for cable TV and cable broadband.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying fibre carries <b>electricity</b>. It carries <b>light</b>.</li>
+        <li>Saying wires are twisted "to make the cable strong" or "to save space". It is to <b>cancel noise and crosstalk</b>.</li>
+        <li>Saying infrared passes through walls, or that radio needs line of sight. It's the other way round.</li>
+        <li>Mixing up <b>bandwidth</b> (capacity) with <b>speed you actually get</b> (throughput) or with <b>delay</b> (latency).</li>
+        <li>Calling the "5G" Wi-Fi network 5G mobile. It means the <b>5 GHz band</b>.</li>
+        <li>Saying single-mode is for short distances. Single-mode = <b>long</b>; multi-mode = <b>short</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Ethernet naming:</b> <b>10BASE-T</b> = 10 Mbps, <b>BASE</b>band signalling, <b>T</b>wisted pair. 100BASE-TX = 100 Mbps over Cat5 or better, 100 m. 1000BASE-T uses all 4 pairs. <b>F</b>/FX = fibre. Older coax: <b>10BASE2</b> (thinnet, 185 m) and <b>10BASE5</b> (thicknet, 500 m).</li>
+        <li><b>100BASE-FX maximum segment length:</b> prep sites (Guru99, Simplilearn) say <b>412 m</b>. That is the limit for <b>half-duplex</b> (so collisions can still be detected). In full-duplex over multi-mode fibre it can reach about <b>2 km</b>. If an MCQ asks, 412 m is the expected answer.</li>
+        <li><b>Baseband vs broadband:</b> baseband = one signal uses the whole channel (Ethernet); broadband = many signals on different frequencies at once (cable TV).</li>
+        <li><b>Light in glass</b> travels at about 2 × 10<sup>8</sup> m/s (roughly 2/3 of its speed in a vacuum; refractive index ≈ 1.5). Used in propagation-delay numericals. Copper cable is in a similar range.</li>
+        <li><b>Total internal reflection</b> needs: light going from a <b>higher</b> refractive index (core) to a <b>lower</b> one (cladding), at an angle of incidence <b>greater than the critical angle</b>.</li>
+        <li><b>Fibre sizes:</b> written as core/cladding in µm: 9/125 (single-mode), 50/125 and 62.5/125 (multi-mode). Common wavelengths: 850 and 1300 nm (multi-mode), 1310 and 1550 nm (single-mode).</li>
+        <li><b>UTP impedance:</b> 100 Ω (asked as "termination" in some lists). Coax: 50 Ω (old Ethernet) or 75 Ω (cable TV).</li>
+        <li>Twisted pair was invented by <b>Alexander Graham Bell</b> (1881).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TeleGeography Submarine Cable Map</a></td><td>Interactive world map of the undersea fibre cables that join countries. Click India to see which cables land in Mumbai and Chennai.</td></tr>
+        <tr><td><a href="https://phet.colorado.edu/en/simulations/bending-light" target="_blank" rel="noopener">PhET: Bending Light (simulation)</a></td><td>Free interactive optics simulation (University of Colorado). Shine a laser from a denser material into a less dense one and tilt it: past a steep angle, the light reflects back completely. That is total internal reflection, the trick behind fibre.</td></tr>
+        <tr><td><a href="https://www.computernetworkingnotes.com/ccna-study-guide/twisted-pairs-cable-types-works-and-functions.html" target="_blank" rel="noopener">ComputerNetworkingNotes: Twisted pair cable</a></td><td>Text article: why the pairs are twisted (crosstalk), and a UTP vs STP comparison table.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+network+cables+twisted+pair+coaxial+fiber" target="_blank" rel="noopener">YouTube search: PowerCert "network cables"</a></td><td>Short animated explainers of twisted pair, coax and fibre. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=how+fiber+optic+cable+works+total+internal+reflection+animation" target="_blank" rel="noopener">YouTube search: "how fibre optics works animation"</a></td><td>Animations of light bouncing in a fibre core. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Transmission medium</b> = physical path for signals (bottom of the stack, Physical layer). <b>Guided</b>: twisted pair, coax, fibre. <b>Unguided</b>: radio, microwave, infrared.</li>
+        <li><b>Twisted pair:</b> twisting cancels noise and crosstalk. UTP (no shield, most LANs) vs STP (shielded). Cat5e 1 Gbps, Cat6 10 Gbps to ~55 m, Cat6a 10 Gbps to 100 m. <b>100 m max</b>. <b>RJ-45</b>.</li>
+        <li><b>Coax:</b> central conductor + shield; cable TV/broadband; old bus Ethernet.</li>
+        <li><b>Fibre:</b> light, <b>total internal reflection</b>, core + cladding. <b>Single-mode = thin, laser, long</b>; multi-mode = wide, LED, short. Highest bandwidth, <b>immune to EMI</b>.</li>
+        <li><b>Radio</b> = all directions, through walls (Wi-Fi). <b>Microwave</b> = line of sight (towers, satellite). <b>Infrared</b> = short, blocked by walls (remote). <b>Attenuation</b> = weakening → repeater. <b>2.4 GHz = range, 5 GHz = speed.</b></li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a transmission medium? Name its two categories with three examples of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The physical path a signal travels from sender to receiver. Guided (wired): twisted pair, coaxial cable, fibre optic. Unguided (wireless): radio waves, microwaves, infrared.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why are the wires in an Ethernet cable twisted in pairs?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">To reduce interference. Twisting makes both wires of a pair pick up about the same noise; the receiver reads the difference, so the noise cancels. It also reduces crosstalk between neighbouring pairs.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How)</b> How does fibre optic cable keep light inside it? What is the difference between single-mode and multi-mode fibre?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Total internal reflection: the core has a higher refractive index than the cladding, so light hitting the boundary at a shallow angle reflects back fully and zig-zags along the core. Single-mode: very thin core (~8–10 µm), one path, laser, long distances. Multi-mode: wider core (50/62.5 µm), many paths that smear the signal, LED, short distances.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A company needs: (a) a link between two buildings 2 km apart, (b) cabling for 50 desks on one floor, (c) network access for visitors' phones. Which medium for each, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Single-mode fibre: long distance, high bandwidth, immune to EMI (copper stops at 100 m). (b) Cat6 UTP to a switch: cheap, easy, enough within 100 m. (c) Wi-Fi (radio waves): mobility, no cables.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare radio waves, microwaves and infrared on direction, line of sight, walls and one example each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Radio: omnidirectional, no line of sight needed, passes walls, e.g. FM radio / Wi-Fi. Microwave: narrow beam, line of sight needed, poor through walls, e.g. tower links / satellite. Infrared: short directional beam, line of sight, blocked by walls, e.g. TV remote.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which transmission medium is immune to electromagnetic interference?
+        <div class="opts"><button data-k="a">(a) UTP cable</button><button data-k="b">(b) Coaxial cable</button><button data-k="c">(c) Fibre-optic cable</button><button data-k="d">(d) STP cable</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Fibre carries light, not electric current. Shielding (coax, STP) only reduces EMI.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A TV remote control uses:
+        <div class="opts"><button data-k="a">(a) Radio waves</button><button data-k="b">(b) Infrared</button><button data-k="c">(c) Microwaves</button><button data-k="d">(d) Coaxial cable</button></div>
+        <div class="feedback explain">Answer: <b>(b) Infrared</b>: short range, line of sight, blocked by walls.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> The maximum length of a twisted-pair Ethernet cable run (e.g. Cat5e/Cat6 at 1 Gbps) is:
+        <div class="opts"><button data-k="a">(a) 100 m</button><button data-k="b">(b) 185 m</button><button data-k="c">(c) 500 m</button><button data-k="d">(d) 2 km</button></div>
+        <div class="feedback explain">Answer: <b>(a) 100 m</b>. 185 m and 500 m are old coax Ethernet (10BASE2, 10BASE5).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../16-networking-devices/">← Lesson 16</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 18: Circuit vs Packet Switching</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

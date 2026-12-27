@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 15: Ports and Sockets | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 15</h4>
+    <a href="#recap">1. What is a port? (recap + deeper)</a>
+    <a href="#ranges">2. Port ranges</a>
+    <a href="#common">3. Common and developer ports</a>
+    <a href="#socket">4. What is a socket?</a>
+    <a href="#tuple">5. One port, many clients: the 4-tuple</a>
+    <a href="#api">6. Socket API + Python example</a>
+    <a href="#udp">7. TCP sockets vs UDP sockets</a>
+    <a href="#inuse">8. "Port already in use"</a>
+    <a href="#binding">9. 127.0.0.1 vs 0.0.0.0, firewalls</a>
+    <a href="#differences">10. Port vs socket and other differences</a>
+    <a href="#example">11. Real-world example</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 15: Ports and Sockets</h1>
+      <p class="oneliner">In one line: a <b>port</b> is a <b>16-bit number (0–65535)</b> that picks the <b>application</b> on a computer; a <b>socket</b> is one <b>endpoint</b> of a connection = <b>IP address + port</b> (+ protocol). One connection is identified by its <b>4-tuple</b>: source IP, source port, destination IP, destination port.</p>
+      <p style="color:var(--muted)">Recap from <a href="../05-network-protocols/#ports">Lesson 5</a>: IP address = the building, port = the flat number; HTTP 80, HTTPS 443, SSH 22, DNS 53 and so on. This lesson goes deeper: port ranges, sockets, how one server port serves thousands of clients, the socket API, and the port errors you will meet as a developer.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is a port, and what is a socket?" and "Name well-known ports." (Masai School Q18, Q19) · "What is a socket in networking?" (Unstop Q26) · "Explain port numbers and their significance in networking." (Unstop Q59) · "What are ephemeral ports?" (Unstop Q60) · "What is HTTP, and what port does it use?" / "What is HTTPs and what port does it use?" (SoftwareTestingHelp Q9, Q10) · "What port does SSH use?", "How do you check for open ports in Linux?", "Can you explain the difference between ports 80 and 443?" (Tecmint ports guide).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="recap">
+      <h2>1. What is a port? (recap, then deeper) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why:</b> one computer runs many network programs at the same time (a web server, a database, SSH). The IP address only brings data to the <b>computer</b>. Something must say <b>which program</b> gets it. That is the <b>port number</b>.</p>
+      <div data-scene="doors"></div>
+      <ul>
+        <li><b>Port number</b> = a <b>16-bit</b> number, so <b>0 to 65535</b> (2<sup>16</sup> = 65,536 values). It identifies one application or service on a host.</li>
+        <li>It is carried in the <b>TCP or UDP header</b> (source port + destination port), so ports belong to the <b>transport layer</b> (layer 4; Lesson 7).</li>
+        <li><b>TCP and UDP have separate port numbers.</b> TCP 53 and UDP 53 are different. So we always say "TCP port 443" or "UDP port 53".</li>
+        <li>A port here is a <b>software number</b>, not a physical hole like a USB or Ethernet port.</li>
+        <li>🟢 ICMP (used by <code>ping</code>) has <b>no port numbers</b>; it works at the network layer.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="ranges">
+      <h2>2. Port ranges: well-known, registered, dynamic <span class="pill must">🔴</span></h2>
+      <div data-scene="ranges"></div>
+      <table>
+        <tr><th>Range</th><th>Name (IANA's name)</th><th>Used for</th><th>Examples</th></tr>
+        <tr><td><b>0 – 1023</b></td><td><b>Well-known</b> (System ports)</td><td>Standard services. On Linux, binding to them needs root (admin) rights by default.</td><td>22 SSH, 53 DNS, 80 HTTP, 443 HTTPS</td></tr>
+        <tr><td><b>1024 – 49151</b></td><td><b>Registered</b> (User ports)</td><td>Applications registered with IANA, and most server software you install</td><td>3306 MySQL, 5432 PostgreSQL, 6379 Redis</td></tr>
+        <tr><td><b>49152 – 65535</b></td><td><b>Dynamic / private / ephemeral</b></td><td>Never assigned to a service. The OS lends them to <b>clients</b> for one connection.</td><td>Your browser's side of a connection, e.g. 52814</td></tr>
+      </table>
+      <div class="explain">
+        <p><b>IANA</b> (Internet Assigned Numbers Authority) is the body that keeps the official port registry.</p>
+        <p><b>Real operating systems differ for ephemeral ports</b> <span class="pill imp">🟡</span>: Windows (Vista and later) uses <b>49152–65535</b>, as IANA recommends; Linux uses <b>32768–60999</b> by default. Older Windows used 1025–5000. So in an interview say: "The client gets a <b>temporary high port</b> chosen by the OS; IANA's range is 49152–65535, but the exact range depends on the OS."</p>
+      </div>
+    </section>
+
+    <section class="block" id="common">
+      <h2>3. Common service ports (recap) and developer ports <span class="pill must">🔴</span></h2>
+      <p class="sub">The full protocol table is in <a href="../05-network-protocols/#common">Lesson 5</a>. Quick recap:</p>
+      <table>
+        <tr><th>Port</th><th>Protocol / service</th><th>Transport</th></tr>
+        <tr><td>20, 21</td><td>FTP (20 data, 21 control)</td><td>TCP</td></tr>
+        <tr><td>22</td><td>SSH (secure remote login)</td><td>TCP</td></tr>
+        <tr><td>23</td><td>Telnet (old, unencrypted)</td><td>TCP</td></tr>
+        <tr><td>25</td><td>SMTP (send email between servers)</td><td>TCP</td></tr>
+        <tr><td>53</td><td>DNS</td><td>UDP (TCP for big replies / zone transfers)</td></tr>
+        <tr><td>67, 68</td><td>DHCP (67 server, 68 client)</td><td>UDP</td></tr>
+        <tr><td>80</td><td>HTTP</td><td>TCP</td></tr>
+        <tr><td>110 / 143</td><td>POP3 / IMAP</td><td>TCP</td></tr>
+        <tr><td>443</td><td>HTTPS</td><td>TCP (HTTP/3 also uses UDP 443)</td></tr>
+      </table>
+      <h3>Ports you will meet as a developer <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Port</th><th>Default for</th></tr>
+        <tr><td><b>3000</b></td><td>React dev servers such as Create React App, and Next.js (<code>next dev</code>)</td></tr>
+        <tr><td><b>5173</b></td><td>Vite dev server</td></tr>
+        <tr><td><b>8080</b></td><td>Spring Boot (embedded Tomcat); also a common "alternative HTTP" port</td></tr>
+        <tr><td><b>3306</b></td><td>MySQL</td></tr>
+        <tr><td><b>5432</b></td><td>PostgreSQL</td></tr>
+        <tr><td><b>6379</b></td><td>Redis</td></tr>
+        <tr><td><b>27017</b></td><td>MongoDB</td></tr>
+      </table>
+      <div class="explain"><p>These are <b>defaults</b> (checked in each tool's official docs). Every one can be changed in the config. Opening <code>http://localhost:3000</code> means: "connect to <b>this computer</b> (localhost = 127.0.0.1) on <b>port 3000</b>". A URL without a port uses the default: 80 for <code>http://</code>, 443 for <code>https://</code>.</p></div>
+    </section>
+
+    <section class="block" id="socket">
+      <h2>4. What is a socket? <span class="pill must">🔴 Very common question</span></h2>
+      <div data-scene="ephemeral"></div>
+      <ul>
+        <li><b>Socket</b> = one <b>endpoint</b> of a two-way communication between two programs on a network. It is identified by <b>IP address + port number</b> (and the protocol, TCP or UDP). Example: <code>192.168.1.10:52814</code> (TCP).</li>
+        <li>In code, a socket is an object (a "handle") the OS gives your program to <b>send and receive</b> data. On Linux it is a file descriptor.</li>
+        <li>The <b>server</b> uses a fixed, known port (443) so clients know where to connect. The <b>client</b> gets a random <b>ephemeral port</b> from the OS. It is the "return address" for the replies.</li>
+        <li>Request: source port 52814 → destination port 443. Reply: <b>swapped</b>, 443 → 52814.</li>
+        <li><b>A connection = a pair of sockets</b> (one at each end). The TCP standard (RFC 9293) says: "A connection is defined by a pair of sockets."</li>
+      </ul>
+      <div class="explain"><p><b>Analogy (only an analogy):</b> IP address = the building, port = the flat number, socket = <b>a phone line connected in that flat</b> that you can actually talk through. 🟢 Your home router may change your private IP and port on the way out (NAT, <a href="../14-nat/">Lesson 14</a>); that does not change the idea.</p></div>
+    </section>
+
+    <section class="block" id="tuple">
+      <h2>5. One server port, thousands of clients: the 4-tuple <span class="pill must">🔴</span></h2>
+      <div data-scene="tuple"></div>
+      <p>The server listens on <b>one</b> port (443), yet serves thousands of users at once. How? The OS identifies each TCP connection by <b>four values</b>, the <b>4-tuple</b>:</p>
+      <table>
+        <tr><th>#</th><th>Source IP</th><th>Source port</th><th>Destination IP</th><th>Destination port</th></tr>
+        <tr><td>① Laptop, tab 1</td><td>192.168.1.10</td><td><b>52814</b></td><td>203.0.113.10</td><td>443</td></tr>
+        <tr><td>② Laptop, tab 2</td><td>192.168.1.10</td><td><b>52815</b></td><td>203.0.113.10</td><td>443</td></tr>
+        <tr><td>③ Phone</td><td><b>192.168.1.11</b></td><td>61002</td><td>203.0.113.10</td><td>443</td></tr>
+      </table>
+      <ul>
+        <li>The destination half is the same for everyone. The <b>source half differs</b>, so every 4-tuple is <b>unique</b>. If even one of the four values differs, it is a different connection.</li>
+        <li>Add the protocol (TCP/UDP) and it is called the <b>5-tuple</b>. Firewalls and load balancers also use the 5-tuple.</li>
+        <li><b>Listening socket vs connected socket:</b> the server has <b>one listening socket</b> on port 443 that only accepts new clients. For each client, <code>accept()</code> creates a <b>new connected socket</b> with that client's 4-tuple. Data flows through the connected sockets.</li>
+      </ul>
+      <div class="explain"><p>Example IPs: 192.168.1.x is a private home range; 203.0.113.x is a range reserved for documentation examples.</p></div>
+    </section>
+
+    <section class="block" id="api">
+      <h2>6. The socket API (how programs use ports) <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">The <b>socket API</b> is the set of functions the operating system gives programs for networking (it started as "Berkeley / BSD sockets"; Python, Java, C and Node.js all wrap it).</p>
+      <div data-scene="api"></div>
+      <table>
+        <tr><th>Server (TCP)</th><th>What it does</th><th>Client (TCP)</th></tr>
+        <tr><td><b>socket()</b></td><td>Create an endpoint</td><td><b>socket()</b></td></tr>
+        <tr><td><b>bind(IP, port)</b></td><td>Attach the socket to an IP address and port (server only; the client's OS picks an ephemeral port automatically)</td><td>(no bind)</td></tr>
+        <tr><td><b>listen()</b></td><td>Mark it as a listening socket and queue incoming connections</td><td></td></tr>
+        <tr><td><b>accept()</b></td><td>Wait for a client; return a <b>new connected socket</b></td><td><b>connect(IP, port)</b> (TCP handshake happens here; Lesson 26)</td></tr>
+        <tr><td><b>recv() / send()</b></td><td>Exchange data</td><td><b>send() / recv()</b></td></tr>
+        <tr><td><b>close()</b></td><td>End the connection</td><td><b>close()</b></td></tr>
+      </table>
+      <h3>Tiny Python example (TCP) <span class="pill aware">🟢 Read, don't memorise</span></h3>
+      <p>Run <code>server.py</code> in one terminal, then <code>client.py</code> in another (tested with Python 3 on Windows).</p>
+<pre># server.py
+import socket
+
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)   # 1. socket (IPv4 + TCP)
+srv.bind(("127.0.0.1", 5000))                             # 2. bind to IP + port
+srv.listen()                                              # 3. listen
+print("Listening on 127.0.0.1:5000")
+
+conn, addr = srv.accept()                                 # 4. accept: NEW connected socket
+print("Connected by", addr)                               #    addr = client's (IP, ephemeral port)
+data = conn.recv(1024)                                    # 5. recv ...
+conn.sendall(b"Hello, " + data)                           #    ... and send
+conn.close()                                              # 6. close the connected socket
+srv.close()                                               #    and the listening socket</pre>
+<pre># client.py
+import socket
+
+c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)     # 1. socket
+c.connect(("127.0.0.1", 5000))                            # 2. connect (OS picks an ephemeral port)
+print("Me:", c.getsockname(), "Server:", c.getpeername())
+c.sendall(b"hi")                                          # 3. send ...
+print(c.recv(1024).decode())                              #    ... and recv: "Hello, hi"
+c.close()                                                 # 4. close</pre>
+      <p>Output on our test run: the client printed <code>Me: ('127.0.0.1', 62323) Server: ('127.0.0.1', 5000)</code>. <b>62323</b> is the ephemeral port Windows picked (inside 49152–65535). <code>SOCK_STREAM</code> = TCP, <code>SOCK_DGRAM</code> = UDP, <code>AF_INET</code> = IPv4.</p>
+    </section>
+
+    <section class="block" id="udp">
+      <h2>7. TCP sockets vs UDP sockets <span class="pill imp">🟡</span></h2>
+      <table>
+        <tr><th></th><th>TCP socket (stream)</th><th>UDP socket (datagram)</th></tr>
+        <tr><td>Python type</td><td><code>SOCK_STREAM</code></td><td><code>SOCK_DGRAM</code></td></tr>
+        <tr><td>Connection</td><td>Yes: <code>connect()</code> / <code>accept()</code> first</td><td>No connection: <b>no listen(), no accept()</b></td></tr>
+        <tr><td>Server calls</td><td>socket → bind → listen → accept → recv/send → close</td><td>socket → bind → <b>recvfrom / sendto</b> → close</td></tr>
+        <tr><td>Sending</td><td><code>send()</code>: the peer is already known</td><td><code>sendto(data, (IP, port))</code>: give the address <b>every time</b></td></tr>
+        <tr><td>Receiving</td><td><code>recv()</code></td><td><code>recvfrom()</code> returns the data <b>and</b> the sender's (IP, port)</td></tr>
+        <tr><td>Sockets on the server</td><td>One listening socket + one connected socket per client</td><td>Usually one socket serves all clients</td></tr>
+        <tr><td>Used by</td><td>HTTP/1.1, HTTP/2, SSH, databases</td><td>DNS, DHCP, video calls, games</td></tr>
+      </table>
+      <p>The transport layer, TCP and UDP themselves are covered in Lessons 25–27. 🟢 <b>WebSockets are a different thing</b>: a web protocol for two-way messages between a browser and a server over one long-lived connection (Lesson 35). Don't mix it up with "socket" here.</p>
+    </section>
+
+    <section class="block" id="inuse">
+      <h2>8. Practical: "Address / port already in use" <span class="pill must">🔴 Daily developer error</span></h2>
+      <div data-scene="inuse"></div>
+      <p><b>Why it happens:</b> only <b>one</b> socket can listen on the same <b>IP + port + protocol</b> (without special options). If an old copy of your server is still running, the new one fails.</p>
+      <table>
+        <tr><th>Where</th><th>Error you see</th></tr>
+        <tr><td>Node.js</td><td><code>listen EADDRINUSE: address already in use :::3000</code> (seen in our test)</td></tr>
+        <tr><td>Python on Windows</td><td><code>OSError: [WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted</code> (seen in our test)</td></tr>
+        <tr><td>Python on Linux</td><td><code>OSError: [Errno 98] Address already in use</code></td></tr>
+      </table>
+      <h3>Find which process holds the port</h3>
+      <table>
+        <tr><th>OS</th><th>Command</th><th>What you get</th></tr>
+        <tr><td>Windows</td><td><code>netstat -ano | findstr :3000</code></td><td>A line like <code>TCP 0.0.0.0:3000 0.0.0.0:0 LISTENING 44204</code>; last column = <b>PID</b> (process ID)</td></tr>
+        <tr><td>Windows (PowerShell)</td><td><code>Get-NetTCPConnection -LocalPort 3000</code></td><td>The connection with <code>OwningProcess</code> = PID</td></tr>
+        <tr><td>Linux</td><td><code>ss -ltnp</code></td><td>All <b>l</b>istening <b>T</b>CP sockets, <b>n</b>umeric ports, with the <b>p</b>rocess</td></tr>
+        <tr><td>Linux / macOS</td><td><code>lsof -i :3000</code></td><td>The process name and PID using port 3000</td></tr>
+      </table>
+      <p><b>Fix:</b> stop the old process (<code>taskkill /PID 44204 /F</code> on Windows, <code>kill 44204</code> on Linux/macOS), or run on another port (e.g. <code>PORT=3001</code>). Vite automatically tries the next free port if 5173 is taken; Create React App offers to use the next port.</p>
+      <div class="explain"><p>🟢 Awareness: right after a TCP server stops, its old connections can stay in the <b>TIME_WAIT</b> state for a short time, which can also cause "address already in use" on restart. Servers use the <code>SO_REUSEADDR</code> socket option to avoid this. Details: Lesson 26.</p></div>
+    </section>
+
+    <section class="block" id="binding">
+      <h2>9. Binding to 127.0.0.1 vs 0.0.0.0, and firewalls <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="bindaddr"></div>
+      <table>
+        <tr><th>Bind address</th><th>Meaning</th><th>Who can connect</th></tr>
+        <tr><td><code>127.0.0.1</code> (<b>localhost</b>)</td><td>The <b>loopback</b> interface: the computer talking to itself</td><td><b>Only programs on the same computer</b></td></tr>
+        <tr><td><code>0.0.0.0</code></td><td><b>All IPv4 interfaces</b> of this computer (Wi-Fi, Ethernet, loopback)</td><td>Any device that can reach the computer (if the firewall allows)</td></tr>
+        <tr><td>A specific IP, e.g. <code>192.168.1.10</code></td><td>Only that one interface</td><td>Devices that reach that address</td></tr>
+      </table>
+      <ul>
+        <li>Real defaults (official docs): <b>PostgreSQL</b> listens on <code>localhost</code> only; <b>Redis</b>'s config file binds <code>127.0.0.1</code>; <b>Vite</b> uses <code>localhost</code> (use <code>--host</code> to share on your Wi-Fi). <b>Next.js</b> and <b>MySQL</b> listen on all interfaces by default.</li>
+        <li>"It works on my laptop but not from my phone" → the server is probably bound to 127.0.0.1, or a firewall blocks the port.</li>
+        <li>In Docker / cloud, a server bound to 127.0.0.1 inside a container can't be reached from outside; bind 0.0.0.0.</li>
+        <li><b>Firewalls / cloud security groups</b> 🟢 decide which ports are allowed in (more in Lesson 38). Typical web server: allow 443 (and 80), allow 22 only from your IP, <b>never</b> open database ports (3306, 5432, 6379, 27017) to the whole internet.</li>
+        <li>🟢 <code>0.0.0.0</code> is for <b>binding</b> (listening). You don't connect <b>to</b> it as a destination. 🟢 IPv6 loopback is <code>::1</code>, "all IPv6 interfaces" is <code>::</code>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>10. Important differences <span class="pill must">🔴</span></h2>
+      <h3>Port vs socket (most asked)</h3>
+      <table>
+        <tr><th>Feature</th><th>Port</th><th>Socket</th></tr>
+        <tr><td>What it is</td><td>A <b>16-bit number</b> (0–65535)</td><td>An <b>endpoint</b> = IP address + port (+ protocol)</td></tr>
+        <tr><td>Identifies</td><td>An application / service on a host</td><td>One end of a specific communication</td></tr>
+        <tr><td>Example</td><td><code>443</code></td><td><code>203.0.113.10:443</code> (TCP)</td></tr>
+        <tr><td>Is it an object?</td><td>No, just a number in the TCP/UDP header</td><td>Yes: the OS creates it; a program sends and receives through it</td></tr>
+        <tr><td>How many?</td><td>One port can be shared by many connections (port 443 on a server)</td><td>Each TCP connection has its own pair of sockets</td></tr>
+      </table>
+      <h3>Other pairs</h3>
+      <table>
+        <tr><th>Pair</th><th>First</th><th>Second</th></tr>
+        <tr><td><b>Well-known vs ephemeral port</b></td><td>0–1023, fixed, used by <b>servers</b> (80, 443)</td><td>Temporary high port, picked by the OS for a <b>client</b></td></tr>
+        <tr><td><b>Listening vs connected socket</b></td><td>One per server port; only accepts new clients; no data</td><td>One per client, created by <code>accept()</code>; carries the data</td></tr>
+        <tr><td><b>IP address vs port</b></td><td>Finds the <b>computer</b> (layer 3)</td><td>Finds the <b>application</b> (layer 4)</td></tr>
+        <tr><td><b>127.0.0.1 vs 0.0.0.0 (bind)</b></td><td>Only this computer</td><td>All interfaces</td></tr>
+        <tr><td><b>Socket vs WebSocket</b></td><td>OS endpoint (IP + port) for any TCP/UDP app</td><td>A web protocol for two-way browser ↔ server messages (Lesson 35)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example: a full-stack app on your laptop</h2>
+      <table>
+        <tr><th>Program</th><th>Listens on</th><th>Who connects</th></tr>
+        <tr><td>React app (Vite)</td><td>localhost:5173</td><td>Your browser</td></tr>
+        <tr><td>Spring Boot backend API</td><td>port 8080</td><td>The React app's API calls</td></tr>
+        <tr><td>PostgreSQL</td><td>localhost:5432</td><td>The backend, through a connection pool</td></tr>
+        <tr><td>Redis cache</td><td>127.0.0.1:6379</td><td>The backend</td></tr>
+      </table>
+      <ul>
+        <li>All four run on <b>one</b> computer with <b>one</b> IP address; the <b>port</b> decides which program gets each message.</li>
+        <li>Each browser request and each database connection uses an <b>ephemeral port</b> on the client side; <code>netstat -ano</code> shows many lines like <code>127.0.0.1:61234 → 127.0.0.1:5432 ESTABLISHED</code>.</li>
+        <li>Deploy to the cloud: the backend binds <code>0.0.0.0:8080</code> behind a load balancer on 443; the security group opens only 443 to the internet, and the database port only to the backend.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A port is a 16-bit number, from 0 to 65535, used by TCP and UDP to identify which application on a computer should get the data. A socket is one endpoint of a connection: an IP address plus a port number, with a protocol. A TCP connection is identified by its 4-tuple: source IP, source port, destination IP and destination port."</p>
+      <h3>🗣️ 30-second answer: "What is the difference between a port and a socket?"</h3>
+      <p class="say">"The IP address brings data to the right computer, and the port number brings it to the right application, like 443 for HTTPS. A port is just a number in the TCP or UDP header. A socket is the actual endpoint a program uses to send and receive: IP address plus port, for example 203.0.113.10 port 443 over TCP. When my browser connects, the OS gives it a random ephemeral port, so the connection is the pair of sockets. That is how one server on port 443 handles thousands of clients: each connection has a different 4-tuple."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is a port number?</summary>A 16-bit number (0–65535) in the TCP/UDP header that identifies the application/service on a host. IP finds the computer; the port finds the program. Example: HTTPS 443.</details>
+      <details class="qa"><summary>Q2. What is a socket?</summary>One endpoint of two-way communication between programs: IP address + port (+ protocol). A connection is a pair of sockets.</details>
+      <details class="qa"><summary>Q3. Port vs socket?</summary>Port = a number for the application. Socket = IP + port, an actual endpoint (an OS object) used to send and receive. Many sockets/connections can share one server port.</details>
+      <details class="qa"><summary>Q4. What are the port ranges?</summary>Well-known 0–1023, registered 1024–49151, dynamic/ephemeral 49152–65535 (IANA). OS ephemeral ranges vary (Linux default 32768–60999).</details>
+      <details class="qa"><summary>Q5. What are ephemeral ports?</summary>Temporary ports the OS picks automatically for the client side of a connection, freed when the connection ends.</details>
+      <details class="qa"><summary>Q6. Name well-known ports.</summary>FTP 20/21, SSH 22, Telnet 23, SMTP 25, DNS 53, DHCP 67/68, HTTP 80, POP3 110, IMAP 143, HTTPS 443.</details>
+      <details class="qa"><summary>Q7. How does a server on port 443 handle thousands of clients?</summary>Each connection has a unique 4-tuple (the client IP and/or ephemeral port differ). The listening socket accepts, and each client gets its own connected socket.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Can TCP and UDP use the same port number at the same time?</summary>Yes. They have separate port spaces (DNS uses 53 on both).</details>
+      <details class="qa"><summary>Can two programs listen on the same port?</summary>Not on the same IP + port + protocol (you get "address already in use"), unless special options are used. On different protocols or different bound IPs, yes.</details>
+      <details class="qa"><summary>Does the client need bind()?</summary>No. connect() makes the OS pick an ephemeral port automatically.</details>
+      <details class="qa"><summary>What does accept() return?</summary>A new connected socket for that client (plus the client's address). The listening socket keeps listening.</details>
+      <details class="qa"><summary>127.0.0.1 vs 0.0.0.0?</summary>Bind to 127.0.0.1 = reachable only from the same machine. Bind to 0.0.0.0 = all IPv4 interfaces.</details>
+      <details class="qa"><summary>How do you check which process uses a port?</summary>Windows: <code>netstat -ano | findstr :3000</code> (PID). Linux: <code>ss -ltnp</code> or <code>lsof -i :3000</code>.</details>
+      <details class="qa"><summary>Which layer do ports belong to?</summary>Transport layer (layer 4); the port fields are in the TCP and UDP headers.</details>
+      <details class="qa"><summary>Is a socket the same as a WebSocket?</summary>No. WebSocket is an application protocol for browser ↔ server messaging (Lesson 35). It runs over an ordinary TCP connection, which uses sockets.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying a port is <b>32 bits</b> or goes up to 65536. It is <b>16 bits, 0–65535</b>.</li>
+        <li>Saying "port = socket". A socket is <b>IP + port</b> (+ protocol).</li>
+        <li>Thinking the server opens a new <b>port</b> for each client. It creates a new <b>socket</b>; the port stays 443.</li>
+        <li>Thinking the client also uses port 443. The client uses a random <b>ephemeral</b> port.</li>
+        <li>Saying ports are at the network layer. They are at the <b>transport</b> layer.</li>
+        <li>Mixing up sockets with <b>WebSockets</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>Source port and destination port are each <b>16 bits</b> and are the <b>first 4 bytes</b> of both the TCP and the UDP header. The UDP header is 8 bytes in total.</li>
+        <li>Number of ports per protocol = 2<sup>16</sup> = <b>65,536</b> (0–65535).</li>
+        <li>IANA calls the ranges <b>System (0–1023), User (1024–49151), Dynamic and/or Private (49152–65535)</b>; the procedures are in RFC 6335.</li>
+        <li>Port 0 is reserved. In the socket API, binding to port 0 means "OS, pick any free port for me".</li>
+        <li>Socket address = (IP address, port). RFC 9293 (TCP): "A connection is defined by a pair of sockets."</li>
+        <li>TCP connection identity = <b>4-tuple</b>; with the protocol = <b>5-tuple</b>.</li>
+        <li>Typical MCQs: "Port number size?" → 16 bits. "Socket = ?" → IP address + port number. "Which layer uses port numbers?" → transport.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/network-layer/what-is-a-computer-port/" target="_blank" rel="noopener">Cloudflare Learning: What is a computer port?</a></td><td>A simple explainer with diagrams: ports as virtual endpoints, common port numbers, ports vs IP addresses.</td></tr>
+        <tr><td><a href="https://docs.python.org/3/howto/sockets.html" target="_blank" rel="noopener">Python docs: Socket Programming HOWTO</a></td><td>Official short guide: client vs server ("switchboard") sockets, bind to localhost vs all addresses, accept() giving a new socket.</td></tr>
+        <tr><td><a href="https://beej.us/guide/bgnet/html/" target="_blank" rel="noopener">Beej's Guide to Network Programming</a></td><td>The classic free guide to socket(), bind(), listen(), accept(), connect(), sendto() and recvfrom() in C. For depth only.</td></tr>
+        <tr><td><a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" target="_blank" rel="noopener">IANA port number registry</a></td><td>The official list of port ranges and assigned ports.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=ports+and+sockets+explained+animation" target="_blank" rel="noopener">YouTube search: "ports and sockets explained animation"</a></td><td>Animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Port</b> = 16-bit number, <b>0–65535</b>, picks the <b>application</b>; in the TCP/UDP header → <b>transport layer</b>. TCP and UDP ports are separate.</li>
+        <li><b>Ranges:</b> well-known 0–1023 · registered 1024–49151 · dynamic/ephemeral 49152–65535 (Linux default 32768–60999).</li>
+        <li><b>Socket</b> = IP + port (+ protocol), an endpoint. Connection = <b>pair of sockets</b>. Client gets a random <b>ephemeral</b> port.</li>
+        <li><b>4-tuple</b> (src IP, src port, dst IP, dst port) makes every connection unique → one server port 443 serves thousands. + protocol = 5-tuple. Listening socket vs connected socket (<code>accept()</code>).</li>
+        <li><b>API:</b> server socket → bind → listen → accept → recv/send → close; client socket → connect → send/recv → close. UDP: no listen/accept, uses sendto/recvfrom.</li>
+        <li><b>Practical:</b> "address already in use" → <code>netstat -ano</code> / <code>ss -ltnp</code> / <code>lsof -i</code>. Bind 127.0.0.1 = only you; 0.0.0.0 = all interfaces + firewall.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a port number? How many bits is it, what is its range, and at which layer does it work?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A number that identifies the application/service on a host (IP finds the computer, port finds the program). 16 bits, so 0–65535. It is in the TCP/UDP header, so it works at the transport layer (layer 4). TCP and UDP have separate ports.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does your browser need a port number of its own when it connects to a website on port 443?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The client port is the return address: replies come back to it (443 → 52814), so the OS can give each reply to the right tab/program. The OS picks a free ephemeral port automatically, and it also makes each connection's 4-tuple unique.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How)</b> A server listens on one port, 443. How can it serve thousands of clients at the same time?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Each TCP connection is identified by its 4-tuple (source IP, source port, destination IP, destination port). The destination half is the same, but every client has a different IP and/or ephemeral port, so each 4-tuple is unique. The listening socket accepts new clients; accept() creates a separate connected socket for each one.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You run <code>npm run dev</code> and get "EADDRINUSE: address already in use :::3000". What happened, and how do you fix it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Another process (often an old copy of the same server) is already listening on port 3000, and only one socket can listen on the same IP + port + protocol. Find it with <code>netstat -ano | findstr :3000</code> (Windows, gives the PID) or <code>lsof -i :3000</code> / <code>ss -ltnp</code> (Linux/macOS), then stop it (<code>taskkill /PID … /F</code> or <code>kill …</code>), or run on another port like 3001.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Give 4 differences between a port and a socket.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Port: a 16-bit number; identifies an application; just a field in the TCP/UDP header; one port (443) is shared by many connections. Socket: IP + port (+ protocol); one endpoint of a communication; an actual OS object a program sends and receives through; each TCP connection has its own pair of sockets.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A port number is how many bits long?
+        <div class="opts"><button data-k="a">(a) 8</button><button data-k="b">(b) 16</button><button data-k="c">(c) 32</button><button data-k="d">(d) 48</button></div>
+        <div class="feedback explain">Answer: <b>(b) 16</b>, so 0–65535.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A socket is identified by:
+        <div class="opts"><button data-k="a">(a) a MAC address and a port</button><button data-k="b">(b) a port number only</button><button data-k="c">(c) an IP address and a port number</button><button data-k="d">(d) a domain name and an IP address</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>, IP address + port (+ protocol).</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> The IANA dynamic (ephemeral) port range is:
+        <div class="opts"><button data-k="a">(a) 0–1023</button><button data-k="b">(b) 1024–49151</button><button data-k="c">(c) 1–1024</button><button data-k="d">(d) 49152–65535</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. (a) is well-known, (b) is registered. Linux uses 32768–60999 by default.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../14-nat/">← Lesson 14</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../16-networking-devices/"><b>Lesson 16: Networking Devices →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

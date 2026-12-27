@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 14: NAT (Network Address Translation) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 14</h4>
+    <a href="#why">1. Why NAT exists</a>
+    <a href="#how">2. How NAT works (the table)</a>
+    <a href="#pat">3. PAT: many devices, one IP</a>
+    <a href="#types">4. Static vs dynamic vs PAT</a>
+    <a href="#forwarding">5. Inbound traffic and port forwarding</a>
+    <a href="#cgnat">6. Carrier-grade NAT (CGNAT)</a>
+    <a href="#p2p">7. NAT and peer-to-peer: STUN, TURN</a>
+    <a href="#security">8. Is NAT a firewall? Side effects</a>
+    <a href="#ipv6">9. NAT and IPv6</a>
+    <a href="#example">10. Real-world example</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 2 · Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 14: NAT (Network Address Translation)</h1>
+      <p class="oneliner">In one line: <b>NAT</b> lets many devices with <b>private IP addresses</b> share <b>one public IP address</b>. The router <b>rewrites the source address</b> (and, with PAT, the port) of every outgoing packet, remembers it in a <b>NAT table</b>, and translates the replies back.</p>
+      <p style="color:var(--muted)">Recap: Lesson 10 showed that private ranges (10.x.x.x, 172.16–172.31.x.x, 192.168.x.x) are reused in every home and are not routed on the Internet. Lesson 8 said IP addresses stay the same across every hop. This lesson shows how private devices still reach the Internet, and the one place where IP addresses <b>do</b> change: at a NAT router.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is NAT (Network Address Translation), and why is it important?" (placementpreparation.io, <b>Cognizant GenC</b> interview questions, Q5) · "What are Private IP addresses, and What is NAT?" (Tecmint Q6) · "What is NAT?" (GUVI Q24, Unstop Q14) · "What is NAT (Network Address Translation)?" with the follow-up "Why does NAT break some peer-to-peer apps?" (underratedcoder Q9) · "What are the different types of NAT? (Static, Dynamic, PAT)" (Unstop Q56) · "What is port forwarding?" (Unstop Q36) · "Explain how NAT traversal works." (Unstop Q73). underratedcoder lists "NAT/PAT" as a focus topic for mid-tier and backend recruiters (Zoho, Oracle, LTIMindtree, Persistent, Cisco).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why NAT exists <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>NAT = Network Address Translation</b>: a router changes the IP addresses written in a packet's header as the packet passes through it. It usually runs on the router between your private network and the Internet (your home Wi-Fi router, an office router or firewall).</p>
+      <div data-scene="why"></div>
+      <ul>
+        <li><b>Problem 1: IPv4 addresses are scarce.</b> IPv4 has only about <b>4.3 billion</b> addresses (2<sup>32</sup>), far fewer than all the devices in the world (Lesson 9, Lesson 12).</li>
+        <li><b>Problem 2: private addresses can't go on the Internet.</b> Homes and offices use private ranges (Lesson 10). Millions of homes reuse the same 192.168.1.x addresses, so Internet routers <b>do not route</b> them, and a reply to "192.168.1.10" would have no idea which home to go to.</li>
+        <li><b>The fix:</b> the ISP gives your router <b>one public IP address</b>. The router uses NAT to <b>swap each device's private source address for that public address</b> on the way out, and swap it back on the way in. One public address now serves the whole home.</li>
+      </ul>
+      <div class="explain"><p><b>Proof you can try:</b> run <code>ipconfig</code> (Windows) and you will see something like 192.168.1.10. Then open a "what is my IP" website: it shows a <b>different, public</b> address. That's your router's public IP, put there by NAT (or your ISP's, if it uses carrier-grade NAT, section 6).</p></div>
+    </section>
+
+    <section class="block" id="how">
+      <h2>2. How NAT works: the NAT translation table <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="how"></div>
+      <ol>
+        <li><b>Going out:</b> the laptop (192.168.1.10) sends a packet to a web server. Source = its private IP.</li>
+        <li><b>At the router:</b> the router <b>rewrites the source IP</b> to its public IP (203.0.113.7) and writes a row in its <b>NAT translation table</b> (a list of "inside address ↔ outside address" pairs it is currently using).</li>
+        <li><b>On the Internet:</b> the server sees only the public IP. It replies to 203.0.113.7.</li>
+        <li><b>Coming back:</b> the router finds the matching row, <b>rewrites the destination</b> back to 192.168.1.10, and delivers it.</li>
+        <li><b>Cleanup:</b> rows that are idle for a while are removed (the timeout depends on the device and protocol).</li>
+      </ol>
+      <table>
+        <tr><th>Private (inside)</th><th>Public (outside)</th><th>Talking to</th></tr>
+        <tr><td>192.168.1.10</td><td>203.0.113.7</td><td>198.51.100.20 (web server)</td></tr>
+      </table>
+      <div class="explain"><p><b>Link to Lesson 8:</b> "IP addresses stay the same across every hop, <b>except when NAT rewrites them</b>." MAC addresses change at every hop; IP addresses change only at a NAT device. Because the IP header changes, the router also recalculates the header checksums.</p>
+      <p style="color:var(--muted);font-size:.9rem">All addresses in this lesson are examples. 203.0.113.x and 198.51.100.x are ranges reserved for documentation (RFC 5737), used here as "public" addresses.</p></div>
+    </section>
+
+    <section class="block" id="pat">
+      <h2>3. PAT / NAPT / "NAT overload": many devices share one public IP <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">If three devices share one public IP, all replies arrive at that one IP. How does the router know whose reply it is? It uses <b>ports</b>. A <b>port</b> is a 16-bit number (0–65535) that marks one conversation or app on a device; for example, websites use port 443 (Lesson 8 showed ports in the TCP/UDP header; full details in Lesson 15).</p>
+      <div data-scene="pat"></div>
+      <table>
+        <tr><th>Private IP : port</th><th>→</th><th>Public IP : port</th></tr>
+        <tr><td>192.168.1.10 : 50001 (laptop)</td><td>→</td><td>203.0.113.7 : 40001</td></tr>
+        <tr><td>192.168.1.11 : 50001 (phone)</td><td>→</td><td>203.0.113.7 : 40002</td></tr>
+        <tr><td>192.168.1.12 : 52000 (TV)</td><td>→</td><td>203.0.113.7 : 40003</td></tr>
+      </table>
+      <ul>
+        <li>The router rewrites <b>both the source IP and the source port</b>. A reply to 203.0.113.7 : 40002 must be for the phone.</li>
+        <li>Notice the laptop and phone both used port 50001. That's fine: they get <b>different public ports</b>. (Real routers often keep the original port when it is free; different numbers are used here to make the idea clear.)</li>
+        <li><b>Names for the same thing:</b> <b>PAT</b> (Port Address Translation), <b>NAPT</b> (Network Address and Port Translation, the RFC term), <b>NAT overload</b> (Cisco's term), <b>IP masquerading</b> (Linux). This is what <b>home routers and phone hotspots do</b>.</li>
+      </ul>
+      <div class="explain"><p><b>Interview tip:</b> when people say "NAT" for a home router, they almost always mean <b>PAT</b>. Say: "Home routers use PAT: many private devices share one public IP, told apart by port numbers."</p></div>
+    </section>
+
+    <section class="block" id="types">
+      <h2>4. Types of NAT: static, dynamic, PAT <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="types"></div>
+      <table>
+        <tr><th></th><th>Static NAT</th><th>Dynamic NAT</th><th>PAT (NAT overload)</th></tr>
+        <tr><td>Mapping</td><td><b>1 private ↔ 1 public</b>, fixed</td><td><b>1 ↔ 1</b>, taken from a <b>pool</b> of public IPs</td><td><b>Many ↔ 1</b> public IP</td></tr>
+        <tr><td>Who sets it</td><td>Admin, permanently</td><td>Router picks a free one when a device starts talking</td><td>Router picks a public <b>port</b> for each conversation</td></tr>
+        <tr><td>Translates</td><td>IP only</td><td>IP only</td><td>IP <b>and port</b></td></tr>
+        <tr><td>Saves addresses?</td><td>No (one public per device)</td><td>A little (only active devices need one; when the pool is empty, others wait)</td><td><b>Yes, a lot</b></td></tr>
+        <tr><td>Reachable from outside?</td><td><b>Yes</b>, always at the same public IP</td><td>Not reliably (the public IP changes)</td><td>No, unless you add port forwarding</td></tr>
+        <tr><td>Typical use</td><td>A server inside (web, mail) that must be reachable</td><td>Organisations with a block of public IPs (less common today)</td><td><b>Every home router</b>, offices, mobile hotspots</td></tr>
+      </table>
+      <div class="explain"><p>🟢 Vendors use different names. Some also talk about <b>SNAT</b> (source NAT: change the source, used for traffic going out) and <b>DNAT</b> (destination NAT: change the destination, used for port forwarding). PAT and port forwarding are examples of these.</p></div>
+    </section>
+
+    <section class="block" id="forwarding">
+      <h2>5. Why inbound connections fail, and port forwarding <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="forwarding"></div>
+      <ul>
+        <li>NAT table rows are created <b>only when a device inside starts a conversation</b>. A packet that arrives from the Internet <b>without a matching row</b> has no "inside" address to go to, so the router <b>drops</b> it.</li>
+        <li>That's why a server on the Internet <b>cannot open a connection to your laptop</b>, and why hosting a game server, web server or CCTV camera at home doesn't work "out of the box".</li>
+        <li><b>Port forwarding</b> = a fixed rule you add on the router: "anything arriving on public port 7777 → send to 192.168.1.50 port 7777". It is a manual, static mapping (a form of destination NAT).</li>
+        <li>⚠️ Each forwarded port is an <b>open door</b> from the Internet: forward only what you need and keep that device updated. And if your ISP uses <b>carrier-grade NAT</b>, a rule on your own router is not enough (the ISP's NAT drops the packet first).</li>
+      </ul>
+      <table>
+        <tr><th>Rule</th><th>Public port</th><th>Forward to (inside)</th></tr>
+        <tr><td>Game server</td><td>7777</td><td>192.168.1.50 : 7777</td></tr>
+        <tr><td>Home web server</td><td>8080</td><td>192.168.1.60 : 80</td></tr>
+      </table>
+      <div class="explain"><p>🟢 <b>UPnP</b> (Universal Plug and Play) is a feature on many home routers that lets apps such as games <b>ask the router to open a port automatically</b>. Convenient, but it is a known security risk, so many people switch it off.</p></div>
+    </section>
+
+    <section class="block" id="cgnat">
+      <h2>6. Carrier-grade NAT (CGNAT) <span class="pill aware">🟢 Awareness</span></h2>
+      <div data-scene="cgnat"></div>
+      <ul>
+        <li><b>Carrier-grade NAT (CGNAT or CGN)</b> = a large NAT run by the <b>ISP</b>, so <b>many customers share one public IPv4 address</b>. Your home router's "public" side gets an ISP-internal address, and the ISP's NAT translates it again: <b>double NAT</b>.</li>
+        <li>For the link between the ISP's NAT and customers, there is a special range <b>100.64.0.0/10</b>, called <b>shared address space</b> (RFC 6598, 2012). It is <b>not</b> one of the RFC 1918 private ranges (Lesson 10).</li>
+        <li>It is <b>very common on mobile networks</b>: a 2016 measurement study (Richter et al.) found carrier-grade NAT in more than 90% of the cellular networks it studied.</li>
+        <li><b>Effects:</b> you can't host a server or use port forwarding; a "what is my IP" site shows an address shared with others; if one user misbehaves, a website may block the shared IP for everyone.</li>
+        <li><b>Quick check:</b> if your router's WAN (Internet-side) address is in 100.64.0.0/10 or a private range, or differs from what "what is my IP" shows, you are behind another NAT.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="p2p">
+      <h2>7. Why NAT breaks peer-to-peer apps; NAT traversal (STUN, TURN) <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub"><b>Peer-to-peer (P2P)</b> = two user devices talk <b>directly</b> to each other instead of through a server: video calls, online multiplayer games, VoIP (voice over IP calls), file sharing.</p>
+      <div data-scene="p2p"></div>
+      <ul>
+        <li><b>Why it breaks:</b> both devices are behind NAT. Each knows only its private IP. A packet from one to the other's public IP arrives with <b>no matching NAT row</b>, so it is dropped (same reason as section 5). NAT breaks the Internet's original <b>end-to-end</b> idea, where any device could reach any other directly.</li>
+        <li><b>NAT traversal</b> = techniques that get traffic through NATs anyway:
+          <ul>
+            <li><b>STUN</b> (Session Traversal Utilities for NAT): a device asks a STUN server on the Internet "what public IP and port do you see for me?". The app exchanges these with the other side. Both then send to each other at the same time; each outgoing packet creates a row in its own NAT, so the other's packet gets in. This is called <b>hole punching</b>. Works often, not always.</li>
+            <li><b>TURN</b> (Traversal Using Relays around NAT): when a direct path can't be made (for example, with some strict NATs that pick a new public port for each destination), both sides send their traffic through a <b>relay server</b> on the Internet. Always works, but adds delay and costs the operator bandwidth.</li>
+            <li>🟢 <b>ICE</b> is the method that tries the options in order (direct, then STUN, then TURN). <b>WebRTC</b>, the browser technology behind many video-call apps, uses ICE, STUN and TURN.</li>
+          </ul></li>
+        <li>🟢 VPNs using IPsec also have trouble with NAT; the usual fix ("NAT traversal" for IPsec) wraps the IPsec traffic inside UDP so NAT can handle it.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="security">
+      <h2>8. Is NAT a firewall? NAT's side effects <span class="pill imp">🟡 Important</span></h2>
+      <p class="sub">A <b>firewall</b> is a device or software that allows or blocks traffic based on rules you set (full details in Lesson 38).</p>
+      <ul>
+        <li><b>What NAT does give you:</b> it <b>hides internal addresses</b> (the outside sees only the public IP), and unsolicited inbound packets usually get dropped because there is no table row. This <i>looks</i> like protection.</li>
+        <li><b>Why NAT is not a firewall:</b> it was built to <b>save addresses</b>, not to enforce security rules. It doesn't inspect content, doesn't stop malware you download, doesn't block bad traffic going out, and port forwarding or UPnP opens holes in it. Home routers usually include a <b>separate firewall</b> as well.</li>
+        <li><b>Say it like this:</b> "NAT hides internal addresses and drops unsolicited inbound traffic as a side effect, but it is not a security feature. You still need a firewall."</li>
+      </ul>
+      <table>
+        <tr><th>Side effect of NAT</th><th>Why</th></tr>
+        <tr><td>Breaks true <b>end-to-end</b> connectivity</td><td>Devices behind NAT can't be reached directly from outside</td></tr>
+        <tr><td>Trouble for <b>P2P, gaming, VoIP</b></td><td>Need STUN / TURN / port forwarding (section 7)</td></tr>
+        <tr><td>Can't host servers at home easily</td><td>Needs port forwarding; impossible behind CGNAT</td></tr>
+        <tr><td>Breaks protocols that write IP addresses inside the data 🟢</td><td>NAT changes the header but not the data; routers add helpers (ALGs) for protocols like FTP and SIP</td></tr>
+        <tr><td>Extra work for the router</td><td>Rewrite headers, recalculate checksums, keep a table for every conversation</td></tr>
+        <tr><td>Harder to trace a user</td><td>Many users share one public IP, so logs must also record ports and times</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="ipv6">
+      <h2>9. NAT and IPv6 <span class="pill imp">🟡</span></h2>
+      <ul>
+        <li>IPv6 has 128-bit addresses, so there are enough for <b>every device to have its own public address</b> (Lesson 12). So <b>NAT is not needed to save addresses</b> in IPv6.</li>
+        <li>NAT was a <b>stop-gap</b> that kept IPv4 alive; IPv6 is the long-term fix.</li>
+        <li>"No NAT" does <b>not</b> mean "no protection": IPv6 networks use a <b>firewall</b> to block unwanted inbound traffic.</li>
+        <li>🟢 <b>NAT64</b> is a different thing: it translates between IPv6 and IPv4 so an IPv6-only device can reach an IPv4-only site (covered in Lesson 12).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>10. Real-world example: a home with three devices on broadband</h2>
+      <table>
+        <tr><th>Step</th><th>What happens</th></tr>
+        <tr><td>Devices join Wi-Fi</td><td>DHCP on the router gives private IPs: laptop 192.168.1.10, phone 192.168.1.11, TV 192.168.1.12 (Lesson 30)</td></tr>
+        <tr><td>Router's public side</td><td>The ISP gives the router one public IPv4 (or, with CGNAT, a shared one). Many ISPs also give IPv6 addresses</td></tr>
+        <tr><td>Phone opens Instagram, TV streams YouTube</td><td>PAT rewrites each packet to the router's public IP with a different public port; the NAT table tracks every conversation</td></tr>
+        <tr><td>Replies come back</td><td>The router looks up the public port in the table and delivers each reply to the right device</td></tr>
+        <tr><td>You host a Minecraft server for friends</td><td>Fails until you add port forwarding on the router, and still fails if the ISP uses CGNAT</td></tr>
+        <tr><td>Video call with a friend</td><td>Video-call apps (for example, those built on WebRTC) handle NAT traversal with STUN / TURN for you</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">Note: which Indian ISPs use CGNAT for which plans is not stated here because it changes and was not verified.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"NAT, Network Address Translation, is a technique where a router rewrites the IP addresses in packet headers as they pass between a private network and the Internet. It lets many devices with private IP addresses share one public IP address, which saves scarce IPv4 addresses."</p>
+      <h3>🗣️ 30-second answer: "What is NAT and why is it important?"</h3>
+      <p class="say">"IPv4 has only about 4.3 billion addresses, so homes and offices use private addresses like 192.168.1.x, which aren't routed on the Internet. NAT runs on the router: when a device sends a packet out, the router replaces its private source IP, and usually the source port, with the router's public IP and a port, and saves the mapping in a NAT table. When the reply comes back, it looks up the table and translates it back to the right device. Home routers use PAT, where many devices share one public IP and are told apart by port numbers. The other types are static NAT, one-to-one fixed, and dynamic NAT, one-to-one from a pool. The side effects are that devices inside can't be reached from outside without port forwarding, and peer-to-peer apps need tricks like STUN and TURN. NAT hides internal addresses, but it is not a firewall, and IPv6 removes the need for it."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is NAT, and why is it important?</summary>A router translates private IP addresses to a public IP (and back) as packets cross between the private network and the Internet. Important because it lets many devices share one public IPv4 address, which saved IPv4 from running out quickly, and lets private ranges be reused everywhere.</details>
+      <details class="qa"><summary>Q2. What are private IP addresses, and what is NAT?</summary>Private IPs are the reserved ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, used inside homes and offices and not routed on the Internet. NAT is how those devices still reach the Internet: the router swaps the private source address for its public one.</details>
+      <details class="qa"><summary>Q3. What are the types of NAT?</summary>Static NAT: one private ↔ one public, fixed (for servers). Dynamic NAT: one ↔ one from a pool of public IPs. PAT / NAPT / NAT overload: many private ↔ one public, using port numbers (home routers).</details>
+      <details class="qa"><summary>Q4. What is PAT? How do replies reach the right device?</summary>Port Address Translation rewrites the source IP and source port. Each conversation gets a unique public port, stored in the NAT table. A reply's destination port tells the router which inside device and port it belongs to.</details>
+      <details class="qa"><summary>Q5. What is port forwarding?</summary>A fixed rule on the router that sends traffic arriving on a public port to a chosen inside device and port, e.g. port 7777 → 192.168.1.50:7777. Needed to host a server behind NAT, because NAT drops unsolicited inbound traffic.</details>
+      <details class="qa"><summary>Q6. Why does NAT break some peer-to-peer apps?</summary>Both peers are behind NAT and know only their private addresses. A packet from one peer arrives at the other's NAT with no matching table row, so it is dropped. NAT traversal (STUN, hole punching, TURN relays) works around this.</details>
+      <details class="qa"><summary>Q7. Is NAT a firewall?</summary>No. It hides internal addresses and drops unsolicited inbound packets as a side effect, but it was designed to save addresses, doesn't inspect traffic or apply security rules, and port forwarding opens holes. Use a real firewall.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Where does NAT run?</summary>On the device at the edge between the private network and the Internet: the home router, an office router or firewall, or the ISP (carrier-grade NAT).</details>
+      <details class="qa"><summary>Which fields does NAT change?</summary>Basic NAT: the source IP going out, the destination IP coming back. PAT also changes the source port (out) and destination port (back). Checksums are recalculated.</details>
+      <details class="qa"><summary>Why does "what is my IP" show a different IP from ipconfig?</summary>ipconfig shows your private IP; the website sees the public IP that NAT put in the packet (your router's, or your ISP's under CGNAT).</details>
+      <details class="qa"><summary>Does IPv6 need NAT?</summary>Not for saving addresses: there are enough for every device. Protection comes from a firewall. (NAT64, for IPv6↔IPv4 translation, is a separate thing.)</details>
+      <details class="qa"><summary>What is carrier-grade NAT?</summary>A NAT run by the ISP so many customers share one public IPv4 address; uses the 100.64.0.0/10 shared address space; common on mobile networks; makes port forwarding impossible.</details>
+      <details class="qa"><summary>How many devices can share one public IP with PAT?</summary>Ports are 16 bits, so in theory tens of thousands of simultaneous conversations per public IP per protocol; the real limit depends on the router's memory and settings.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying NAT converts a <b>domain name</b> to an IP. That's DNS.</li>
+        <li>Saying NAT is a <b>security feature / firewall</b>. It only hides addresses as a side effect.</li>
+        <li>Saying home routers use <b>static</b> NAT. They use <b>PAT</b>.</li>
+        <li>Forgetting the <b>ports</b> in PAT: without ports the router couldn't tell whose reply it is.</li>
+        <li>Saying the outside server sees your <b>private</b> IP. It sees only the public IP.</li>
+        <li>Thinking port forwarding works behind <b>CGNAT</b>. It doesn't (you don't control the ISP's NAT).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>NAT works at the <b>network layer (layer 3)</b> because it rewrites IP addresses; PAT also rewrites <b>transport-layer (layer 4)</b> port numbers.</li>
+        <li><b>RFC 3022</b> (2001): "Traditional NAT": <b>Basic NAT</b> (addresses only) and <b>NAPT</b> (addresses + TCP/UDP ports). <b>RFC 2663</b>: NAT terminology. <b>RFC 1918</b>: private ranges. <b>RFC 6598</b> (2012): 100.64.0.0/10 shared address space for CGN.</li>
+        <li>Because NAT changes the IP addresses, it must recalculate the <b>IP header checksum</b> and the <b>TCP/UDP checksum</b> (the TCP/UDP checksum covers a "pseudo-header" that includes the IP addresses).</li>
+        <li><b>STUN</b>: RFC 8489. <b>TURN</b>: RFC 8656 (TURN is an extension of STUN).</li>
+        <li>Cisco terms you may see in MCQs: <b>inside local</b> (private address of the inside host), <b>inside global</b> (the public address it is translated to), <b>outside global</b> (the remote server's real address).</li>
+        <li>Port numbers are 16 bits (0–65535), which limits how many conversations PAT can map onto one public IP per protocol.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/article-series/nat/" target="_blank" rel="noopener">Practical Networking: NAT article series</a></td><td>Short articles with diagrams: Why NAT, NAT terminology, Static NAT, Static PAT, Dynamic PAT, Dynamic NAT. Go here for more depth.</td></tr>
+        <tr><td><a href="https://blog.apnic.net/2021/09/24/basic-routing-concepts-part-4-nats-arent-evil/" target="_blank" rel="noopener">APNIC blog: "Basic routing concepts, part 4: NATs aren't evil"</a></td><td>Plain-English explanation of how NAT tables work, carrier-grade NAT, and why NAT is not a firewall.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=NAT+network+address+translation+explained+animation" target="_blank" rel="noopener">YouTube search: "NAT explained animation"</a></td><td>Animated NAT / PAT explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>NAT</b> = router rewrites IP addresses between private and public. <b>Why:</b> IPv4 is scarce and private IPs (RFC 1918) can't go on the Internet.</li>
+        <li><b>Out:</b> source private → public, saved in the <b>NAT table</b>. <b>Back:</b> destination public → private via the table. The server sees only the public IP.</li>
+        <li><b>Types:</b> static (1:1 fixed) · dynamic (1:1 from a pool) · <b>PAT / NAPT / NAT overload</b> (many:1 using ports, home routers).</li>
+        <li>Inbound traffic with no table row is <b>dropped</b> → <b>port forwarding</b> fixes it. CGNAT (100.64.0.0/10) = ISP-level NAT, no port forwarding. P2P needs <b>STUN</b> (learn public address, hole punching) or <b>TURN</b> (relay).</li>
+        <li>NAT <b>hides</b> internal addresses but is <b>not a firewall</b>. IPv6 removes the need for NAT. IPs stay the same across hops <b>except at NAT</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, NAT-table, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is NAT, and why is it important?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Network Address Translation: the router rewrites IP addresses (and with PAT, ports) in packet headers between a private network and the Internet. It lets many devices with private IPs share one public IP, saving scarce IPv4 addresses and letting private ranges be reused everywhere.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Your laptop has the address 192.168.1.10. Why can't it use this address directly on the Internet?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It's a private (RFC 1918) address, reused in millions of networks. Internet routers don't route private addresses, and a reply to 192.168.1.10 wouldn't know which network to go to. So the router uses NAT to replace it with its public IP.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How)</b> Three devices at home share one public IP. Explain how PAT makes sure each reply reaches the right device.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">For each outgoing conversation, the router rewrites the source IP to its public IP and the source port to a unique public port, and stores "private IP:port ↔ public IP:port" in the NAT table. A reply arrives at public IP:port; the router looks up the port, rewrites the destination back to the private IP:port, and delivers it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You run a game server on 192.168.1.50 at home. Your friend can't connect to it. Why, and how do you fix it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The friend's packet arrives at the router's public IP with no matching NAT table row (no one inside started the conversation), so the router drops it. Fix: add a port-forwarding rule (public port → 192.168.1.50:game port). If the ISP uses carrier-grade NAT, this isn't enough; you'd need a public IP from the ISP, IPv6, or a relay/tunnel service.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare static NAT, dynamic NAT and PAT.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Static: one private ↔ one public, fixed by the admin; used for servers; reachable from outside. Dynamic: one ↔ one from a pool, assigned while in use; devices wait if the pool is empty. PAT: many private ↔ one public using port numbers; what home routers use; saves the most addresses.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which type of NAT lets many private devices share a single public IP address using port numbers?
+        <div class="opts"><button data-k="a">(a) Static NAT</button><button data-k="b">(b) Dynamic NAT</button><button data-k="c">(c) PAT (NAT overload)</button><button data-k="d">(d) NAT64</button></div>
+        <div class="feedback explain">Answer: <b>(c) PAT</b>. Static and dynamic NAT are one-to-one; NAT64 translates between IPv6 and IPv4.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> When a packet from 192.168.1.10 leaves a home router doing NAT, which field is changed?
+        <div class="opts"><button data-k="a">(a) Destination IP</button><button data-k="b">(b) Source IP</button><button data-k="c">(c) Destination MAC only</button><button data-k="d">(d) Nothing is changed</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Going out, the private source IP is replaced by the public IP. On the reply, the destination IP is changed back.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which statement about NAT is correct?
+        <div class="opts"><button data-k="a">(a) NAT converts domain names to IP addresses</button><button data-k="b">(b) NAT is a full firewall</button><button data-k="c">(c) IPv6 requires NAT to save addresses</button><button data-k="d">(d) NAT lets private addresses reach the Internet through a public address</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. (a) is DNS; NAT is not a firewall; IPv6 has enough addresses without NAT.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../13-mac-address-arp/">← Lesson 13</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../15-ports-sockets/"><b>Lesson 15: Ports and Sockets →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

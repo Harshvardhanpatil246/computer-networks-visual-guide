@@ -58,14 +58,14 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 11 | Subnetting & Subnet Mask, CIDR (basic) | 🟡 (🎯 numericals) | ✅ Lesson ready |
 | 12 | IPv6 and IPv4 vs IPv6 | 🔴 | ✅ Lesson ready |
 | 13 | MAC Address and ARP | 🔴 | ✅ Lesson ready |
-| 14 | NAT | 🟡 | ⬜ |
-| 15 | Ports and Sockets | 🔴 | ⬜ |
+| 14 | NAT | 🟡 | ✅ Lesson ready |
+| 15 | Ports and Sockets | 🔴 | ✅ Lesson ready |
 
 ### Module 3: Devices & Physical / Data Link
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 16 | Networking Devices (Hub, Switch, Router, Bridge, Gateway, Modem, Access Point) | 🔴 | ⬜ |
-| 17 | Transmission Media (wired vs wireless) | 🟢 | ⬜ |
+| 16 | Networking Devices (Hub, Switch, Router, Bridge, Gateway, Modem, Access Point) | 🔴 | ✅ Lesson ready |
+| 17 | Transmission Media (wired vs wireless) | 🟢 | ✅ Lesson ready |
 | 18 | Switching (Circuit vs Packet) | 🟡 | ⬜ |
 | 19 | Data Link Layer basics: framing, error detection (parity, CRC) | 🟢 (🎯) | ⬜ |
 | 20 | Flow control: Stop-and-Wait, Sliding Window | 🟢 (🎯) | ⬜ |

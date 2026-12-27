@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 16: Networking Devices | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 16</h4>
+    <a href="#devices">1. Why devices? The layer map</a>
+    <a href="#repeater">2. Repeater</a>
+    <a href="#hub">3. Hub</a>
+    <a href="#bridge">4. Bridge</a>
+    <a href="#switch">5. Switch (MAC learning)</a>
+    <a href="#router">6. Router</a>
+    <a href="#homebox">7. Modem, access point, home "Wi-Fi router"</a>
+    <a href="#gateway">8. Gateway: two meanings</a>
+    <a href="#domains">9. Collision vs broadcast domains, VLAN</a>
+    <a href="#comparison">10. Comparison tables</a>
+    <a href="#more">11. Brouter, firewall, load balancer</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 16: Networking Devices</h1>
+      <p class="oneliner">In one line: a <b>repeater</b> and a <b>hub</b> just copy bits (layer 1), a <b>bridge</b> and a <b>switch</b> forward frames by <b>MAC address</b> inside one network (layer 2), and a <b>router</b> forwards packets by <b>IP address</b> between different networks (layer 3). A <b>modem</b> connects you to your provider's line, an <b>access point</b> adds Wi-Fi, and a <b>gateway</b> joins networks that speak different protocols.</p>
+      <p style="color:var(--muted)">Recap from Lessons 6, 7 and 13: hub = layer 1, switch = layer 2 (uses MAC addresses), router = layer 3 (uses IP addresses); the router is your default gateway. This lesson explains every device properly, shows how a switch learns, and teaches the collision domain vs broadcast domain question.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the difference between a Hub, Switch, and Router?" (underratedcoder Q12, Tecmint Q10, SoftwareTestingHelp Q7) · "What is a switch?" / "What is a router?" (GUVI Q17 / Q16; also in PrepInsta's TCS section, Q7 / Q8) · "What is a hub?" (GUVI Q18) · "What is the difference between a router and a switch?" (Unstop Q21) · "What are collision domains and broadcast domains?" (Unstop Q40) · "What is VLAN?" (GUVI Q22) · "What are the different type of networking / internetworking devices?" (IndiaBIX Q97). underratedcoder lists <b>hub/switch/router</b> as a focus for TCS, Infosys, Wipro, Cognizant, Capgemini and Accenture.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="devices">
+      <h2>1. Why do we need networking devices? The layer map <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why:</b> a cable can only join two devices, and a signal only travels so far. To connect <b>many</b> devices, to go <b>further</b>, to keep traffic <b>organised</b>, and to reach <b>other networks</b> like the internet, we need devices in the middle. Each device works at a different <b>OSI layer</b> (Lesson 6), and the layer tells you how "smart" it is: what it can read.</p>
+      <table>
+        <tr><th>Layer</th><th>Device</th><th>What it can read</th><th>In one line</th></tr>
+        <tr><td><b>1</b> Physical</td><td>Repeater, Hub</td><td>Only bits (signals)</td><td>Copies signals; no addresses</td></tr>
+        <tr><td><b>2</b> Data Link</td><td>Bridge, Switch (and access point, NIC)</td><td><b>MAC</b> addresses (frames)</td><td>Delivers frames inside <b>one</b> network</td></tr>
+        <tr><td><b>3</b> Network</td><td>Router (and layer 3 switch)</td><td><b>IP</b> addresses (packets)</td><td>Moves packets <b>between</b> networks</td></tr>
+        <tr><td>Up to 7</td><td>Gateway (protocol converter)</td><td>Can work at every layer</td><td>Joins networks that use <b>different protocols</b></td></tr>
+      </table>
+      <div class="explain"><p><b>NIC (Network Interface Card):</b> the card or chip inside each device (Wi-Fi chip, Ethernet port) that connects it to the network. It has the device's <b>MAC address</b> (Lesson 13). It is usually placed at layers 1–2.</p>
+      <p><b>Memory trick:</b> the higher the layer, the smarter the device. A hub only shouts, a switch knows <b>who</b> (MAC), a router knows <b>where</b> (which network, IP).</p></div>
+    </section>
+
+    <section class="block" id="repeater">
+      <h2>2. Repeater: regenerates a weak signal <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="repeater"></div>
+      <ul>
+        <li><b>Why:</b> signals get <b>weaker and noisier</b> as they travel. This loss is called <b>attenuation</b>. A normal copper Ethernet cable run is limited to about <b>100 metres</b>.</li>
+        <li><b>What:</b> a <b>layer 1</b> device with <b>2 ports</b>. It receives a weak signal, <b>regenerates</b> the original bits, and sends them on at full strength, so the network can reach further.</li>
+        <li><b>Regenerate vs amplify:</b> an amplifier makes everything louder, including the noise. A repeater rebuilds clean 1s and 0s.</li>
+        <li>It reads <b>no addresses</b>, does no filtering, and does not reduce collisions.</li>
+        <li>🟢 Home "Wi-Fi repeaters" or range extenders use the same idea for Wi-Fi, but they are more complex devices than a layer 1 repeater.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="hub">
+      <h2>3. Hub: a multiport repeater <span class="pill must">🔴</span></h2>
+      <div data-scene="hub"></div>
+      <ul>
+        <li><b>What:</b> a <b>layer 1</b> device with many ports. It is a <b>"multiport repeater"</b>: whatever comes in on one port is copied out of <b>every other port</b>.</li>
+        <li>It <b>cannot read MAC addresses</b>, so it cannot choose a port. Every device receives every frame; the NICs that are not the destination drop it.</li>
+        <li><b>All ports share one channel:</b> if two devices send together, the signals <b>collide</b>. So a hub = <b>one collision domain</b> and <b>one broadcast domain</b>.</li>
+        <li>Devices on a hub work in <b>half duplex</b> (send <b>or</b> receive, not both at once), and the bandwidth is <b>shared</b> by all ports.</li>
+        <li><b>Problems:</b> collisions, wasted bandwidth, no privacy (anyone can capture everyone's traffic). <b>Hubs are obsolete</b> today; switches replaced them.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="bridge">
+      <h2>4. Bridge: joins two LAN segments, filters by MAC <span class="pill imp">🟡</span></h2>
+      <div data-scene="bridge"></div>
+      <ul>
+        <li><b>What:</b> a <b>layer 2</b> device that joins <b>two LAN segments</b> (of the same type). It reads <b>MAC addresses</b>.</li>
+        <li>It <b>learns</b> which MAC addresses are on each side (its bridge table). If the destination is on the <b>same side</b>, it <b>filters</b> (does not forward); if it is on the <b>other side</b>, it <b>forwards</b>.</li>
+        <li><b>Result:</b> each side becomes its <b>own collision domain</b>, but both sides are still <b>one broadcast domain</b> (broadcasts are forwarded).</li>
+        <li>Classic bridges had <b>2 ports</b> (or a few) and often did the work in software. A <b>switch</b> is a <b>multiport bridge</b> with fast hardware. Today bridges are mostly replaced by switches.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="switch">
+      <h2>5. Switch: learning, flooding, forwarding <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="switch"></div>
+      <p>A switch connects devices <b>inside one network</b> (a LAN) and works at <b>layer 2</b>. It keeps a <b>MAC address table</b> (also called the <b>CAM table</b>): which MAC address is reachable on which port.</p>
+      <table>
+        <tr><th>Step</th><th>What the switch does</th><th>Using which address?</th></tr>
+        <tr><td><b>1. Learn</b></td><td>When a frame arrives, it records "this <b>source</b> MAC is on this port"</td><td>Source MAC</td></tr>
+        <tr><td><b>2. Look up</b></td><td>It searches the table for the <b>destination</b> MAC</td><td>Destination MAC</td></tr>
+        <tr><td><b>3a. Forward</b></td><td>Found → send the frame out of <b>that one port only</b></td><td></td></tr>
+        <tr><td><b>3b. Flood</b></td><td>Not found (<b>unknown unicast</b>), or a <b>broadcast</b> → send out of <b>every port except the one it came in on</b></td><td></td></tr>
+        <tr><td><b>3c. Filter</b></td><td>Destination is on the same port it came from → drop it</td><td></td></tr>
+        <tr><td><b>4. Age out</b></td><td>Entries that are not used for a while are removed (Cisco default: <b>300 seconds</b>), so a moved device is learned again</td><td></td></tr>
+      </table>
+      <ul>
+        <li><b>Full duplex:</b> each port is a separate link, so a device can send and receive <b>at the same time</b>. No collisions → <b>each port is its own collision domain</b>.</li>
+        <li><b>One broadcast domain</b> by default: broadcasts (like an ARP request, Lesson 13) go to every port. VLANs can split it (section 9).</li>
+        <li><b>Better than a hub:</b> faster (full bandwidth per port), private (others don't see your unicast frames), no collisions.</li>
+        <li><span class="pill aware">🟢</span> <b>Managed vs unmanaged:</b> an unmanaged switch is plug and play (home); a managed switch can be configured (VLANs, port security, monitoring) and is used in offices.</li>
+        <li><span class="pill aware">🟢</span> <b>Layer 3 switch:</b> a switch that can <b>also route</b> between VLANs / subnets using IP addresses, in hardware. Used inside big office and campus networks. A normal (layer 2) switch cannot route.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="router">
+      <h2>6. Router: joins different networks <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="router"></div>
+      <ul>
+        <li><b>What:</b> a <b>layer 3</b> device that connects <b>different networks</b> (for example your home network and your provider's network) and forwards <b>packets</b> using the <b>destination IP address</b>.</li>
+        <li><b>Routing table:</b> a list of "network → which interface / next router". The router picks the <b>most specific match</b>; if nothing matches, it uses the <b>default route</b>. You can see your own PC's table with <code>route print</code> (Windows) or <code>ip route</code> (Linux).</li>
+        <li><b>Chooses the best path</b> when many paths exist. Routes are typed in by an admin (static) or learned automatically by <b>routing protocols</b> such as OSPF and BGP (Lessons 22–23).</li>
+        <li><b>Separates broadcast domains:</b> a router does <b>not</b> forward broadcasts. <b>Each router interface is its own broadcast domain</b> (and its own collision domain).</li>
+        <li>At every router hop the <b>MAC addresses change</b> but the <b>IP addresses stay</b> (Lessons 8 and 13). For devices in a network, the router's IP is their <b>default gateway</b>.</li>
+        <li>Routers often add more jobs: <b>NAT</b> (Lesson 14), <b>DHCP</b> server (Lesson 30), basic firewall rules.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "A switch connects devices <b>within</b> a network using MAC addresses; a router connects <b>different networks</b> using IP addresses."</p></div>
+    </section>
+
+    <section class="block" id="homebox">
+      <h2>7. Modem, access point, and your home "Wi-Fi router" <span class="pill must">🔴</span></h2>
+      <div data-scene="homebox"></div>
+      <h3>Modem <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Modem = MOdulator–DEModulator.</b> <b>Modulation</b> = putting digital data onto an analog carrier signal; <b>demodulation</b> = getting the data back.</li>
+        <li>It converts the computer's <b>digital</b> data into <b>analog</b> signals that can travel on a <b>telephone line (DSL modem)</b> or a <b>cable-TV line (cable modem)</b>, and back.</li>
+        <li><b>Fibre broadband:</b> the box is an <b>ONT</b> (Optical Network Terminal, also called <b>ONU</b>). It converts <b>light ↔ electrical</b> signals. Strictly speaking it is not a modem, but it plays the same role, so people often call it "the modem". Many fibre plans give <b>one box</b> that combines the ONT with a router and Wi-Fi.</li>
+      </ul>
+      <h3>Access point (AP) <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li>A device that gives <b>Wi-Fi access to a wired network</b>. Phones and laptops connect to it by radio; it connects to a switch or router by cable. It works mainly at <b>layer 2</b>, bridging Wi-Fi frames onto Ethernet.</li>
+        <li>An AP alone does not route between networks or do NAT; a "wireless router" does, because it has a router inside.</li>
+      </ul>
+      <h3>The home "Wi-Fi router" is a combo box <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Part inside the box</th><th>Job</th></tr>
+        <tr><td><b>Modem / ONT</b> (sometimes a separate box from the provider)</td><td>Talks to the provider's line: DSL, cable or fibre</td></tr>
+        <tr><td><b>Router</b></td><td>Joins your home network to the internet; <b>DHCP</b> gives IP addresses; <b>NAT</b> shares one public IP; it is your <b>default gateway</b> (often 192.168.1.1 or 192.168.0.1)</td></tr>
+        <tr><td><b>Switch</b></td><td>The LAN ports at the back, for wired devices</td></tr>
+        <tr><td><b>Access point</b></td><td>The Wi-Fi radio</td></tr>
+      </table>
+      <div class="explain"><p>In offices these are <b>separate devices</b>: a router (or firewall) at the edge, many switches, and many access points on the ceiling.</p></div>
+    </section>
+
+    <section class="block" id="gateway">
+      <h2>8. Gateway: two different meanings <span class="pill must">🔴 Don't mix them up</span></h2>
+      <table>
+        <tr><th></th><th>Meaning 1: Gateway (protocol converter)</th><th>Meaning 2: Default gateway</th></tr>
+        <tr><td>What it is</td><td>A device or software that connects networks using <b>different protocols</b> and <b>translates</b> between them</td><td>The <b>router</b> your device sends packets to when the destination is <b>outside</b> its own network</td></tr>
+        <tr><td>Layer</td><td>Can work at <b>any layer, up to 7</b> (textbooks often say "all layers")</td><td>Layer 3 (it is a router's IP address)</td></tr>
+        <tr><td>Example</td><td>A gateway between an old mainframe system and a TCP/IP network; an email gateway; an IoT gateway that turns Zigbee or Bluetooth sensor data into IP traffic</td><td><code>ipconfig</code> shows "Default Gateway . . . : 192.168.1.1"</td></tr>
+      </table>
+      <div class="explain"><p><b>Gateway vs router:</b> a router joins networks that use the <b>same</b> protocol (IP); a gateway joins <b>different</b> kinds of networks and converts protocols. Note: older TCP/IP documents used the word "gateway" to mean "router", which is why your router's IP is called the <b>default gateway</b>.</p></div>
+    </section>
+
+    <section class="block" id="domains">
+      <h2>9. Collision domain vs broadcast domain (and VLAN) <span class="pill must">🔴 Very common follow-up</span></h2>
+      <div data-scene="domains"></div>
+      <table>
+        <tr><th></th><th>Collision domain</th><th>Broadcast domain</th></tr>
+        <tr><td>Meaning</td><td>The part of a network where frames sent at the same time can <b>collide</b></td><td>The set of devices that receive a <b>broadcast</b> frame</td></tr>
+        <tr><td>Layer</td><td>Layer 1 / 2 idea</td><td>Layer 2 idea (bounded by layer 3)</td></tr>
+        <tr><td>Split by</td><td><b>Switches, bridges</b> (and routers)</td><td><b>Routers</b> (and VLANs)</td></tr>
+        <tr><td>NOT split by</td><td>Hubs, repeaters</td><td>Hubs, repeaters, bridges, switches (without VLANs)</td></tr>
+      </table>
+      <table>
+        <tr><th>Device</th><th>Collision domains</th><th>Broadcast domains</th></tr>
+        <tr><td><b>Hub</b> (any number of ports)</td><td><b>1</b> (all ports share it)</td><td><b>1</b></td></tr>
+        <tr><td><b>Bridge</b> (2 ports)</td><td><b>2</b> (one per port)</td><td><b>1</b></td></tr>
+        <tr><td><b>Switch</b> with N ports in use</td><td><b>N</b> (one per port)</td><td><b>1</b> (without VLANs)</td></tr>
+        <tr><td><b>Router</b> with K interfaces in use</td><td><b>K</b></td><td><b>K</b> (one per interface)</td></tr>
+      </table>
+      <div class="explain"><p><b>How to count in a diagram:</b> collision domains = number of links that end at a switch, bridge or router port (a whole hub counts as one); broadcast domains = number of router interfaces in use (each VLAN also counts as one).</p></div>
+      <h3>VLAN (Virtual LAN) <span class="pill aware">🟢 Awareness</span></h3>
+      <ul>
+        <li>A <b>VLAN</b> splits one physical switch (or many switches) into <b>separate logical networks</b>. Example: HR ports in VLAN 10, Sales ports in VLAN 20, on the same switch.</li>
+        <li>Each VLAN is its <b>own broadcast domain</b>: less broadcast traffic, better security, and groups do not depend on where people sit (no rewiring).</li>
+        <li>Devices in different VLANs need a <b>router or a layer 3 switch</b> to talk to each other.</li>
+        <li>🎯 Between switches, frames carry a VLAN <b>tag</b> (IEEE <b>802.1Q</b>, a 4-byte tag with a 12-bit VLAN ID).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>10. Comparison tables <span class="pill must">🔴 Most asked</span></h2>
+      <h3>All devices at a glance</h3>
+      <table>
+        <tr><th>Device</th><th>OSI layer</th><th>Address used</th><th>Sends data to</th><th>Collision domains</th><th>Broadcast domains</th><th>Example use</th></tr>
+        <tr><td>NIC</td><td>1–2</td><td>Has a MAC</td><td>The network (one link)</td><td>n/a</td><td>n/a</td><td>Wi-Fi chip in a laptop</td></tr>
+        <tr><td>Repeater</td><td>1</td><td>None</td><td>The other port</td><td>Does not split</td><td>Does not split</td><td>Extend a long cable run</td></tr>
+        <tr><td>Hub</td><td>1</td><td>None</td><td><b>All</b> other ports</td><td>1 for the whole hub</td><td>1</td><td>Old LANs (obsolete)</td></tr>
+        <tr><td>Bridge</td><td>2</td><td>MAC</td><td>Other side only if needed</td><td>1 per port</td><td>1</td><td>Join two LAN segments</td></tr>
+        <tr><td>Switch</td><td>2</td><td>MAC</td><td><b>One</b> port (floods if unknown / broadcast)</td><td>1 per port</td><td>1 (without VLANs)</td><td>Office / home LAN ports</td></tr>
+        <tr><td>Layer 3 switch 🟢</td><td>2 + 3</td><td>MAC + IP</td><td>One port, can route between VLANs</td><td>1 per port</td><td>1 per VLAN</td><td>Campus core</td></tr>
+        <tr><td>Router</td><td>3</td><td>IP</td><td>Best next hop / network</td><td>1 per interface</td><td>1 per interface</td><td>Home ↔ internet, between offices</td></tr>
+        <tr><td>Access point</td><td>2 (mainly)</td><td>MAC</td><td>Wireless ↔ wired</td><td>n/a (Wi-Fi shares the air)</td><td>Extends the LAN's</td><td>Office Wi-Fi on the ceiling</td></tr>
+        <tr><td>Modem</td><td>1 (conversion)</td><td>None of its own for forwarding</td><td>Provider's line</td><td>n/a</td><td>n/a</td><td>DSL / cable broadband</td></tr>
+        <tr><td>Gateway</td><td>Up to 7</td><td>Depends on protocols</td><td>Another type of network</td><td colspan="2">Each side is a separate network</td><td>Protocol translation</td></tr>
+      </table>
+      <h3>Hub vs Switch vs Router <span class="pill must">🔴 The classic question</span></h3>
+      <table>
+        <tr><th>Feature</th><th>Hub</th><th>Switch</th><th>Router</th></tr>
+        <tr><td>Layer</td><td>1 Physical</td><td>2 Data Link</td><td>3 Network</td></tr>
+        <tr><td>Reads</td><td>Nothing (bits)</td><td>MAC address</td><td>IP address</td></tr>
+        <tr><td>Sends to</td><td>All ports</td><td>Only the right port</td><td>The right network / next hop</td></tr>
+        <tr><td>Connects</td><td>Devices in one LAN</td><td>Devices in one LAN</td><td>Different networks (LAN ↔ LAN / WAN / internet)</td></tr>
+        <tr><td>Data unit</td><td>Bits</td><td>Frames</td><td>Packets</td></tr>
+        <tr><td>Table</td><td>None</td><td>MAC address table</td><td>Routing table</td></tr>
+        <tr><td>Collision domains</td><td>1</td><td>1 per port</td><td>1 per interface</td></tr>
+        <tr><td>Broadcast domains</td><td>1</td><td>1</td><td>1 per interface</td></tr>
+        <tr><td>Duplex</td><td>Half</td><td>Full</td><td>Full</td></tr>
+        <tr><td>Intelligence</td><td>Dumb</td><td>Smart (learns MACs)</td><td>Smartest (chooses paths)</td></tr>
+      </table>
+      <h3>Switch vs Router</h3>
+      <table>
+        <tr><th></th><th>Switch</th><th>Router</th></tr>
+        <tr><td>Job</td><td>Connects devices <b>within</b> a network</td><td>Connects <b>different</b> networks</td></tr>
+        <tr><td>Layer / address</td><td>Layer 2 / MAC</td><td>Layer 3 / IP</td></tr>
+        <tr><td>Broadcasts</td><td>Forwards them (one broadcast domain)</td><td>Blocks them (separates broadcast domains)</td></tr>
+        <tr><td>Extra jobs</td><td>VLANs (managed switches)</td><td>NAT, DHCP, firewall rules, best path</td></tr>
+        <tr><td>Ports</td><td>Many (8, 24, 48…)</td><td>Usually fewer</td></tr>
+      </table>
+      <h3>Bridge vs Switch <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Bridge</th><th>Switch</th></tr>
+        <tr><td>Ports</td><td>Usually 2 (few)</td><td>Many: a "multiport bridge"</td></tr>
+        <tr><td>Connects</td><td>Two LAN <b>segments</b></td><td>Individual <b>devices</b> (one per port)</td></tr>
+        <tr><td>Speed</td><td>Slower, often software</td><td>Fast, dedicated hardware (ASICs)</td></tr>
+        <tr><td>Same in both</td><td colspan="2">Layer 2, read MAC addresses, learn and filter, split collision domains, one broadcast domain</td></tr>
+      </table>
+      <h3>Modem vs Router <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Modem</th><th>Router</th></tr>
+        <tr><td>Job</td><td>Converts signals for the provider's line (digital ↔ analog)</td><td>Forwards packets between networks</td></tr>
+        <tr><td>Layer</td><td>Layer 1 (signal conversion)</td><td>Layer 3</td></tr>
+        <tr><td>Connects</td><td>Your home to the provider</td><td>Your devices to each other and to the internet</td></tr>
+        <tr><td>Gives IPs / NAT / Wi-Fi?</td><td>No (unless it's a combo box)</td><td>Yes: DHCP, NAT; Wi-Fi if it has an AP inside</td></tr>
+      </table>
+      <h3>Repeater vs Hub · Access point vs Router</h3>
+      <ul>
+        <li><b>Repeater vs hub:</b> both layer 1 and both just regenerate bits. A repeater has <b>2 ports</b> (extends distance); a hub has <b>many ports</b> (connects many devices).</li>
+        <li><b>Access point vs router:</b> an AP adds Wi-Fi <b>to an existing network</b> (layer 2); a router <b>joins networks</b> (layer 3). A home "wireless router" contains both.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="more">
+      <h2>11. Brouter, firewall, load balancer (previews) <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>Brouter (bridge router):</b> an old combined device that <b>routes</b> packets of routable protocols (like IP) and <b>bridges</b> everything else. Rare today.</li>
+        <li><b>Firewall:</b> a device or software that <b>allows or blocks traffic</b> using security rules; it sits between a trusted and an untrusted network. Full lesson: <b>Lesson 38</b>.</li>
+        <li><b>Load balancer:</b> spreads incoming requests across <b>many servers</b> so that none is overloaded (used by every big website). Full lesson: <b>Lesson 41</b>.</li>
+        <li>🟢 <b>Proxy server:</b> sits between clients and servers and forwards requests for them (covered with security topics).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example: from your phone at home to a company's server</h2>
+      <table>
+        <tr><th>Step</th><th>Device</th><th>What happens</th></tr>
+        <tr><td>1</td><td>Phone's <b>NIC</b> (Wi-Fi chip)</td><td>Sends a Wi-Fi frame with its MAC address</td></tr>
+        <tr><td>2</td><td><b>Access point</b> (inside the home box)</td><td>Receives it by radio and passes it onto the wired side</td></tr>
+        <tr><td>3</td><td><b>Router</b> (inside the home box)</td><td>Your default gateway: reads the destination IP, applies NAT, sends it to the internet side</td></tr>
+        <tr><td>4</td><td><b>ONT / modem</b></td><td>Converts the data into light (fibre) or line signals (DSL / cable) for the provider</td></tr>
+        <tr><td>5</td><td>Many provider <b>routers</b></td><td>Each picks the next hop by destination IP</td></tr>
+        <tr><td>6</td><td>Company <b>firewall → load balancer</b></td><td>Checks the traffic, then picks one of many servers (Lessons 38, 41)</td></tr>
+        <tr><td>7</td><td>Data-centre <b>switches</b></td><td>Deliver the frame to the chosen server's port by MAC address</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A hub is a layer 1 device that copies every frame to all ports, so all devices share one collision domain. A switch is a layer 2 device that learns MAC addresses and forwards each frame only to the port of the destination, so every port is its own collision domain. A router is a layer 3 device that connects different networks and forwards packets by IP address using a routing table; it also separates broadcast domains."</p>
+      <h3>🗣️ 30-second answer: "Hub vs switch vs router?"</h3>
+      <p class="say">"All three connect devices, but at different layers. A hub works at layer 1; it can't read addresses, so it repeats every signal to every port. That causes collisions, it's half duplex, and it's obsolete now. A switch works at layer 2. It learns which MAC address is on which port from the source address of each frame, and then forwards frames only to the right port; unknown destinations and broadcasts are flooded. So each port is its own collision domain, but it's still one broadcast domain. A router works at layer 3. It connects different networks, like my home network and the internet, and forwards packets by destination IP using its routing table. It doesn't forward broadcasts, so it separates broadcast domains. My home Wi-Fi router actually combines a router, a switch, an access point and often a modem."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between a hub, a switch and a router?</summary>Hub: layer 1, repeats to all ports, one collision domain, half duplex. Switch: layer 2, MAC table, forwards to one port, one collision domain per port, one broadcast domain. Router: layer 3, IP and routing table, connects different networks, separates broadcast domains.</details>
+      <details class="qa"><summary>Q2. What is a switch? How does it learn?</summary>A layer 2 device connecting devices within a LAN. It learns the source MAC of each incoming frame into its MAC address table, forwards known destinations to one port, and floods unknown destinations and broadcasts.</details>
+      <details class="qa"><summary>Q3. What is a router?</summary>A layer 3 device that forwards packets between different networks using the destination IP address and its routing table, choosing the best path; it does not forward broadcasts.</details>
+      <details class="qa"><summary>Q4. Switch vs router?</summary>Switch: within a network, MAC, layer 2, one broadcast domain. Router: between networks, IP, layer 3, separates broadcast domains, can do NAT/DHCP.</details>
+      <details class="qa"><summary>Q5. What are collision and broadcast domains? How many does each device create?</summary>Collision domain: where frames can collide. Broadcast domain: where a broadcast reaches. Hub: 1 and 1. Switch: 1 per port, 1 broadcast. Router: 1 broadcast domain per interface.</details>
+      <details class="qa"><summary>Q6. What is a VLAN?</summary>A logical split of a switched network into separate broadcast domains (e.g. HR and Sales on one switch). Different VLANs need a router or layer 3 switch to communicate.</details>
+      <details class="qa"><summary>Q7. What is a gateway? How is it different from a router?</summary>A gateway joins networks using different protocols and translates between them (can work up to layer 7). A router joins networks using the same protocol (IP). Separately, "default gateway" = the router's IP that your device uses for other networks.</details>
+      <details class="qa"><summary>Q8. What does a modem do?</summary>Modulates digital data onto analog signals for a phone or cable line and demodulates them back. For fibre, an ONT converts light ↔ electrical.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>What does a switch do with a frame for an unknown MAC address?</summary>Floods it out of every port except the one it came in on (unknown unicast flooding). When the reply comes back, it learns that MAC.</details>
+      <details class="qa"><summary>Does a switch forward broadcasts? Does a router?</summary>A switch does (to all ports in the same VLAN). A router does not.</details>
+      <details class="qa"><summary>Is your home Wi-Fi router really a router?</summary>It is a combo: router + switch + access point (+ often a modem/ONT), plus DHCP and NAT.</details>
+      <details class="qa"><summary>Why did switches replace hubs?</summary>No collisions, full duplex, full bandwidth per port, and privacy, because frames go only to the right port.</details>
+      <details class="qa"><summary>What is a layer 3 switch?</summary>A switch that can also route between VLANs/subnets using IP addresses, in hardware.</details>
+      <details class="qa"><summary>Switch vs bridge?</summary>A switch is a multiport bridge in fast hardware; a bridge usually has 2 ports and joins two segments.</details>
+      <details class="qa"><summary>Which device would you use to connect your office LAN to the internet?</summary>A router (often with a firewall).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying a switch works with <b>IP</b> addresses. A normal switch uses <b>MAC</b> addresses; only a layer 3 switch also uses IP.</li>
+        <li>Saying a switch <b>separates broadcast domains</b>. It separates <b>collision</b> domains; <b>routers</b> (and VLANs) separate broadcast domains.</li>
+        <li>Saying a switch "always sends to one port". It <b>floods</b> unknown destinations and broadcasts.</li>
+        <li>Calling the home box "just a router" or "just a modem". It is usually a combo.</li>
+        <li>Mixing the two meanings of <b>gateway</b>: protocol converter vs default gateway.</li>
+        <li>Saying a repeater "amplifies". It <b>regenerates</b> the signal.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Switching methods:</b> <b>store-and-forward</b> (receive the whole frame, check the CRC, then forward; drops bad frames), <b>cut-through</b> (start forwarding after reading the destination MAC; lower delay, may pass bad frames), <b>fragment-free</b> (reads the first 64 bytes before forwarding).</li>
+        <li><b>Transparent bridges</b> learn MAC addresses by themselves (backward learning), and hosts don't know the bridge is there. Loops between bridges/switches are prevented by the <b>Spanning Tree Protocol (STP, IEEE 802.1D)</b>.</li>
+        <li><b>Domain-counting MCQ:</b> 3 hubs (each with 4 PCs) connected to one switch → <b>3</b> collision domains, <b>1</b> broadcast domain. Two switches joined by a router → broadcast domains = <b>2</b>.</li>
+        <li>VLAN tagging: <b>IEEE 802.1Q</b>, 4-byte tag, <b>12-bit</b> VLAN ID → 4096 IDs (0 and 4095 reserved).</li>
+        <li>Devices by layer (typical MCQ): repeater, hub → physical; bridge, switch → data link; router → network; gateway → all layers / application.</li>
+        <li>Ethernet hub networks used <b>CSMA/CD</b> to handle collisions (Lesson 21).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=H7-NR3Q3BeI" target="_blank" rel="noopener">Practical Networking: Network Devices: Repeaters, Hubs, Bridges, Switches, Routers (Lesson 1b)</a></td><td>A clear video that builds up from a repeater to a router, exactly the order of this lesson. Link taken from Practical Networking's own course page.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=AhOU2eOpmX0" target="_blank" rel="noopener">Practical Networking: Everything Switches do (Lesson 4a)</a></td><td>How a switch learns, floods and forwards, with diagrams of the MAC address table.</td></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/key-players/" target="_blank" rel="noopener">Practical Networking: Key Players</a></td><td>Diagrams of what switches and routers do: switch = within networks, router = between networks.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/network-layer/what-is-a-network-switch/" target="_blank" rel="noopener">Cloudflare: What is a network switch? Switch vs router</a></td><td>A short, simple article with diagrams comparing switches and routers.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=collision+domain+vs+broadcast+domain+hub+switch+router" target="_blank" rel="noopener">YouTube search: "collision domain vs broadcast domain"</a></td><td>Animated explanations of domain counting. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>Layer 1:</b> repeater (2 ports, regenerates) and hub (multiport repeater, sends to all). <b>Layer 2:</b> bridge (2 segments) and switch (multiport bridge), both use MAC. <b>Layer 3:</b> router, uses IP.</li>
+        <li><b>Switch:</b> learn source MAC → forward to one port if known → flood if unknown or broadcast. Full duplex.</li>
+        <li><b>Router:</b> connects different networks, routing table, best path, blocks broadcasts; it is your default gateway.</li>
+        <li><b>Domains:</b> hub 1/1 · switch 1 per port / 1 · router 1 broadcast domain per interface. VLANs also split broadcast domains.</li>
+        <li><b>Home Wi-Fi router</b> = router + switch + access point (+ modem/ONT). <b>Modem</b> = digital ↔ analog; fibre uses an ONT. <b>Gateway</b> = protocol converter; <b>default gateway</b> = your router's IP.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a switch? Explain how it fills its MAC address table and what it does with a frame for an unknown destination.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A layer 2 device that connects devices within a LAN and forwards frames by MAC address. For every incoming frame it learns "source MAC → this port". If the destination MAC is in the table, it forwards to that one port; if it is unknown (or a broadcast), it floods out of all ports except the incoming one.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why were hubs replaced by switches?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A hub sends every frame to every port, so all devices share one collision domain: collisions, half duplex, shared bandwidth and no privacy. A switch sends frames only to the right port, is full duplex, gives each port its own collision domain and full bandwidth, and others cannot see your unicast traffic.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> A small office has 20 PCs that must share files, Wi-Fi for laptops, and an internet connection over fibre. Which devices do you need, and what does each do?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A switch to connect the 20 PCs in one LAN; an access point (or several) for Wi-Fi; a router to connect the LAN to the internet (DHCP, NAT, default gateway), ideally with a firewall; and the provider's ONT to convert the fibre's light signals. (A small office could use one combo box for some of these.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Counting)</b> One router has two interfaces. Interface 1 goes to a switch with 5 PCs. Interface 2 goes to a hub with 4 PCs. How many collision domains and broadcast domains are there?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Broadcast domains = 2 (one per router interface). Collision domains: switch side = 5 PC links + 1 switch–router link = 6; hub side = 1 (the hub, its 4 PCs and its link to the router all share one) → total 7.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Explain the two meanings of "gateway", and say how a gateway differs from a router.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) A gateway is a device/software that connects networks using different protocols and translates between them; it can work up to layer 7. 2) The default gateway is the IP address of the router a device sends traffic to for other networks. A router joins networks using the same protocol (IP) at layer 3; a gateway converts between different protocols.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which device works at the data link layer and forwards frames using MAC addresses?
+        <div class="opts"><button data-k="a">(a) Hub</button><button data-k="b">(b) Switch</button><button data-k="c">(c) Router</button><button data-k="d">(d) Repeater</button></div>
+        <div class="feedback explain">Answer: <b>(b) Switch</b>. Hub and repeater are layer 1; router is layer 3.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which device separates broadcast domains?
+        <div class="opts"><button data-k="a">(a) Hub</button><button data-k="b">(b) Bridge</button><button data-k="c">(c) Router</button><button data-k="d">(d) Layer 2 switch without VLANs</button></div>
+        <div class="feedback explain">Answer: <b>(c) Router</b>. It does not forward broadcasts.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> A 24-port switch has a PC on every port, with no VLANs. How many collision and broadcast domains?
+        <div class="opts"><button data-k="a">(a) 1 and 1</button><button data-k="b">(b) 1 and 24</button><button data-k="c">(c) 24 and 24</button><button data-k="d">(d) 24 and 1</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. One collision domain per port, one broadcast domain for the whole switch.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../15-ports-sockets/">← Lesson 15</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../17-transmission-media/"><b>Lesson 17: Transmission Media →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
