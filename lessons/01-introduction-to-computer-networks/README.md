@@ -10,9 +10,10 @@
 | 4. The Internet = network of networks | [▶ Watch](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/#internet) |
 | 5. Real-world example: opening a YouTube video | [▶ Watch](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/#example) |
 | 6. Simplex vs half-duplex vs full-duplex | [▶ Watch](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/#differences) |
+| 📋 **Question bank: 70 questions** (interview, scenario, MCQ, true/false) | [Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/questions.html) |
 | ✍️ Practice quiz (interactive) | [Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/#practice) |
 
-📄 Practice questions (text version): [practice.md](practice.md)
+📄 Text versions: [questions.md](questions.md) (all 70 questions, no answers) · [practice.md](practice.md)
 
 ---
 

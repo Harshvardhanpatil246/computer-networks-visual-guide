@@ -181,3 +181,32 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 30
   .toc { display: none; }
   .speed { margin-left: 0; }
 }
+
+/* ---------- Question bank ---------- */
+.bank-page { max-width: 980px; margin: 0 auto; padding: 28px 24px 80px; }
+.bank-page h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.25; margin: 8px 0; }
+.bank-bar {
+  position: sticky; top: 52px; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  background: rgba(17, 24, 51, .96); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-top: 24px;
+}
+.bank-bar #progress-count { color: var(--muted); font-size: .92rem; }
+.bank-bar #progress-count b { color: var(--accent2); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.filters button, button.ghost {
+  background: var(--card2); color: var(--muted); border: 1px solid var(--line); border-radius: 99px;
+  padding: 4px 12px; cursor: pointer; font-size: .85rem;
+}
+.filters button.active { background: var(--accent); color: white; border-color: var(--accent); }
+button.ghost:hover, .filters button:hover { color: var(--text); }
+.qhead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.qwatch { margin-left: auto; font-size: .88rem; }
+.qwatch a { text-decoration: none; }
+.qtext { margin: 8px 0 0; font-size: 1.02rem; }
+.qsrc { margin: 4px 0 0; font-size: .82rem; color: var(--green); }
+.quiz-q.done { border-color: #2f4a8a; }
+.opts.tf { grid-template-columns: 1fr 1fr; }
+.bank-link {
+  display: inline-flex; gap: 8px; align-items: center; margin: 18px 0 6px 10px; padding: 12px 20px; border-radius: 12px;
+  background: var(--card2); border: 1px solid var(--accent2); color: var(--text); font-weight: 700; text-decoration: none;
+}
+.bank-link:hover { background: #24306e; }

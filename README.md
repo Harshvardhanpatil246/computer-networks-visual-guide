@@ -17,21 +17,22 @@ Each lesson also has:
 - the **most asked interview questions**, with follow-ups and common mistakes
 - a **comparison table** for confusing concepts
 - an **interactive practice quiz**, where the model answer opens only after you write your own
+- a **question bank** with every question for that lesson: definitions, why-questions, real-world scenarios, differences, interviewer follow-ups, MCQs and true/false. Each question links to the animation that explains it, and your progress is saved in your browser
 
 ---
 
 ## 📚 Lessons
 
-| # | Lesson | Priority | Animated lesson | Notes (GitHub) |
-|---|---|---|---|---|
-| 01 | Introduction to Computer Networks | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/) | [📁 Folder](lessons/01-introduction-to-computer-networks/) |
-| 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 Must learn | coming soon | |
-| 03 | Network Architecture (Client-Server vs P2P) | 🔴 Must learn | coming soon | |
-| 04 | Network Topologies | 🟡 Important | coming soon | |
-| 05 | Network Protocols | 🔴 Must learn | coming soon | |
-| 06 | OSI Model | 🔴 Must learn | coming soon | |
-| 07 | TCP/IP Model | 🔴 Must learn | coming soon | |
-| 08 | Encapsulation & Decapsulation | 🟡 Important | coming soon | |
+| # | Lesson | Priority | Animated lesson | Question bank | Notes (GitHub) |
+|---|---|---|---|---|---|
+| 01 | Introduction to Computer Networks | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/) | [📋 70 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/questions.html) | [📁 Folder](lessons/01-introduction-to-computer-networks/) |
+| 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 Must learn | coming soon | | |
+| 03 | Network Architecture (Client-Server vs P2P) | 🔴 Must learn | coming soon | | |
+| 04 | Network Topologies | 🟡 Important | coming soon | | |
+| 05 | Network Protocols | 🔴 Must learn | coming soon | | |
+| 06 | OSI Model | 🔴 Must learn | coming soon | | |
+| 07 | TCP/IP Model | 🔴 Must learn | coming soon | | |
+| 08 | Encapsulation & Decapsulation | 🟡 Important | coming soon | | |
 
 Full 43-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
 
@@ -49,12 +50,16 @@ computer-networks-visual-guide/
 │   ├── css/style.css           ← design
 │   └── js/
 │       ├── engine.js           ← step-by-step animation player (shared by all lessons)
-│       └── lessons.js          ← roadmap data for the home page
+│       ├── lessons.js          ← roadmap data for the home page
+│       └── qbank.js            ← question bank renderer (shared by all lessons)
 └── lessons/
     └── 01-introduction-to-computer-networks/
         ├── README.md           ← notes + links to each animation (shown when you open the folder on GitHub)
         ├── index.html          ← the interactive animated lesson
         ├── scenes.js           ← the animations for this lesson
+        ├── questions.html      ← question bank (70 questions, answers after you attempt)
+        ├── questions-data.js   ← the questions
+        ├── questions.md        ← all questions as text (no answers)
         └── practice.md         ← practice questions
 ```
 
