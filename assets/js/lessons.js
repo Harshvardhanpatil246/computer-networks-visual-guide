@@ -8,7 +8,7 @@ const PRIORITY = {
 const MODULES = [
   { title: 'Module 1: Foundations', lessons: [
     [1, 'Introduction to Computer Networks', 'must', 'lessons/01-introduction-to-computer-networks/'],
-    [2, 'Types of Networks (PAN, LAN, MAN, WAN)', 'must'],
+    [2, 'Types of Networks (PAN, LAN, MAN, WAN)', 'must', 'lessons/02-types-of-networks/'],
     [3, 'Network Architecture (Client-Server vs P2P)', 'must'],
     [4, 'Network Topologies', 'imp'],
     [5, 'Network Protocols', 'must'],

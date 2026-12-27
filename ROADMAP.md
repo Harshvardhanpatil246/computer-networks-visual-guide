@@ -42,7 +42,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 01 | Introduction to Computer Networks | 🔴 | ✅ Lesson ready |
-| 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 | ⬜ |
+| 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 | ✅ Lesson ready |
 | 03 | Network Architecture (Client-Server vs Peer-to-Peer) | 🔴 | ⬜ |
 | 04 | Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid) | 🟡 | ⬜ |
 | 05 | Network Protocols | 🔴 | ⬜ |

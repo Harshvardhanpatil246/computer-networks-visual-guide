@@ -65,6 +65,13 @@ class Stage {
     txt(g, 0, 14, icons, { 'font-size': 26, class: 'node-icon' });
     return this._reg(id, g, x, y);
   }
+  /* Dashed circle with a label on top (used for coverage areas / range) */
+  ring(id, x, y, r, label, color = '#6366f1') {
+    const g = el('g', { transform: `translate(${x},${y})` }, this.L.areas);
+    el('circle', { cx: 0, cy: 0, r, fill: color, 'fill-opacity': 0.08, stroke: color, 'stroke-width': 2, 'stroke-dasharray': '7 6' }, g);
+    if (label) txt(g, 0, -r + 18, label, { class: 'area-title', style: `fill:${color}` });
+    return this._reg(id, g, x, y);
+  }
   link(id, a, b, o = {}) {
     const A = this.p(a), B = this.p(b);
     const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
