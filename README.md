@@ -32,7 +32,7 @@ Each lesson also has:
 | 04 | Network Topologies | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/04-network-topologies/) | [📋 64 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/04-network-topologies/questions.html) | [📁 Folder](lessons/04-network-topologies/) |
 | 05 | Network Protocols | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/05-network-protocols/) | [📋 65 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/05-network-protocols/questions.html) | [📁 Folder](lessons/05-network-protocols/) |
 | 06 | OSI Model | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/06-osi-model/) | [📋 66 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/06-osi-model/questions.html) | [📁 Folder](lessons/06-osi-model/) |
-| 07 | TCP/IP Model | 🔴 Must learn | coming soon | | |
+| 07 | TCP/IP Model | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/07-tcp-ip-model/) | [📋 48 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/07-tcp-ip-model/questions.html) | [📁 Folder](lessons/07-tcp-ip-model/) |
 | 08 | Encapsulation & Decapsulation | 🟡 Important | coming soon | | |
 
 Full 43-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**

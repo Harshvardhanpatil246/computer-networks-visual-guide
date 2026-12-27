@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: TCP/IP Model (and OSI vs TCP/IP) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 7</h4>
+    <a href="#what">1. The 4 layers</a>
+    <a href="#mapping">2. OSI → TCP/IP mapping</a>
+    <a href="#why">3. Why TCP/IP won</a>
+    <a href="#flow">4. Data through routers</a>
+    <a href="#sort">5. Protocols by layer</a>
+    <a href="#example">6. Real-world example</a>
+    <a href="#tools">7. Developer tools by layer</a>
+    <a href="#differences">8. OSI vs TCP/IP</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (48)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 7: TCP/IP Model (and OSI vs TCP/IP)</h1>
+      <p class="oneliner">In one line: the <b>TCP/IP model</b> is the <b>4-layer model the real Internet uses</b>: Application, Transport, Internet, Network Access, named after its key protocols <b>TCP</b> and <b>IP</b>.</p>
+      <p style="color:var(--muted)">Connects to Lesson 6: OSI is the 7-layer <b>reference</b> model; TCP/IP is the <b>practical</b> model that is actually implemented. Interviewers love asking you to <b>compare them</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What's the difference between the OSI model and the TCP/IP model?" (Tecmint) · "What is the TCP/IP model?" (GUVI) · an interview-prep site lists "OSI vs TCP/IP" as a focus area for TCS, Infosys, Wipro, Cognizant, Capgemini and Accenture.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 48 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is the TCP/IP model? The 4 layers <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Also called the <b>Internet protocol suite</b>. Every device runs a <b>TCP/IP stack</b>: the software that implements these layers.</p>
+      <div data-scene="layers4"></div>
+      <table>
+        <tr><th>#</th><th>TCP/IP layer</th><th>Job</th><th>Main protocols</th><th>OSI layers covered</th></tr>
+        <tr><td>4</td><td><b>Application</b></td><td>Services for apps (includes formatting, encryption, sessions)</td><td>HTTP, HTTPS, FTP, SMTP, DNS, DHCP, SSH</td><td>7, 6, 5</td></tr>
+        <tr><td>3</td><td><b>Transport</b></td><td>Process-to-process delivery, ports, reliability</td><td><b>TCP</b>, <b>UDP</b></td><td>4</td></tr>
+        <tr><td>2</td><td><b>Internet</b></td><td>IP addressing and routing across networks</td><td><b>IP</b>, ICMP</td><td>3</td></tr>
+        <tr><td>1</td><td><b>Network Access</b> (Link)</td><td>Frames on the local network + sending bits</td><td>Ethernet, Wi-Fi, MAC</td><td>2, 1</td></tr>
+      </table>
+      <div class="explain"><p><b>Memory trick (top → bottom):</b> <b>A</b>ll <b>T</b>eachers <b>I</b>nspire <b>N</b>erds. <span class="pill imp">🟡</span> Some books show <b>5 layers</b> (Network Access split into Data Link + Physical); say "4 layers, sometimes shown as 5".</p></div>
+    </section>
+
+    <section class="block" id="mapping">
+      <h2>2. How OSI maps to TCP/IP <span class="pill must">🔴</span></h2>
+      <div data-scene="mapping"></div>
+    </section>
+
+    <section class="block" id="why">
+      <h2>3. Why does the Internet use TCP/IP, not OSI? <span class="pill must">🔴</span></h2>
+      <div data-scene="history"></div>
+      <ul>
+        <li>TCP/IP was <b>built and used first</b> (ARPANET switched on 1 Jan 1983); OSI was published by ISO in <b>1984</b>.</li>
+        <li>It is <b>simpler</b> (4 layers), <b>proven in practice</b>, and its protocols are <b>open and free</b>.</li>
+        <li><b>OSI = model first, protocols later</b>; <b>TCP/IP = protocols first, model described from them</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="flow">
+      <h2>4. Data through TCP/IP: routers use only the bottom layers <span class="pill must">🔴</span></h2>
+      <p class="sub">Application and Transport are <b>end-to-end</b> (only the two hosts); Internet and Network Access are used at <b>every hop</b>.</p>
+      <div data-scene="flow"></div>
+      <div class="explain"><p>Encapsulation: message → <b>segment</b> (TCP) → <b>packet</b> (IP) → <b>frame</b> → bits. Same idea as OSI, with fewer layers.</p></div>
+    </section>
+
+    <section class="block" id="sort">
+      <h2>5. Which protocol belongs to which layer? <span class="pill must">🔴</span></h2>
+      <div data-scene="sort"></div>
+      <div class="explain"><p>🟢 <b>ARP</b> (finds a MAC address from an IP address) sits between Internet and Network Access (Lesson 13).</p></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>6. Real-world example: sending a WhatsApp message</h2>
+      <table>
+        <tr><th>Layer</th><th>What happens</th></tr>
+        <tr><td>Application</td><td>WhatsApp creates the message, end-to-end encrypts it, and hands it to the network to send to WhatsApp's server</td></tr>
+        <tr><td>Transport</td><td><b>TCP</b> connection to the server, with a port number</td></tr>
+        <tr><td>Internet</td><td><b>IP</b> packets with your phone's and the server's IP addresses; routers forward them</td></tr>
+        <tr><td>Network Access</td><td>Frames over <b>Wi-Fi</b> to your router (or the mobile network), then fibre and cables</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="tools">
+      <h2>7. Practical relevance: developer tools by layer</h2>
+      <div data-scene="tools"></div>
+      <div class="explain"><p>When you call <code>fetch()</code> or use sockets, your code sits at the <b>Application</b> layer and the operating system's <b>TCP/IP stack</b> handles everything below. At work you'll hear "<b>the TCP/IP stack</b>", not "the OSI stack".</p></div>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>8. OSI vs TCP/IP <span class="pill must">🔴 Very common question</span></h2>
+      <table>
+        <tr><th>Feature</th><th>OSI</th><th>TCP/IP</th></tr>
+        <tr><td>Layers</td><td><b>7</b></td><td><b>4</b> (sometimes shown as 5)</td></tr>
+        <tr><td>Developed by</td><td><b>ISO</b></td><td><b>US Department of Defense</b> (ARPANET research)</td></tr>
+        <tr><td>Nature</td><td>Reference / theoretical model</td><td>Practical, implemented (the Internet runs on it)</td></tr>
+        <tr><td>Order of creation</td><td>Model first, protocols later</td><td>Protocols first, model later</td></tr>
+        <tr><td>Session &amp; Presentation</td><td>Separate layers</td><td>Merged into Application</td></tr>
+        <tr><td>Data Link &amp; Physical</td><td>Separate layers</td><td>Merged into Network Access</td></tr>
+        <tr><td>Layer 3 name</td><td>Network</td><td><b>Internet</b></td></tr>
+        <tr><td>Used today for</td><td>Teaching, troubleshooting vocabulary</td><td>Real-world networking everywhere</td></tr>
+        <tr><td>Named after</td><td>Its purpose (open interconnection)</td><td>Its two main protocols (TCP + IP)</td></tr>
+      </table>
+      <div class="explain"><h3>Similarities <span class="pill imp">🟡</span></h3><p>Both are layered; both have Application, Transport and a network/internet layer; transport is end-to-end and network/internet does routing in both; both use encapsulation.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"The TCP/IP model is the 4-layer model that the Internet actually uses: Application, Transport, Internet and Network Access. The Application layer covers protocols like HTTP and DNS, Transport gives end-to-end delivery with TCP or UDP, the Internet layer does IP addressing and routing, and Network Access sends frames and bits over the local link like Ethernet or Wi-Fi."</p>
+      <h3>🗣️ 30-second answer: "OSI vs TCP/IP?"</h3>
+      <p class="say">"OSI is a 7-layer reference model by ISO, while TCP/IP is a 4-layer practical model developed for the US Department of Defense's ARPANET, and it's what the Internet actually runs on. TCP/IP merges OSI's Application, Presentation and Session layers into one Application layer, keeps Transport, calls the Network layer the Internet layer, and merges Data Link and Physical into Network Access. OSI was designed as a model first, while TCP/IP's protocols were built first and the model came from them. OSI is still useful for teaching and troubleshooting."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the TCP/IP model? Name its layers.</summary>Application, Transport, Internet, Network Access.</details>
+      <details class="qa"><summary>Q2. Difference between the OSI and TCP/IP models?</summary>7 vs 4 layers; ISO vs US DoD; reference vs practical; model-first vs protocols-first; session/presentation merged into application; data link/physical merged into network access.</details>
+      <details class="qa"><summary>Q3. Which OSI layers map to the TCP/IP Application layer?</summary>Application, Presentation and Session (7, 6, 5).</details>
+      <details class="qa"><summary>Q4. Why is it called TCP/IP?</summary>After its two core protocols: TCP (transport) and IP (internet).</details>
+      <details class="qa"><summary>Q5. Protocols at each TCP/IP layer?</summary>App: HTTP, DNS, SMTP, FTP, DHCP, SSH · Transport: TCP, UDP · Internet: IP, ICMP · Network Access: Ethernet, Wi-Fi.</details>
+      <details class="qa"><summary>Q6. Why does the Internet use TCP/IP instead of OSI?</summary>It came first and was already working (ARPANET 1983, OSI 1984), it is simpler, and it is open.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Does a router use all 4 layers?</summary>No. Routers work up to the Internet layer (they read IP addresses); only end hosts use Application and Transport.</details>
+      <details class="qa"><summary>Where is encryption in TCP/IP?</summary>In the Application layer (e.g. TLS used by HTTPS); there is no separate presentation layer.</details>
+      <details class="qa"><summary>Is TCP/IP 4 or 5 layers?</summary>4 in the original model; some books split Network Access into Data Link + Physical and show 5.</details>
+      <details class="qa"><summary>Where does ARP fit?</summary>Between Internet and Network Access: it maps IP addresses to MAC addresses.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Calling TCP/IP's layer 3 "Network". It's the <b>Internet</b> layer.</li>
+        <li>Saying TCP/IP has 7 layers or OSI has 4.</li>
+        <li>Forgetting that TCP/IP <b>merges</b> session/presentation into application.</li>
+        <li>Saying "the Internet uses OSI". It uses <b>TCP/IP</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>TCP and IP were designed by <b>Vint Cerf and Bob Kahn</b> (1974 paper).</li>
+        <li><b>Tanenbaum's comparison:</b> OSI's network layer supports both connectionless and connection-oriented communication, but its transport layer only connection-oriented. TCP/IP's <b>internet layer is connectionless only</b> (IP), while its <b>transport offers both</b> (TCP and UDP).</li>
+        <li>PDUs in TCP/IP: message → segment (TCP) / user datagram (UDP) → datagram / packet (IP) → frame.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/" target="_blank" rel="noopener">Practical Networking: Packet Traveling</a></td><td>How packets move hop by hop: the "routers only use the bottom layers" idea in detail.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+TCP+IP+model" target="_blank" rel="noopener">YouTube search: PowerCert "TCP/IP model"</a></td><td>Animated explainer. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>TCP/IP = 4 layers:</b> Application, Transport, Internet, Network Access (<b>A</b>ll <b>T</b>eachers <b>I</b>nspire <b>N</b>erds).</li>
+        <li><b>Mapping:</b> App = OSI 7+6+5 · Transport = 4 · Internet = 3 · Network Access = 2+1.</li>
+        <li><b>Protocols:</b> HTTP/DNS/SMTP (app) · TCP/UDP (transport) · IP/ICMP (internet) · Ethernet/Wi-Fi (access).</li>
+        <li><b>OSI</b> = ISO reference model; <b>TCP/IP</b> = practical model the Internet runs on (ARPANET 1983, before OSI 1984).</li>
+        <li>Routers use only <b>Internet + Network Access</b>; app + transport are <b>end-to-end</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 48 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is the TCP/IP model? Name its 4 layers with one protocol each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The 4-layer model the Internet uses. Application (HTTP), Transport (TCP), Internet (IP), Network Access (Ethernet / Wi-Fi).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Mapping)</b> How do the 7 OSI layers map to the 4 TCP/IP layers?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">OSI Application + Presentation + Session → TCP/IP Application; Transport → Transport; Network → Internet; Data Link + Physical → Network Access.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why does the Internet use TCP/IP instead of OSI?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">TCP/IP was built and deployed first (ARPANET switched in 1983; OSI published 1984), it is simpler, proven in practice, and its protocols are open, so everyone adopted it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A packet passes through 3 routers to a server. Which layers do the routers use, and which only the end hosts?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Routers use Internet + Network Access (they read the IP address to forward). Only your laptop and the server use Transport and Application (end-to-end).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> 5 differences between OSI and TCP/IP.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">7 vs 4 layers; ISO vs US DoD; reference vs practical; model-first vs protocols-first; session/presentation separate vs merged; data link/physical separate vs merged; "Network" vs "Internet" layer name.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> How many layers does the TCP/IP model have?
+        <div class="opts"><button data-k="a">(a) 3</button><button data-k="b">(b) 4</button><button data-k="c">(c) 5</button><button data-k="d">(d) 7</button></div>
+        <div class="feedback explain">Answer: <b>(b) 4</b> (some books show 5).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> IP works at which TCP/IP layer?
+        <div class="opts"><button data-k="a">(a) Application</button><button data-k="b">(b) Transport</button><button data-k="c">(c) Internet</button><button data-k="d">(d) Network Access</button></div>
+        <div class="feedback explain">Answer: <b>(c) Internet</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which OSI layers are combined into the TCP/IP Application layer?
+        <div class="opts"><button data-k="a">(a) Transport, Network</button><button data-k="b">(b) Data Link, Physical</button><button data-k="c">(c) Application, Presentation, Session</button><button data-k="d">(d) Session, Transport</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../06-osi-model/">← Lesson 6</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 8: Encapsulation &amp; Decapsulation</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

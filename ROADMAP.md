@@ -47,7 +47,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 04 | Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid) | 🟡 | ✅ Lesson ready |
 | 05 | Network Protocols | 🔴 | ✅ Lesson ready |
 | 06 | OSI Model | 🔴 | ✅ Lesson ready |
-| 07 | TCP/IP Model | 🔴 | ⬜ |
+| 07 | TCP/IP Model | 🔴 | ✅ Lesson ready |
 | 08 | Encapsulation and Decapsulation | 🟡 | ⬜ |
 
 ### Module 2: Addressing
