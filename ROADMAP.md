@@ -45,7 +45,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 | ✅ Lesson ready |
 | 03 | Network Architecture (Client-Server vs Peer-to-Peer) | 🔴 | ✅ Lesson ready |
 | 04 | Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid) | 🟡 | ✅ Lesson ready |
-| 05 | Network Protocols | 🔴 | ⬜ |
+| 05 | Network Protocols | 🔴 | ✅ Lesson ready |
 | 06 | OSI Model | 🔴 | ⬜ |
 | 07 | TCP/IP Model | 🔴 | ⬜ |
 | 08 | Encapsulation and Decapsulation | 🟡 | ⬜ |

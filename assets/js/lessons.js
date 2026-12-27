@@ -11,7 +11,7 @@ const MODULES = [
     [2, 'Types of Networks (PAN, LAN, MAN, WAN)', 'must', 'lessons/02-types-of-networks/'],
     [3, 'Network Architecture (Client-Server vs P2P)', 'must', 'lessons/03-network-architecture/'],
     [4, 'Network Topologies', 'imp', 'lessons/04-network-topologies/'],
-    [5, 'Network Protocols', 'must'],
+    [5, 'Network Protocols', 'must', 'lessons/05-network-protocols/'],
     [6, 'OSI Model', 'must'],
     [7, 'TCP/IP Model', 'must'],
     [8, 'Encapsulation & Decapsulation', 'imp'],

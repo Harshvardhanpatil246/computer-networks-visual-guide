@@ -30,7 +30,7 @@ Each lesson also has:
 | 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/02-types-of-networks/) | [📋 69 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/02-types-of-networks/questions.html) | [📁 Folder](lessons/02-types-of-networks/) |
 | 03 | Network Architecture (Client-Server vs P2P) | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/03-network-architecture/) | [📋 61 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/03-network-architecture/questions.html) | [📁 Folder](lessons/03-network-architecture/) |
 | 04 | Network Topologies | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/04-network-topologies/) | [📋 64 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/04-network-topologies/questions.html) | [📁 Folder](lessons/04-network-topologies/) |
-| 05 | Network Protocols | 🔴 Must learn | coming soon | | |
+| 05 | Network Protocols | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/05-network-protocols/) | [📋 65 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/05-network-protocols/questions.html) | [📁 Folder](lessons/05-network-protocols/) |
 | 06 | OSI Model | 🔴 Must learn | coming soon | | |
 | 07 | TCP/IP Model | 🔴 Must learn | coming soon | | |
 | 08 | Encapsulation & Decapsulation | 🟡 Important | coming soon | | |
