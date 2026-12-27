@@ -192,6 +192,9 @@ const Narrator = {
   speakable(html) {
     let t = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, ' and ').replace(/&lt;/g, ' less than ').replace(/&gt;/g, ' greater than ');
     const rep = [
+      [/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g, '$1 dot $2 dot $3 dot $4'],
+      [/\bDHCPv6\b/g, 'D H C P v 6'], [/\bAPNIC\b/g, 'A P NIC'], [/\bCIDR\b/g, 'cider'], [/\bSLAAC\b/g, 'slack'],
+      [/\bIPv4\b/g, 'I P v 4'], [/\bIPv6\b/g, 'I P v 6'], [/\bipconfig\b/gi, 'I P config'], [/\bifconfig\b/gi, 'I F config'],
       [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
       [/→/g, ' to '], [/↔/g, ' and '], [/⬆/g, ' goes up'], [/⬇/g, ' goes down'], [/\bP-L-M-W\b/g, 'P, L, M, W'],
       [/#(\d)/g, 'number $1'], [/\bIEEE\b/g, 'I triple E'], [/\bPCs\b/g, "P C's"], [/\bATMs\b/g, "A T M's"], [/\bLANs\b/g, "L A N's"],
@@ -202,7 +205,7 @@ const Narrator = {
       [/ = /g, ' is '], [/ \+ /g, ' plus '], [/ \/ /g, ' or '], [/(\d+) m\b/g, '$1 metres'],
     ];
     rep.forEach(([a, b]) => { t = t.replace(a, b); });
-    ['WLAN', 'LAN', 'WAN', 'MAN', 'PAN', 'CAN', 'SAN', 'GAN', 'ISP', 'ATM', 'HTTPS', 'HTTP', 'TCP', 'UDP', 'IP', 'DNS', 'OSI', 'UPI', 'HR', 'PC', 'USB', 'VPN', 'CDN', 'API', 'SMTP', 'IMAP', 'FTP', 'SSH', 'DHCP', 'ICMP', 'ARP', 'IETF', 'RFC', 'SNMP', 'TLS', 'SSL', 'FCS', 'MTU', 'TTL', 'MSS', 'NAT']
+    ['WLAN', 'LAN', 'WAN', 'MAN', 'PAN', 'CAN', 'SAN', 'GAN', 'ISP', 'ATM', 'HTTPS', 'HTTP', 'TCP', 'UDP', 'IP', 'DNS', 'OSI', 'UPI', 'HR', 'PC', 'USB', 'VPN', 'CDN', 'API', 'SMTP', 'IMAP', 'FTP', 'SSH', 'DHCP', 'ICMP', 'ARP', 'IETF', 'RFC', 'SNMP', 'TLS', 'SSL', 'FCS', 'MTU', 'TTL', 'MSS', 'NAT', 'VPC', 'AWS', 'VLSM', 'OUI', 'NIC', 'NDP', 'IANA', 'APIPA']
       .forEach(a => { t = t.replace(new RegExp('\\b' + a + '\\b', 'g'), a.split('').join(' ')); });
     t = t.replace(/\b[A-Z]{4,}\b/g, w => w.toLowerCase());                 // "GOOD MORNING" → "good morning"
     t = t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ''); // drop emoji

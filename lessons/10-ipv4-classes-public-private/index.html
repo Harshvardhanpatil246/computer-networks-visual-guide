@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10: IPv4 Classes, Public vs Private IP | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 10</h4>
+    <a href="#classes">1. The 5 classes</a>
+    <a href="#identify">2. Identify the class</a>
+    <a href="#hosts">3. Networks &amp; hosts per class</a>
+    <a href="#netbcast">4. Network &amp; broadcast address</a>
+    <a href="#waste">5. Why classes were replaced</a>
+    <a href="#public">6. Public vs private IP</a>
+    <a href="#special">7. Special addresses</a>
+    <a href="#practical">8. Practical relevance</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 10: IPv4 Classes, Public vs Private IP (+ special addresses)</h1>
+      <p class="oneliner">In one line: old <b>classful addressing</b> split IPv4 into <b>5 classes (A–E)</b> by the <b>first octet</b>. Some ranges are <b>private</b> (only inside homes and offices, like <code>192.168.x.x</code>), the rest are <b>public</b>, and a few are <b>special</b> (<code>127.0.0.1</code>, <code>0.0.0.0</code>, <code>255.255.255.255</code>, <code>169.254.x.x</code>).</p>
+      <p style="color:var(--muted)">Recap of Lesson 9: an IPv4 address is <b>32 bits</b>, written as <b>4 octets</b> (numbers 0–255), e.g. <code>192.168.1.5</code>. Here we learn how that address space is divided.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What are IP classes and how can you identify the IP class of a given IP address?" and "What is meant by 127.0.0.1 and localhost?" (Software Testing Help) · "What is the difference between Public and Private IP addresses?" (underratedcoder, computernetworkingnotes, Unstop) · "What are Private IP addresses, and What is NAT?" (Tecmint) · "A Windows computer has an address beginning with 169.254. What does it mean?" (computernetworkingnotes) · underratedcoder lists "IP classes/subnetting basics" as a focus area for TCS, Infosys, Wipro, Cognizant, Capgemini and Accenture.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <section class="block" id="classes">
+      <h2>1. Classful addressing: the 5 classes <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Octet</b> = one of the 4 numbers (8 bits). <b>Network part</b> = names the network (like a street). <b>Host part</b> = names one device in it (like a house number). In <b>classful addressing</b> (from 1981), the first octet decides the class, and the class decides how many octets are network vs host.</p>
+      <div data-scene="classes"></div>
+      <table>
+        <tr><th>Class</th><th>First octet</th><th>Leading bits</th><th>Network . Host</th><th>Default mask</th><th>Networks</th><th>Usable hosts / network</th><th>Used for</th></tr>
+        <tr><td><b>A</b></td><td><b>1 – 126</b><br><small>(0 and 127 reserved)</small></td><td>0</td><td>N.H.H.H</td><td>255.0.0.0 (/8)</td><td>126</td><td><b>16,777,214</b></td><td>Very large networks</td></tr>
+        <tr><td><b>B</b></td><td><b>128 – 191</b></td><td>10</td><td>N.N.H.H</td><td>255.255.0.0 (/16)</td><td>16,384</td><td><b>65,534</b></td><td>Medium networks</td></tr>
+        <tr><td><b>C</b></td><td><b>192 – 223</b></td><td>110</td><td>N.N.N.H</td><td>255.255.255.0 (/24)</td><td>2,097,152</td><td><b>254</b></td><td>Small networks</td></tr>
+        <tr><td><b>D</b></td><td><b>224 – 239</b></td><td>1110</td><td>no split</td><td>none</td><td>–</td><td>–</td><td><b>Multicast</b> (one → group)</td></tr>
+        <tr><td><b>E</b></td><td><b>240 – 255</b></td><td>1111</td><td>no split</td><td>none</td><td>–</td><td>–</td><td><b>Reserved</b> / experimental</td></tr>
+      </table>
+      <div class="explain"><p><span class="pill imp">🟡</span> The <b>default mask</b> is a fact to remember here; what a mask means and how to calculate with it is <b>Lesson 11</b>. Size picture: A = <b>half</b> of all addresses, B = <b>a quarter</b>, C = <b>an eighth</b>.</p></div>
+    </section>
+
+    <section class="block" id="identify">
+      <h2>2. How to identify the class <span class="pill must">🔴</span></h2>
+      <p class="sub">Look at the <b>first octet only</b>. In binary, each class starts with its own leading bits.</p>
+      <div data-scene="identify"></div>
+      <table>
+        <tr><th>Example</th><th>First octet (binary)</th><th>Class</th></tr>
+        <tr><td>10.1.2.3</td><td>10 = <b>0</b>0001010</td><td>A</td></tr>
+        <tr><td>150.10.20.30</td><td>150 = <b>10</b>010110</td><td>B</td></tr>
+        <tr><td>200.1.1.1</td><td>200 = <b>110</b>01000</td><td>C</td></tr>
+        <tr><td>230.0.0.5</td><td>230 = <b>1110</b>0110</td><td>D (multicast)</td></tr>
+        <tr><td>245.1.1.1</td><td>245 = <b>1111</b>0101</td><td>E (reserved)</td></tr>
+        <tr><td>127.0.0.1</td><td>127 = 01111111</td><td>Special: <b>loopback</b>, not a normal Class A host</td></tr>
+      </table>
+      <div class="explain"><p><b>Memory chain:</b> 1 – 126 · 128 – 191 · 192 – 223 · 224 – 239 · 240 – 255. Each class starts right after the previous one ends; 127 is skipped (loopback).</p></div>
+    </section>
+
+    <section class="block" id="hosts">
+      <h2>3. Networks and hosts per class: 2<sup>h</sup> − 2 <span class="pill must">🔴</span></h2>
+      <div data-scene="hosts"></div>
+      <ul>
+        <li>With <b>h host bits</b> there are 2<sup>h</sup> addresses. Two cannot be given to devices: host bits all 0 = <b>network address</b>, all 1 = <b>broadcast address</b>.</li>
+        <li><b>Hosts:</b> A = 2<sup>24</sup> − 2 = 16,777,214 · B = 2<sup>16</sup> − 2 = 65,534 · C = 2<sup>8</sup> − 2 = 254.</li>
+        <li><b>Networks:</b> A = 2<sup>7</sup> − 2 = 126 (0 and 127 reserved) · B = 2<sup>14</sup> = 16,384 · C = 2<sup>21</sup> = 2,097,152.</li>
+      </ul>
+      <div class="explain"><p><span class="pill imp">🟡</span> Sources differ on Class A networks: by bits there are <b>128</b>; most interview answers say <b>126</b> because 0 and 127 are reserved. Read the options carefully in an MCQ.</p></div>
+    </section>
+
+    <section class="block" id="netbcast">
+      <h2>4. Network address and broadcast address <span class="pill must">🔴</span></h2>
+      <p class="sub">Rule: host part <b>all 0s → network address</b>; host part <b>all 1s (255) → broadcast address</b>.</p>
+      <div data-scene="netbcast"></div>
+      <table>
+        <tr><th>Host</th><th>Class</th><th>Network address</th><th>Broadcast address</th><th>Usable range</th></tr>
+        <tr><td>192.168.1.25</td><td>C</td><td>192.168.1.0</td><td>192.168.1.255</td><td>192.168.1.1 – 192.168.1.254</td></tr>
+        <tr><td>172.16.5.4</td><td>B</td><td>172.16.0.0</td><td>172.16.255.255</td><td>172.16.0.1 – 172.16.255.254</td></tr>
+        <tr><td>10.25.3.7</td><td>A</td><td>10.0.0.0</td><td>10.255.255.255</td><td>10.0.0.1 – 10.255.255.254</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="waste">
+      <h2>5. Why classful addressing was wasteful → CIDR <span class="pill must">🔴</span></h2>
+      <div data-scene="waste"></div>
+      <ul>
+        <li>Block sizes were fixed: 254, 65,534 or 16,777,214 hosts. Nothing in between.</li>
+        <li>A company with 300 devices had to take a Class B, leaving <b>65,234 addresses unused</b>. Only 16,384 Class B networks existed.</li>
+        <li>In <b>1993</b> classful addressing was replaced by <b>CIDR</b> (Classless Inter-Domain Routing): blocks of almost any size. <b>→ Lesson 11.</b> Classes are obsolete in real networks but still asked in interviews and MCQs.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="public">
+      <h2>6. Public vs private IP <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub"><b>Private IP</b> = used only inside a home/office network, reusable everywhere, not routed on the Internet. <b>Public IP</b> = globally unique, reachable on the Internet.</p>
+      <div data-scene="home"></div>
+      <h3>Private ranges (RFC 1918)</h3>
+      <table>
+        <tr><th>Range</th><th>Prefix</th><th>Size</th><th>Classful view</th></tr>
+        <tr><td><b>10.0.0.0 – 10.255.255.255</b></td><td>10.0.0.0/8</td><td>16,777,216 addresses</td><td>1 Class A network</td></tr>
+        <tr><td><b>172.16.0.0 – 172.31.255.255</b></td><td>172.16.0.0/12</td><td>1,048,576 addresses</td><td>16 Class B networks</td></tr>
+        <tr><td><b>192.168.0.0 – 192.168.255.255</b></td><td>192.168.0.0/16</td><td>65,536 addresses</td><td>256 Class C networks</td></tr>
+      </table>
+      <div class="explain">
+        <p><b>Why private IPs exist:</b> IPv4 has only about 4.3 billion addresses, fewer than the devices in the world. RFC 1918 (an RFC, "Request for Comments", is a document that defines an Internet standard) reserves these ranges "to conserve the globally unique address space by not using it where global uniqueness is not required".</p>
+        <p><b>Who assigns public IPs:</b> <b>IANA</b> (Internet Assigned Numbers Authority) → 5 <b>Regional Internet Registries</b> (<b>APNIC</b> for Asia-Pacific including India; also ARIN, RIPE NCC, LACNIC, AFRINIC) → <b>ISPs</b> such as Jio or Airtel → your router. IANA's free pool of IPv4 blocks ran out on <b>3 February 2011</b>.</p>
+        <p><b>Why "what is my IP" shows a different address:</b> <code>ipconfig</code> shows your <b>private</b> IP; the website sees your router's <b>public</b> IP, because the router swaps private source addresses for its public one. That is <b>NAT</b> → <b>Lesson 14</b>. (203.0.113.25 in the animation is from a range reserved for documentation examples.)</p>
+        <p><span class="pill aware">🟢</span> Many ISPs, especially mobile ones, also share one public IP among many customers, so sometimes even your router does not get a public address.</p>
+      </div>
+      <div class="mistake"><p>⚠️ <b>Trap:</b> <code>172.32.0.1</code>, <code>172.15.0.1</code> and <code>192.169.1.1</code> are <b>public</b>. Only 172.<b>16</b>–172.<b>31</b> and 192.<b>168</b> are private.</p></div>
+    </section>
+
+    <section class="block" id="special">
+      <h2>7. Special addresses <span class="pill must">🔴</span></h2>
+      <div data-scene="special"></div>
+      <table>
+        <tr><th>Address</th><th>Name</th><th>Meaning / where you see it</th></tr>
+        <tr><td><b>127.0.0.0 – 127.255.255.255</b><br>(127.0.0.1)</td><td><b>Loopback</b> (localhost)</td><td>Never leaves your machine. <code>ping 127.0.0.1</code> tests your own TCP/IP stack; <code>http://localhost:3000</code> reaches your own dev server.</td></tr>
+        <tr><td><b>0.0.0.0</b></td><td>"This host" / unspecified</td><td>"No address yet": the source used while asking DHCP for an address. In server configs, "listen on all my addresses". <span class="pill imp">🟡</span> In routing tables, 0.0.0.0/0 = default route.</td></tr>
+        <tr><td><b>255.255.255.255</b></td><td><b>Limited broadcast</b></td><td>All devices on <b>this</b> local network. Routers do <b>not</b> forward it.</td></tr>
+        <tr><td><b>169.254.0.0 – 169.254.255.255</b></td><td><b>APIPA</b> / link-local</td><td>No reply from <b>DHCP</b> (Dynamic Host Configuration Protocol, which hands out IPs automatically), so the device gave itself an address. Local link only, <b>no Internet</b>.</td></tr>
+        <tr><td>Last address of a network, e.g. 192.168.1.255</td><td>Directed broadcast</td><td>All hosts of <b>that</b> network (section 4).</td></tr>
+      </table>
+      <div class="explain"><p><b>APIPA</b> = "Automatic Private IP Addressing" (Microsoft's name). The standard, RFC 3927, says the device picks from <b>169.254.1.0 to 169.254.254.255</b>; the first and last 256 addresses are reserved.</p></div>
+    </section>
+
+    <section class="block" id="practical">
+      <h2>8. Practical relevance (for a software engineer)</h2>
+      <table>
+        <tr><th>Situation</th><th>What it means</th></tr>
+        <tr><td><code>ipconfig</code> / <code>ip a</code> shows 192.168.x.x or 10.x.x.x</td><td>You are on a private network behind a router</td></tr>
+        <tr><td><code>localhost:3000</code> / <code>127.0.0.1:8080</code></td><td>Your app running on your own machine (loopback)</td></tr>
+        <tr><td>Server listens on <code>0.0.0.0:8080</code></td><td>Accepts connections on every interface. Listening on <code>127.0.0.1</code> means only your own machine can connect.</td></tr>
+        <tr><td>Laptop shows 169.254.x.x</td><td>DHCP failed: check router, cable or Wi-Fi</td></tr>
+        <tr><td>Docker containers get 172.17.x.x by default</td><td>Docker's default bridge network uses a private range</td></tr>
+        <tr><td>Cloud networks (e.g. an AWS VPC) use 10.x.x.x / 172.31.x.x</td><td>Servers talk privately; only Internet-facing parts get public IPs</td></tr>
+      </table>
+      <div class="explain"><p><b>Real-world flow:</b> you join home Wi-Fi with no address (0.0.0.0) → the router's DHCP gives you 192.168.1.5 → you open YouTube and the router swaps in its public IP (NAT). If DHCP were broken, you would see 169.254.x.x and "connected, no Internet".</p></div>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>Public vs private IP <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Feature</th><th>Public IP</th><th>Private IP</th></tr>
+        <tr><td>Scope</td><td>Whole Internet</td><td>Only inside one home/office network</td></tr>
+        <tr><td>Unique?</td><td><b>Globally unique</b></td><td>Unique only inside its network; reused everywhere</td></tr>
+        <tr><td>Routed on the Internet?</td><td>Yes</td><td><b>No</b></td></tr>
+        <tr><td>Who assigns it</td><td>ISP (from IANA → regional registry)</td><td>Your router (DHCP) or network admin</td></tr>
+        <tr><td>Ranges</td><td>Everything not reserved</td><td>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td></tr>
+        <tr><td>Example</td><td>8.8.8.8</td><td>192.168.1.5</td></tr>
+      </table>
+      <h3>Network address vs broadcast address <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Network address</th><th>Broadcast address</th></tr>
+        <tr><td>Host bits</td><td>All <b>0</b></td><td>All <b>1</b></td></tr>
+        <tr><td>Example (192.168.1.0 network)</td><td>192.168.1.0</td><td>192.168.1.255</td></tr>
+        <tr><td>Use</td><td>Names the network (routing tables)</td><td>Send to every host in the network</td></tr>
+        <tr><td>Can a device use it?</td><td>No</td><td>No</td></tr>
+      </table>
+      <div class="explain"><p><b>Loopback vs private:</b> 127.0.0.1 never leaves your machine; 192.168.1.5 is reachable by every device on your home network.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"In classful addressing, IPv4 addresses are divided into five classes by the first octet: Class A is 1 to 126, B is 128 to 191, C is 192 to 223, D (224 to 239) is multicast and E (240 to 255) is reserved. Private IPs are the RFC 1918 ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, used inside local networks and not routed on the Internet; public IPs are globally unique and assigned through ISPs."</p>
+      <h3>🗣️ 30-second answer: "Public vs private IP?"</h3>
+      <p class="say">"A public IP is globally unique and reachable on the Internet; it's assigned by your ISP, which gets its blocks from a regional registry under IANA. A private IP comes from the reserved ranges 10.x.x.x, 172.16 to 172.31, and 192.168.x.x. These can be reused in every home and office and are not routed on the Internet. That's why my laptop shows 192.168.1.5 while 'what is my IP' shows my router's public IP: the router uses NAT to share one public address among all devices. Private ranges exist because IPv4 has only about 4.3 billion addresses."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What are IP classes? How do you identify the class of an IP?</summary>Look at the first octet: A 1–126, B 128–191, C 192–223, D 224–239, E 240–255 (leading bits 0, 10, 110, 1110, 1111).</details>
+      <details class="qa"><summary>Q2. Difference between public and private IP addresses?</summary>Public = globally unique, routable, assigned by the ISP. Private = RFC 1918 ranges, reused inside networks, not routed on the Internet.</details>
+      <details class="qa"><summary>Q3. What are the private IP ranges?</summary>10.0.0.0–10.255.255.255, 172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255.</details>
+      <details class="qa"><summary>Q4. What is 127.0.0.1 / localhost?</summary>The loopback address; traffic never leaves the machine. Used to test the TCP/IP stack and reach local services.</details>
+      <details class="qa"><summary>Q5. A computer has a 169.254.x.x address. What does it mean?</summary>APIPA: it got no reply from a DHCP server, so it assigned itself a link-local address. Local link only, no Internet.</details>
+      <details class="qa"><summary>Q6. How many hosts in a Class C network? Why minus 2?</summary>254 = 2<sup>8</sup> − 2; the network address and the broadcast address cannot be assigned to devices.</details>
+      <details class="qa"><summary>Q7. What are Class D and Class E used for?</summary>D = multicast (one sender → group); E = reserved / experimental.</details>
+      <details class="qa"><summary>Q8. Why was classful addressing replaced?</summary>Fixed block sizes wasted addresses (300 hosts → Class B → 65,000+ unused). Replaced by CIDR in 1993 (Lesson 11).</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why is 127 not in Class A's usable range?</summary>The whole 127.0.0.0/8 block is reserved for loopback.</details>
+      <details class="qa"><summary>Is 172.32.1.1 private?</summary>No. Only 172.16–172.31 is private.</details>
+      <details class="qa"><summary>Can two homes use the same private IP?</summary>Yes; private IPs only need to be unique inside one network. NAT handles the Internet side (Lesson 14).</details>
+      <details class="qa"><summary>What is 0.0.0.0?</summary>"This host / no address yet"; also "all interfaces" when a server listens on it.</details>
+      <details class="qa"><summary>255.255.255.255 vs 192.168.1.255?</summary>Limited broadcast (this network, never forwarded) vs the directed broadcast of the 192.168.1.0 network.</details>
+      <details class="qa"><summary>Who assigns public IP addresses?</summary>IANA → regional registries (APNIC for India) → ISPs → customers.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying Class A hosts are 1–127. 127 is <b>loopback</b>.</li>
+        <li>Saying all of 172.x.x.x is private. Only <b>172.16–172.31</b>.</li>
+        <li>Forgetting the <b>− 2</b> (Class C has 254 usable, not 256).</li>
+        <li>Mixing up network address (host bits 0) and broadcast address (host bits 1).</li>
+        <li>Thinking 169.254 means "online". It means <b>DHCP failed</b>.</li>
+        <li>Saying private IPs are "encrypted" or automatically secure. Private only means <b>not routed on the Internet</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>Classful addressing came with <b>RFC 791 (1981)</b>; <b>CIDR</b> replaced it in <b>1993</b>.</li>
+        <li>Total addresses per class: A = 2<sup>31</sup>, B = 2<sup>30</sup>, C = 2<sup>29</sup>, D = 2<sup>28</sup>, E = 2<sup>28</sup>.</li>
+        <li>Class D = <b>224.0.0.0/4</b> (multicast); Class E = <b>240.0.0.0/4</b> (reserved).</li>
+        <li>APIPA (RFC 3927): hosts pick from <b>169.254.1.0 – 169.254.254.255</b>.</li>
+        <li><span class="pill aware">🟢</span> <b>100.64.0.0/10</b> = shared address space for carrier-grade NAT (RFC 6598), not an RFC 1918 range. <b>192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24</b> = documentation examples (RFC 5737).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml" target="_blank" rel="noopener">IANA IPv4 Special-Purpose Address Registry</a></td><td>The official table of special ranges (private, loopback, link-local, broadcast). Good for checking any range.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/security/glossary/ip-address/" target="_blank" rel="noopener">Cloudflare Learning: What is my IP address?</a></td><td>Plain-English explanation of IP addresses and what a "what is my IP" page shows.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=public+vs+private+IP+address+explained" target="_blank" rel="noopener">YouTube search: public vs private IP address</a></td><td>Animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=IPv4+address+classes+A+B+C+D+E+explained" target="_blank" rel="noopener">YouTube search: IP address classes A B C D E</a></td><td>Class tables explained. ⚠️ <b>Search link</b>.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>First octet → class:</b> A 1–126 · B 128–191 · C 192–223 · D 224–239 (multicast) · E 240–255 (reserved). Leading bits 0 / 10 / 110 / 1110 / 1111.</li>
+        <li><b>Hosts = 2<sup>h</sup> − 2:</b> A 16,777,214 · B 65,534 · C 254.</li>
+        <li><b>Network address</b> = host bits all 0; <b>broadcast</b> = all 1. Classful was wasteful → <b>CIDR (1993, Lesson 11)</b>.</li>
+        <li><b>Private (RFC 1918):</b> 10.0.0.0/8 · 172.16.0.0–172.31.255.255 · 192.168.0.0/16. Not routed; reach the Internet via <b>NAT</b> (Lesson 14).</li>
+        <li><b>Special:</b> 127.0.0.1 loopback · 0.0.0.0 "this host" · 255.255.255.255 limited broadcast · 169.254.x.x APIPA (DHCP failed).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, drill, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is classful addressing? Give the first-octet range of Classes A, B, C, D and E.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The original IPv4 scheme where the first octet decides the class, and the class fixes the network/host split. A 1–126 (127 = loopback), B 128–191, C 192–223, D 224–239 (multicast), E 240–255 (reserved).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Calculation)</b> How many usable hosts are in one Class B network? Show the formula and explain why we subtract 2.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Class B has 16 host bits: 2<sup>16</sup> − 2 = 65,536 − 2 = 65,534. Subtract the network address (host bits all 0) and the broadcast address (host bits all 1).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why do private IP addresses exist? Name the three private ranges.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">IPv4 has only about 4.3 billion addresses, fewer than the devices in the world, so RFC 1918 reserved ranges every network can reuse internally: 10.0.0.0–10.255.255.255, 172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255. They are not routed on the Internet.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> ipconfig shows 192.168.1.5 but "what is my IP" shows another address. Why? What would 169.254.10.20 mean instead?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">192.168.1.5 is the private IP from the home router; the website sees the router's public IP because of NAT (Lesson 14). 169.254.x.x is APIPA: the laptop got no DHCP reply and gave itself a link-local address, so there is no Internet.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> For 172.16.5.4, find the class, network address and broadcast address. How do network and broadcast addresses differ?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Class B; network 172.16.0.0; broadcast 172.16.255.255. The network address has all host bits 0 and names the network; the broadcast address has all host bits 1 and reaches every host. Neither can be given to a device.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> 200.10.5.1 belongs to which class?
+        <div class="opts"><button data-k="a">(a) A</button><button data-k="b">(b) B</button><button data-k="c">(c) C</button><button data-k="d">(d) D</button></div>
+        <div class="feedback explain">Answer: <b>(c) C</b> (200 is between 192 and 223).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which of these is a private IP address?
+        <div class="opts"><button data-k="a">(a) 172.32.1.1</button><button data-k="b">(b) 172.20.1.1</button><button data-k="c">(c) 192.169.1.1</button><button data-k="d">(d) 11.0.0.1</button></div>
+        <div class="feedback explain">Answer: <b>(b) 172.20.1.1</b> (inside 172.16–172.31).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> 127.0.0.1 is called the:
+        <div class="opts"><button data-k="a">(a) Broadcast address</button><button data-k="b">(b) Loopback address</button><button data-k="c">(c) APIPA address</button><button data-k="d">(d) Default gateway</button></div>
+        <div class="feedback explain">Answer: <b>(b) Loopback address</b> (localhost).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../09-ip-address-ipv4/">← Lesson 9</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../11-subnetting-cidr/"><b>Lesson 11: Subnetting, Subnet Mask, CIDR →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

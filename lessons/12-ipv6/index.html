@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12: IPv6 and IPv4 vs IPv6 | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 12</h4>
+    <a href="#why">1. Why IPv6? IPv4 ran out</a>
+    <a href="#format">2. Address format &amp; hex</a>
+    <a href="#shorten">3. Shortening rules</a>
+    <a href="#types">4. Address types</a>
+    <a href="#features">5. Key features &amp; header</a>
+    <a href="#autoconfig">6. SLAAC &amp; DHCPv6</a>
+    <a href="#transition">7. IPv4 → IPv6 transition</a>
+    <a href="#example">8. Real world &amp; ipconfig</a>
+    <a href="#differences">9. IPv4 vs IPv6</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (70)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · IP Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 12: IPv6 and IPv4 vs IPv6</h1>
+      <p class="oneliner">In one line: <b>IPv6</b> is the newer version of the Internet Protocol with <b>128-bit addresses</b> (IPv4 has 32-bit), so it has an enormous number of addresses, plus a <b>simpler header</b>, <b>automatic address setup</b> and <b>no need for NAT</b>.</p>
+      <p style="color:var(--muted)">Connects to Lessons 9–11: an <b>IPv4</b> address is 32 bits, written as 4 decimal numbers with dots (like <code>192.168.1.10</code>). This lesson covers its successor and how the two compare.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the difference between IPv4 and IPv6?" (heynatively, <b>Wipro</b> technical interview page; underratedcoder) · "Describe the differences between IPv4 and IPv6." (placementpreparation.io, <b>Cognizant GenC</b>) · "What Are IPv4 and IPv6, and Why Does IPv6 Exist?" (Tecmint) · "Tell us about IPv6." (Simplilearn)</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 70 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why was IPv6 needed? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>IP (Internet Protocol)</b> gives every device an address and lets routers move packets between networks (the Internet layer, Lesson 7). IPv6 = IP version 6.</p>
+      <div data-scene="runout"></div>
+      <ul>
+        <li>IPv4 addresses are 32 bits → only 2<sup>32</sup> ≈ <b>4.3 billion</b> addresses, far fewer than today's phones, laptops, TVs, cameras and servers.</li>
+        <li>On <b>3 February 2011</b>, IANA (the central body that gives big IPv4 blocks to the five regional registries) handed out its <b>last free blocks</b>. Most regional registries have run out since.</li>
+        <li><b>NAT</b> (many devices share one public IPv4 address, Lesson 14) was a <b>stop-gap</b>. <b>IPv6</b> is the real fix.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="format">
+      <h2>2. IPv6 address format: 128 bits in hex <span class="pill must">🔴</span></h2>
+      <div data-scene="format"></div>
+      <div class="explain">
+        <p><b>Hexadecimal (hex)</b> = a number system with 16 symbols: <code>0–9</code> and <code>a–f</code> (a = 10 … f = 15). <b>One hex digit = 4 bits</b>, so 4 hex digits = 16 bits = one group, and <b>8 groups = 128 bits</b>. Upper and lower case mean the same; lower case is the recommended style.</p>
+        <p>Example addresses in this lesson start with <code>2001:db8</code>: a range <b>reserved for documentation</b> (RFC 3849), never used by real devices.</p>
+      </div>
+      <table>
+        <tr><th></th><th>Possible addresses</th></tr>
+        <tr><td>IPv4 (2<sup>32</sup>)</td><td>4,294,967,296 (about <b>4.3 billion</b>)</td></tr>
+        <tr><td>IPv6 (2<sup>128</sup>)</td><td>340,282,366,920,938,463,463,374,607,431,768,211,456 (a <b>39-digit</b> number, ≈ 3.4 × 10<sup>38</sup>)</td></tr>
+      </table>
+      <p>IPv6 has 2<sup>96</sup> times more addresses: about <b>79 thousand trillion trillion</b> IPv6 addresses for every IPv4 address (plain arithmetic: 2<sup>128</sup> ÷ 2<sup>32</sup> = 2<sup>96</sup> ≈ 7.9 × 10<sup>28</sup>).</p>
+      <p><span class="pill imp">🟡</span> <b>Prefix notation:</b> <code>2001:db8:1:2::/64</code> = first 64 bits are the network. A normal IPv6 subnet is <b>/64</b>: 64 bits network prefix + 64 bits <b>interface ID</b> (the device part).</p>
+    </section>
+
+    <section class="block" id="shorten">
+      <h2>3. Shortening rules (and expanding back) <span class="pill must">🔴 Common MCQ</span></h2>
+      <div data-scene="shorten"></div>
+      <div class="explain">
+        <p><b>Rule 1:</b> drop <b>leading</b> zeros in each group (<code>0db8 → db8</code>, <code>0000 → 0</code>). Trailing zeros stay (<code>ff00</code> stays <code>ff00</code>).</p>
+        <p><b>Rule 2:</b> replace <b>one</b> run of consecutive all-zero groups with <code>::</code>. <b>Only once</b> per address, otherwise you can't tell how many zero groups each <code>::</code> hides.</p>
+        <p><b>Expanding:</b> count the visible groups; <code>::</code> = (8 − count) groups of <code>0000</code>; pad every group to 4 digits.</p>
+      </div>
+      <table>
+        <tr><th>Short form</th><th>Groups seen</th><th><code>::</code> hides</th><th>Full form</th></tr>
+        <tr><td><code>2001:db8::ff00:42:8329</code></td><td>5</td><td>3</td><td><code>2001:0db8:0000:0000:0000:ff00:0042:8329</code></td></tr>
+        <tr><td><code>fe80::1</code></td><td>2</td><td>6</td><td><code>fe80:0000:0000:0000:0000:0000:0000:0001</code></td></tr>
+        <tr><td><code>::1</code> (loopback)</td><td>1</td><td>7</td><td><code>0000:…:0000:0001</code> (7 zero groups, then 0001)</td></tr>
+        <tr><td><code>2001:db8:0:1::</code></td><td>4</td><td>4</td><td><code>2001:0db8:0000:0001:0000:0000:0000:0000</code></td></tr>
+        <tr><td><code>::</code> (unspecified)</td><td>0</td><td>8</td><td>all 128 bits zero</td></tr>
+        <tr><td><code>2001:db8::1::2</code></td><td colspan="3">❌ invalid: <code>::</code> used twice</td></tr>
+      </table>
+      <p><span class="pill imp">🟡</span> Recommended style (RFC 5952): use <code>::</code> for the <b>longest</b> zero run (the first if two tie), don't use it for a single zero group, write hex in lower case.</p>
+    </section>
+
+    <section class="block" id="types">
+      <h2>4. IPv6 address types: no broadcast! <span class="pill must">🔴</span></h2>
+      <div data-scene="types"></div>
+      <table>
+        <tr><th>Type</th><th>Delivery</th><th>Prefix / example</th><th>Notes</th></tr>
+        <tr><td><b>Unicast</b></td><td>one → one</td><td>see kinds below</td><td>Normal traffic, e.g. opening a website</td></tr>
+        <tr><td><b>Multicast</b></td><td>one → a group</td><td><code>ff00::/8</code> (starts with <code>ff</code>)</td><td><code>ff02::1</code> = all nodes on the link, <code>ff02::2</code> = all routers</td></tr>
+        <tr><td><b>Anycast</b></td><td>one → <b>nearest</b> of several</td><td>looks like a unicast address</td><td>Used by large DNS services to answer from nearby</td></tr>
+        <tr><td><s>Broadcast</s></td><td colspan="3">❌ Does not exist in IPv6. Multicast does the job, so uninterested devices are not disturbed.</td></tr>
+      </table>
+      <h3>Kinds of unicast address</h3>
+      <table>
+        <tr><th>Kind</th><th>Prefix</th><th>Meaning</th></tr>
+        <tr><td><b>Global unicast</b></td><td><code>2000::/3</code> (starts with 2 or 3)</td><td>Public, routable across the Internet</td></tr>
+        <tr><td><b>Link-local</b></td><td><code>fe80::/10</code></td><td>Only on the local link; created <b>automatically</b> on every IPv6 interface; never routed</td></tr>
+        <tr><td><b>Loopback</b></td><td><code>::1</code></td><td>"This computer" (IPv4: <code>127.0.0.1</code>)</td></tr>
+        <tr><td>🟢 Unique local</td><td><code>fc00::/7</code> (in practice <code>fd…</code>)</td><td>Private, inside an organisation</td></tr>
+        <tr><td>🟢 Unspecified</td><td><code>::</code></td><td>"No address yet", used while starting up</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">Prefixes checked against the IANA IPv6 address space registry.</p>
+    </section>
+
+    <section class="block" id="features">
+      <h2>5. Key features and the simpler header <span class="pill must">🔴</span></h2>
+      <div data-scene="header"></div>
+      <ol>
+        <li><b>Huge address space</b> (128 bits).</li>
+        <li><b>End-to-end addressing without NAT</b>: every device can have a public address. A firewall still protects it.</li>
+        <li><b>Autoconfiguration</b>: SLAAC, plus DHCPv6 (section 6).</li>
+        <li><b>Fixed 40-byte header</b>, 8 fields; options move into <b>extension headers</b> chained by <b>Next Header</b>.</li>
+        <li><b>No router fragmentation</b>: only the source fragments (Lesson 8). Every link must carry at least 1280 bytes.</li>
+        <li><b>No header checksum</b>: link and transport layers already check errors.</li>
+        <li><b>IPsec designed in</b>: early standards said every IPv6 node <b>must</b> support it; <b>RFC 6434 (2011)</b> changed this to <b>"should"</b> (recommended). It is not mandatory today, and IPv4 can use IPsec too.</li>
+        <li><b>Neighbor Discovery Protocol (NDP)</b> replaces ARP (Lesson 13).</li>
+        <li><b>Multicast</b> instead of broadcast; built-in <b>anycast</b>.</li>
+        <li>🟢 <b>Flow label</b>: marks packets of one flow (e.g. a video call) so routers can treat them alike.</li>
+      </ol>
+      <div class="explain"><p><b>TTL</b> is renamed <b>Hop Limit</b>; <b>Protocol</b> becomes <b>Next Header</b>. Checksum and fragmentation fields are gone from the base header.</p></div>
+    </section>
+
+    <section class="block" id="autoconfig">
+      <h2>6. SLAAC: a device builds its own address <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="slaac"></div>
+      <ul>
+        <li><b>SLAAC = Stateless Address Autoconfiguration</b> (RFC 4862). "Stateless" = no server keeps a list of who got which address.</li>
+        <li>Steps: link-local address → <b>Router Solicitation</b> → <b>Router Advertisement</b> with the /64 prefix → prefix + own interface ID = global address.</li>
+        <li>The interface ID used to be built from the MAC address (EUI-64); modern systems usually pick a <b>random</b> one for privacy.</li>
+        <li><b>DHCPv6</b> = DHCP for IPv6: used <b>instead of</b> SLAAC (stateful, server tracks addresses) or <b>alongside</b> it (e.g. for DNS server settings).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="transition">
+      <h2>7. Moving from IPv4 to IPv6 <span class="pill imp">🟡</span></h2>
+      <div data-scene="transition"></div>
+      <table>
+        <tr><th>Method</th><th>How it works</th><th>Example</th></tr>
+        <tr><td><b>Dual stack</b></td><td>Device runs both IPv4 and IPv6, with an address of each; uses IPv6 when the other side supports it</td><td>Most modern laptops, phones, servers</td></tr>
+        <tr><td><b>Tunneling</b></td><td>IPv6 packet <b>wrapped inside an IPv4 packet</b> to cross an IPv4-only network, then unwrapped (encapsulation, Lesson 8)</td><td>Joining two IPv6 islands over old IPv4 links</td></tr>
+        <tr><td>🟢 <b>Translation (NAT64)</b></td><td>A gateway converts IPv6 ↔ IPv4 so an IPv6-only device can reach an IPv4-only site</td><td>Some IPv6-only mobile networks</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="example">
+      <h2>8. Real world: you probably use IPv6 already</h2>
+      <ul>
+        <li>In India, <b>Reliance Jio</b> launched in 2016 as an all-IP LTE network using IPv6 from the start. APNIC (the Asia-Pacific address registry) wrote in June 2023 that "more than 78% of India's Internet traffic transits via IPv6", largely because of Jio.</li>
+        <li>Google's measurement crossed <b>50%</b> of users reaching Google over IPv6 for the first time in April 2026 (reported on APNIC's blog, which also gave APNIC's own figure of about 42%). Methods differ, so treat these as approximate.</li>
+      </ul>
+      <h3>See your own IPv6 address</h3>
+<pre style="background:#0e1530;padding:12px 14px;border-radius:10px;overflow-x:auto"><code>C:\&gt; ipconfig
+   IPv6 Address. . . . . . . . . . . : 2001:db8:1:2:5c1e:9a2b:73d4:e810
+   Temporary IPv6 Address. . . . . . : 2001:db8:1:2:a4f1:3b2c:9d0e:1177
+   Link-local IPv6 Address . . . . . : fe80::5c1e:9a2b:73d4:e810%12
+   IPv4 Address. . . . . . . . . . . : 192.168.1.20</code></pre>
+      <p style="color:var(--muted);font-size:.9rem">Example values. If you see only an <code>fe80::</code> line, your network isn't giving you a global IPv6 address.</p>
+      <ul>
+        <li><b>Temporary</b> = a random privacy address. <b><code>%12</code></b> = zone index: which interface the link-local address belongs to.</li>
+        <li>Linux / macOS: <code>ip -6 addr</code>. Test: <code>ping ::1</code> or <code>ping -6 google.com</code>. Website: test-ipv6.com.</li>
+      </ul>
+      <h3>For developers <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>DNS:</b> an <b>A</b> record holds IPv4; an <b>AAAA</b> ("quad-A") record holds IPv6.</li>
+        <li><b>URLs:</b> IPv6 goes in square brackets because of the port colon: <code>http://[2001:db8::1]:8080/</code>.</li>
+        <li><b>Servers:</b> binding to <code>::</code> = listen on all IPv6 addresses (like <code>0.0.0.0</code>).</li>
+        <li><b>Storing IPs:</b> IPv6 text is up to 39 characters (45 with an embedded IPv4 form); 16 bytes in binary.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>9. IPv4 vs IPv6 <span class="pill must">🔴 Very common question</span></h2>
+      <table>
+        <tr><th>Feature</th><th>IPv4</th><th>IPv6</th></tr>
+        <tr><td>Address size</td><td><b>32 bits</b></td><td><b>128 bits</b></td></tr>
+        <tr><td>Number of addresses</td><td>≈ 4.3 billion</td><td>≈ 3.4 × 10<sup>38</sup></td></tr>
+        <tr><td>Written as</td><td>4 decimal numbers, dots: <code>192.168.1.10</code></td><td>8 hex groups, colons: <code>2001:db8::ff00:42:8329</code></td></tr>
+        <tr><td>Header</td><td>20–60 bytes (variable)</td><td><b>40 bytes fixed</b> + extension headers</td></tr>
+        <tr><td>Header checksum</td><td>Yes</td><td><b>No</b></td></tr>
+        <tr><td>Fragmentation</td><td>Sender and routers</td><td><b>Sender only</b></td></tr>
+        <tr><td>Address setup</td><td>Manual or DHCP</td><td><b>SLAAC</b>, DHCPv6 or manual</td></tr>
+        <tr><td>Broadcast</td><td>Yes</td><td><b>No</b> (multicast)</td></tr>
+        <tr><td>Address types</td><td>Unicast, broadcast, multicast</td><td>Unicast, multicast, <b>anycast</b></td></tr>
+        <tr><td>NAT</td><td>Widely needed</td><td>Not needed for address shortage</td></tr>
+        <tr><td>IP → MAC lookup</td><td>ARP</td><td><b>Neighbor Discovery</b></td></tr>
+        <tr><td>IPsec</td><td>Optional add-on</td><td>Designed in; originally must-support, now recommended</td></tr>
+        <tr><td>Hop counter</td><td>TTL</td><td>Hop Limit</td></tr>
+        <tr><td>Loopback</td><td><code>127.0.0.1</code></td><td><code>::1</code></td></tr>
+        <tr><td>DNS record</td><td>A</td><td>AAAA</td></tr>
+        <tr><td>Minimum link MTU</td><td>68 bytes</td><td>1280 bytes</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"IPv6 is the newer version of the Internet Protocol. It uses 128-bit addresses written as eight groups of hexadecimal digits separated by colons, compared with IPv4's 32-bit dotted-decimal addresses. It was created mainly because IPv4 addresses ran out, and it also brings a simpler fixed 40-byte header, automatic address configuration, and no need for NAT."</p>
+      <h3>🗣️ 30-second answer: "IPv4 vs IPv6?"</h3>
+      <p class="say">"IPv4 uses 32-bit addresses, about 4.3 billion, written in dotted decimal like 192.168.1.1. IPv6 uses 128-bit addresses written in hexadecimal with colons, so the address space is practically unlimited. IPv4's header is 20 to 60 bytes with a checksum; IPv6 has a fixed 40-byte header with no checksum, and only the sender fragments packets, not routers. IPv6 has no broadcast; it uses multicast and anycast. It supports automatic configuration with SLAAC, removes the need for NAT, and uses Neighbor Discovery instead of ARP. Today both run together using dual stack."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between IPv4 and IPv6?</summary>32 vs 128 bits; dotted decimal vs hex with colons; 20–60 vs fixed 40-byte header; checksum vs none; router fragmentation vs source only; broadcast vs multicast/anycast; DHCP vs SLAAC/DHCPv6; ARP vs NDP; NAT needed vs not needed.</details>
+      <details class="qa"><summary>Q2. Why was IPv6 needed?</summary>IPv4's 32 bits give only about 4.3 billion addresses, and they ran out (central pool empty in February 2011). NAT was only a stop-gap.</details>
+      <details class="qa"><summary>Q3. How many bits in an IPv6 address, and how is it written?</summary>128 bits; 8 groups of 4 hex digits separated by colons.</details>
+      <details class="qa"><summary>Q4. How do you shorten an IPv6 address?</summary>Drop leading zeros in each group, and replace one run of all-zero groups with <code>::</code>.</details>
+      <details class="qa"><summary>Q5. Why can <code>::</code> be used only once?</summary>With two, you can't know how many zero groups each one stands for, so the address is ambiguous.</details>
+      <details class="qa"><summary>Q6. Does IPv6 have broadcast?</summary>No. It uses multicast instead (e.g. all-nodes <code>ff02::1</code>).</details>
+      <details class="qa"><summary>Q7. What is the IPv6 loopback address?</summary><code>::1</code> (IPv4: <code>127.0.0.1</code>).</details>
+      <details class="qa"><summary>Q8. What is a link-local address?</summary>An <code>fe80::/10</code> address every IPv6 interface creates automatically; works only on the local link, never routed.</details>
+      <details class="qa"><summary>Q9. What is anycast?</summary>One address on several servers; the network delivers to the nearest one.</details>
+      <details class="qa"><summary>Q10. What is SLAAC?</summary>Stateless address autoconfiguration: the device takes the prefix from the router's advertisement and adds its own interface ID, with no DHCP server.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Is IPsec mandatory in IPv6?</summary>It was required to be supported in the early standards; since RFC 6434 (2011) it is recommended, not mandatory. IPv4 can use IPsec too.</details>
+      <details class="qa"><summary>If IPv6 has no NAT, is it less secure?</summary>No. NAT was never a security feature; a firewall protects devices in both.</details>
+      <details class="qa"><summary>How do IPv4 and IPv6 work together?</summary>Dual stack, tunneling, and translation (NAT64).</details>
+      <details class="qa"><summary>Can a router fragment an IPv6 packet?</summary>No. Only the source can (after path MTU discovery). A router drops a too-big packet and sends back an ICMPv6 "Packet Too Big" message.</details>
+      <details class="qa"><summary>Why is there no IPv5?</summary>Version number 5 had already been used by an experimental protocol (the Internet Stream Protocol, ST), so the next version became 6.</details>
+      <details class="qa"><summary>How do you put an IPv6 address in a URL?</summary>In square brackets: <code>http://[2001:db8::1]:8080/</code>.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Using <code>::</code> <b>twice</b> in one address.</li>
+        <li>Dropping <b>trailing</b> zeros (<code>ff00 → ff</code>). Only <b>leading</b> zeros go.</li>
+        <li>Saying IPv6 is 64 bits or has 16 groups. It is <b>128 bits, 8 groups</b>.</li>
+        <li>Saying IPv6 has broadcast. It <b>doesn't</b>.</li>
+        <li>Saying "IPsec is mandatory in IPv6" without the update: say "originally required, now recommended".</li>
+        <li>Saying IPv6 has replaced IPv4. Both <b>run together</b> today.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>IPv6 base header = <b>40 bytes</b>, 8 fields: Version (4 bits), Traffic Class (8), Flow Label (20), Payload Length (16), Next Header (8), Hop Limit (8), Source (128), Destination (128). (RFC 8200)</li>
+        <li><b>Payload Length</b> counts everything after the 40-byte base header; IPv4's Total Length includes its header.</li>
+        <li>Minimum MTU: IPv6 <b>1280 bytes</b>; IPv4 68 bytes.</li>
+        <li>Prefixes: global unicast <code>2000::/3</code>, unique local <code>fc00::/7</code>, link-local <code>fe80::/10</code>, multicast <code>ff00::/8</code>, loopback <code>::1/128</code>, unspecified <code>::/128</code>.</li>
+        <li>IPv6 fragmentation uses a <b>Fragment extension header</b>, added only by the source.</li>
+        <li>Spec history: RFC 1883 (1995) → RFC 2460 (1998) → Internet Standard <b>RFC 8200</b> (2017).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://test-ipv6.com/" target="_blank" rel="noopener">test-ipv6.com</a></td><td>Tests your own connection and tells you whether IPv6 works.</td></tr>
+        <tr><td><a href="https://www.google.com/intl/en/ipv6/statistics.html" target="_blank" rel="noopener">Google IPv6 statistics</a></td><td>Live graph of the share of users reaching Google over IPv6.</td></tr>
+        <tr><td><a href="https://blog.apnic.net/2023/06/05/four-of-the-worlds-top-10-populous-economies-driving-ipv6-adoption" target="_blank" rel="noopener">APNIC blog (2023): economies driving IPv6 adoption</a></td><td>Why India leads in IPv6 (Reliance Jio).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+IPv4+vs+IPv6" target="_blank" rel="noopener">YouTube search: PowerCert "IPv4 vs IPv6"</a></td><td>Animated explainer. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>IPv6 = 128 bits</b>, 8 groups of 4 hex digits, colons. IPv4 = 32 bits, 4 decimal numbers, dots.</li>
+        <li><b>Why:</b> IPv4 (~4.3 billion) ran out (central pool empty in 2011); NAT was a stop-gap.</li>
+        <li><b>Shortening:</b> drop <b>leading</b> zeros; replace <b>one</b> run of zero groups with <code>::</code> (only once).</li>
+        <li><b>Types:</b> unicast (global <code>2000::/3</code>, link-local <code>fe80::/10</code>, loopback <code>::1</code>), multicast <code>ff00::/8</code>, anycast, <b>no broadcast</b>.</li>
+        <li><b>Features:</b> fixed 40-byte header, no checksum, no router fragmentation, SLAAC + DHCPv6, NDP replaces ARP, IPsec designed in (now recommended), no NAT needed. <b>Transition:</b> dual stack, tunneling, NAT64.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 70 interview, drill, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is IPv6? How many bits is an IPv6 address, and how is it written?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The newer version of the Internet Protocol. 128-bit addresses, written as 8 groups of 4 hexadecimal digits separated by colons, e.g. 2001:db8::ff00:42:8329.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why was IPv6 needed when we already had IPv4 and NAT?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">IPv4 has only about 4.3 billion addresses and they ran out (central pool empty in 2011). NAT is a stop-gap that breaks end-to-end reachability and adds router work. IPv6 gives every device its own address and also simplifies the header and configuration.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Shortening drill)</b> Shorten <code>2001:0db8:0000:0000:0000:0000:1428:57ab</code>. Then expand <code>fe80::1:2</code>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain"><code>2001:db8::1428:57ab</code>. <code>fe80::1:2</code> has 3 visible groups, so <code>::</code> = 5 zero groups → <code>fe80:0000:0000:0000:0000:0000:0001:0002</code>.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> Your phone joins a new Wi-Fi network and gets a global IPv6 address without any DHCP server. How?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">SLAAC: it creates a link-local fe80:: address, sends a Router Solicitation, the router answers with a Router Advertisement containing the /64 prefix, and the phone adds its own (usually random) 64-bit interface ID to form a global address.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Give 6 differences between IPv4 and IPv6.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">32 vs 128 bits; dotted decimal vs hex with colons; 20–60 byte vs fixed 40-byte header; checksum vs none; routers fragment vs source only; broadcast vs no broadcast (multicast/anycast); DHCP vs SLAAC/DHCPv6; ARP vs Neighbor Discovery; NAT needed vs not needed.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> How many bits are in an IPv6 address?
+        <div class="opts"><button data-k="a">(a) 32</button><button data-k="b">(b) 64</button><button data-k="c">(c) 128</button><button data-k="d">(d) 256</button></div>
+        <div class="feedback explain">Answer: <b>(c) 128</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which of these is a valid IPv6 address?
+        <div class="opts"><button data-k="a">(a) 2001:db8::1::5</button><button data-k="b">(b) 2001:db8::ff00:42:8329</button><button data-k="c">(c) 2001:dg8::1</button><button data-k="d">(d) 192.168.1.1::1</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. (a) uses <code>::</code> twice; (c) "g" is not a hex digit; (d) mixes formats wrongly.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which address type does IPv6 NOT have?
+        <div class="opts"><button data-k="a">(a) Unicast</button><button data-k="b">(b) Multicast</button><button data-k="c">(c) Anycast</button><button data-k="d">(d) Broadcast</button></div>
+        <div class="feedback explain">Answer: <b>(d) Broadcast</b>; multicast replaces it.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../11-subnetting-cidr/">← Lesson 11</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../13-mac-address-arp/"><b>Lesson 13: MAC Address and ARP →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

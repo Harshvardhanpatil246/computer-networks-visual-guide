@@ -230,3 +230,5 @@ button.ghost:hover, .filters button:hover { color: var(--text); }
 .bar rect { fill-opacity: .88; stroke: rgba(255, 255, 255, .25); stroke-width: 1.5; transition: stroke .3s, filter .3s; }
 .bar-text { fill: #fff; font-size: 14px; font-weight: 700; dominant-baseline: middle; }
 .bar.hl rect { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .7)); }
+
+pre { background: #0e1530; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font-size: .9rem; line-height: 1.45; }

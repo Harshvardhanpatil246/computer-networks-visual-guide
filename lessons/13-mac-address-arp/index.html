@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 13: MAC Address and ARP | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 13</h4>
+    <a href="#mac">1. What is a MAC address?</a>
+    <a href="#oui">2. OUI, burned-in, randomised</a>
+    <a href="#types">3. Unicast, broadcast, multicast</a>
+    <a href="#find">4. Find your MAC address</a>
+    <a href="#differences">5. MAC vs IP</a>
+    <a href="#arp">6. ARP step by step</a>
+    <a href="#gateway">7. ARP for the default gateway</a>
+    <a href="#more">8. Gratuitous ARP, RARP, proxy ARP</a>
+    <a href="#spoofing">9. ARP spoofing</a>
+    <a href="#example">10. Real-world example</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (61)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 13: MAC Address and ARP</h1>
+      <p class="oneliner">In one line: a <b>MAC address</b> is the <b>48-bit hardware address of a network card</b>, used to deliver frames <b>inside the local network</b>. <b>ARP</b> (Address Resolution Protocol) <b>finds the MAC address that belongs to an IP address</b> on that local network.</p>
+      <p style="color:var(--muted)">Recap from Lessons 6–8: MAC = layer 2, hardware address, used inside the local network; IP = layer 3, end to end; at every router hop the MAC changes and the IP stays. This lesson goes deeper: what a MAC address looks like, and how a device learns the MAC it needs.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is a MAC address?" (GUVI Q4, Tecmint Q18, Unstop Q12) · "What is ARP?" (GUVI Q11, Tecmint Q12, underratedcoder Q11) · "What is ARP? How does it work?" (Unstop Q13) · "What is the difference between an IP address and a MAC address?" (underratedcoder Q6) · "What is difference between ARP and RARP?" (IndiaBIX Q100).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 61 questions</a>
+    </div>
+
+    <section class="block" id="mac">
+      <h2>1. What is a MAC address? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>MAC</b> = <b>Media Access Control</b>. A MAC address is the hardware address of a <b>network interface card (NIC)</b>: the part of a device that connects it to a network, such as the Wi-Fi chip or the Ethernet port. Also called the <b>physical</b> or <b>hardware address</b>.</p>
+      <div data-scene="macintro"></div>
+      <div class="explain">
+        <p><b>Hexadecimal in 30 seconds:</b> hex (base 16) uses <b>0–9 and A–F</b>, where A = 10 … F = 15. <b>1 hex digit = 4 bits</b> (C = 1100, 3 = 0011, so 3C = 0011 1100). <b>2 hex digits = 1 byte</b>. A MAC address = <b>6 pairs = 6 bytes = 48 bits</b>.</p>
+        <p>Every interface has its own MAC: a laptop with Wi-Fi and Ethernet has <b>two</b> MAC addresses.</p>
+      </div>
+      <table>
+        <tr><th>Written with</th><th>Example (same address)</th><th>Seen on</th></tr>
+        <tr><td>Colons</td><td><code>3C:52:82:1A:9F:04</code></td><td>Linux, macOS, most documents</td></tr>
+        <tr><td>Hyphens</td><td><code>3C-52-82-1A-9F-04</code></td><td>Windows (<code>ipconfig /all</code>)</td></tr>
+        <tr><td>Dots, groups of 4</td><td><code>3c52.821a.9f04</code></td><td>Cisco devices</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="oui">
+      <h2>2. Two halves: OUI + device part; burned-in but changeable <span class="pill must">🔴</span></h2>
+      <div data-scene="oui"></div>
+      <ul>
+        <li><b>OUI (Organisationally Unique Identifier)</b> = the <b>first 24 bits</b>. The <b>IEEE</b> assigns it to a manufacturer. Example: <code>3C:52:82</code> is registered to <b>Hewlett Packard</b> (checked on an IEEE-based OUI lookup). So tools can show the maker of a device from its MAC.</li>
+        <li>The <b>last 24 bits</b> are chosen by the manufacturer, different for each card (2<sup>24</sup> ≈ 16.7 million per OUI).</li>
+        <li><span class="pill imp">🟡</span> <b>Burned-in address (BIA):</b> stored in the card's hardware at the factory. But the OS can <b>override it in software</b> (MAC spoofing, or MAC randomisation for privacy).</li>
+        <li><span class="pill imp">🟡</span> <b>Phones randomise their Wi-Fi MAC</b> by default: <b>Android 10+</b> uses a randomised MAC per Wi-Fi network; <b>iOS 14+</b> has "Private Wi-Fi Address" per network. Windows has a "random hardware addresses" option. Purpose: stop tracking by one fixed address. Exact rules differ by OS version.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "MAC addresses are <b>meant to be globally unique</b>, but they <b>can be changed in software</b>, and phones <b>randomise</b> them on Wi-Fi."</p></div>
+    </section>
+
+    <section class="block" id="types">
+      <h2>3. Unicast, broadcast and multicast MAC <span class="pill imp">🟡</span></h2>
+      <div data-scene="types"></div>
+      <table>
+        <tr><th>Type</th><th>Destination MAC</th><th>Who receives it</th></tr>
+        <tr><td><b>Unicast</b></td><td>One card's address, e.g. <code>3C:52:82:1A:9F:04</code></td><td>Only that device</td></tr>
+        <tr><td><b>Broadcast</b></td><td><code>FF:FF:FF:FF:FF:FF</code> (all 48 bits = 1)</td><td><b>Every</b> device on the local network</td></tr>
+        <tr><td><b>Multicast</b> <span class="pill aware">🟢</span></td><td>A group address (IPv4 multicast uses <code>01:00:5E:…</code>)</td><td>Only devices that joined the group</td></tr>
+      </table>
+      <div class="explain"><p><b>Routers do not forward broadcasts</b>, so a broadcast stays inside its own local network. 🟢 A <b>switch</b> learns which MAC is on which port (its MAC address table) and sends unicast frames only there (Lesson 16).</p></div>
+    </section>
+
+    <section class="block" id="find">
+      <h2>4. Practical: find your own MAC address (and ARP table) <span class="pill must">🔴</span></h2>
+      <table>
+        <tr><th>Command</th><th>What to look for</th></tr>
+        <tr><td><code>ipconfig /all</code> (Windows)</td><td><b>"Physical Address"</b> = your MAC (one per adapter), e.g. <code>3C-52-82-1A-9F-04</code></td></tr>
+        <tr><td><code>getmac</code> (Windows)</td><td>Only the MAC addresses of your adapters</td></tr>
+        <tr><td><code>ip link</code> or <code>ip a</code> (Linux)</td><td><code>link/ether 3c:52:82:1a:9f:04</code></td></tr>
+        <tr><td><code>ifconfig en0</code> (macOS)</td><td><code>ether 3c:52:82:1a:9f:04</code></td></tr>
+        <tr><td><code>arp -a</code> (Windows / macOS / Linux)</td><td>Your <b>ARP cache</b>: IP → MAC mappings</td></tr>
+        <tr><td><code>ip neigh</code> (Linux)</td><td>The same neighbour (ARP) table, newer command</td></tr>
+      </table>
+      <div class="explain"><p>Software tip: don't use a MAC address as a permanent "device ID" in an app. It can change, and mobile operating systems restrict apps from reading it.</p></div>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>5. MAC address vs IP address <span class="pill must">🔴 Very common question</span></h2>
+      <div data-scene="macvsip"></div>
+      <table>
+        <tr><th>Feature</th><th>MAC address</th><th>IP address</th></tr>
+        <tr><td>Full form</td><td>Media Access Control address</td><td>Internet Protocol address</td></tr>
+        <tr><td>Layer</td><td><b>Layer 2</b> (Data Link)</td><td><b>Layer 3</b> (Network / Internet)</td></tr>
+        <tr><td>Size</td><td><b>48 bits</b></td><td><b>32 bits</b> (IPv4) / <b>128 bits</b> (IPv6)</td></tr>
+        <tr><td>Written as</td><td>Hex: <code>3C:52:82:1A:9F:04</code></td><td>Dotted decimal: <code>192.168.1.10</code> (IPv4)</td></tr>
+        <tr><td>Assigned by</td><td><b>Manufacturer</b> (burned into the NIC)</td><td><b>DHCP</b> server or admin; depends on the network</td></tr>
+        <tr><td>Changes when you move networks?</td><td><b>No</b> (unless software randomises it)</td><td><b>Yes</b></td></tr>
+        <tr><td>Scope</td><td><b>Local network only</b> (hop by hop)</td><td><b>End to end</b> across networks</td></tr>
+        <tr><td>Used by</td><td><b>Switches</b> (and NICs)</td><td><b>Routers</b></td></tr>
+        <tr><td>Also called</td><td>Physical / hardware address</td><td>Logical address</td></tr>
+        <tr><td>Network part?</td><td>No (the OUI is the maker, not the location)</td><td>Yes (network + host), so it can be routed</td></tr>
+      </table>
+      <div class="explain"><p><b>Analogy (only an analogy):</b> MAC ≈ <b>your name</b>, it goes with you. IP ≈ <b>your postal address</b>, it changes when you move, and the postal system (routers) uses it. The analogy breaks a little because MACs can be changed and phones randomise them.</p></div>
+    </section>
+
+    <section class="block" id="arp">
+      <h2>6. ARP: Address Resolution Protocol, step by step <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why:</b> your app gives the OS only an <b>IP address</b>. To build the Ethernet/Wi-Fi <b>frame</b>, the laptop needs the destination <b>MAC address</b>. <b>ARP</b> finds it automatically: <b>known IPv4 address → MAC address</b>, on the local network.</p>
+      <div data-scene="arp"></div>
+      <table>
+        <tr><th></th><th>ARP request</th><th>ARP reply</th></tr>
+        <tr><td>Sent as</td><td><b>Broadcast</b> (destination MAC <code>FF:FF:FF:FF:FF:FF</code>)</td><td><b>Unicast</b> (to the asker's MAC)</td></tr>
+        <tr><td>Who sends it</td><td>The device that needs a MAC</td><td>Only the device that owns the IP</td></tr>
+        <tr><td>Message</td><td>"Who has 192.168.1.20? Tell 192.168.1.10"</td><td>"192.168.1.20 is at D8:BB:C1:4E:22:07"</td></tr>
+        <tr><td>Carries</td><td>Sender's IP + MAC, target IP (target MAC unknown)</td><td>Owner's IP + MAC</td></tr>
+        <tr><td>Opcode 🎯</td><td>1</td><td>2</td></tr>
+      </table>
+      <h3>ARP cache (ARP table) <span class="pill must">🔴</span></h3>
+      <p>Stores recent <b>IP → MAC</b> mappings so the device doesn't broadcast for every frame. Entries are <b>dynamic</b> (learned) or <b>static</b> (typed by an admin). Dynamic entries <b>expire after a timeout</b> that depends on the OS/device: PCs keep them for seconds to a few minutes; Cisco routers keep them for 4 hours by default. Example of <code>arp -a</code> on Windows (example addresses):</p>
+      <table>
+        <tr><th>Internet Address</th><th>Physical Address</th><th>Type</th><th>Meaning</th></tr>
+        <tr><td>192.168.1.1</td><td>5c-a6-e6-11-22-33</td><td>dynamic</td><td>Your router (default gateway)</td></tr>
+        <tr><td>192.168.1.20</td><td>d8-bb-c1-4e-22-07</td><td>dynamic</td><td>PC B, learned by ARP</td></tr>
+        <tr><td>192.168.1.255</td><td>ff-ff-ff-ff-ff-ff</td><td>static</td><td>Broadcast</td></tr>
+        <tr><td>224.0.0.22</td><td>01-00-5e-00-00-16</td><td>static</td><td>Multicast</td></tr>
+      </table>
+      <div class="explain"><p><b>Where does ARP sit?</b> <span class="pill imp">🟡</span> Sources differ. ARP messages travel <b>directly inside Ethernet frames</b> (not inside IP packets) and connect IP (layer 3) to MAC (layer 2). TCP/IP books put it in the <b>link layer</b> (RFC 1122 discusses it there); OSI explanations say layer 2, layer 3, or "layer 2.5". Safe answer: "<b>ARP works between layer 2 and layer 3.</b>"</p></div>
+    </section>
+
+    <section class="block" id="gateway">
+      <h2>7. Destination on another network? ARP for the default gateway <span class="pill must">🔴</span></h2>
+      <p class="sub">The <b>default gateway</b> is the router your device sends traffic to when the destination is outside the local network.</p>
+      <div data-scene="gateway"></div>
+      <ol>
+        <li>The laptop compares the destination IP with its own network (using the subnet mask, Lesson 11). <b>Not on my network.</b></li>
+        <li>It does <b>not</b> ARP for the server (an ARP broadcast can't leave the LAN). It ARPs for the <b>default gateway's</b> IP.</li>
+        <li>Frame: <b>destination MAC = router</b>, <b>destination IP = web server</b>.</li>
+        <li>The router builds a new frame and does ARP again on its next link: that is why <b>MAC changes at every hop, IP stays</b> (Lesson 8).</li>
+      </ol>
+      <div class="explain"><p><b>Rule:</b> same network → ARP for the destination itself. Different network → ARP for the <b>default gateway</b>.</p></div>
+    </section>
+
+    <section class="block" id="more">
+      <h2>8. Gratuitous ARP, RARP, proxy ARP, IPv6 <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>Gratuitous ARP:</b> a device sends an ARP message <b>about its own IP</b> without being asked. Used to <b>detect duplicate IP addresses</b> and to <b>update other devices' caches</b> when its MAC changes (e.g. a backup server takes over the IP).</li>
+        <li><b>RARP (Reverse ARP):</b> the opposite of ARP: "I know my <b>MAC</b>, what is my <b>IP</b>?" Used long ago by diskless computers at boot. <b>Obsolete</b>, replaced by <b>BOOTP</b> and then <b>DHCP</b> (Lesson 30).</li>
+        <li><b>Proxy ARP:</b> a router answers an ARP request <b>on behalf of</b> a host on another network, giving its own MAC. Rarely needed today.</li>
+        <li><b>IPv6 has no ARP.</b> It uses <b>Neighbor Discovery (NDP)</b> with ICMPv6 Neighbor Solicitation / Advertisement messages.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>ARP</th><th>RARP</th></tr>
+        <tr><td>Question</td><td>Known <b>IP</b> → find <b>MAC</b></td><td>Known <b>MAC</b> → find <b>IP</b></td></tr>
+        <tr><td>Used for</td><td>Every IPv4 frame on a LAN, today</td><td>Diskless machines at boot (old)</td></tr>
+        <tr><td>Status</td><td>In use everywhere (IPv4)</td><td><b>Obsolete</b>: replaced by BOOTP / DHCP</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="spoofing">
+      <h2>9. ARP spoofing / ARP poisoning <span class="pill imp">🟡 Security</span></h2>
+      <div data-scene="spoof"></div>
+      <ul>
+        <li><b>Why it's possible:</b> ARP has <b>no authentication</b>; devices accept replies they never asked for.</li>
+        <li><b>Attack:</b> fake ARP replies link the attacker's MAC with the gateway's IP (and the victim's IP), so traffic flows through the attacker: <b>man-in-the-middle (MITM)</b>. Can also be used for session hijacking or to block traffic.</li>
+        <li>Works <b>only inside the local network</b> (e.g. shared café Wi-Fi).</li>
+        <li><b>Defences (awareness):</b> <b>Dynamic ARP Inspection</b> on managed switches, <b>static ARP entries</b> for critical devices, detection tools, and <b>encryption (HTTPS, VPN)</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>10. Real-world example: opening YouTube on college Wi-Fi</h2>
+      <table>
+        <tr><th>Step</th><th>What happens</th></tr>
+        <tr><td>Join Wi-Fi</td><td>Your Wi-Fi card has a MAC address; DHCP gives you an IP on the college network (Lesson 30)</td></tr>
+        <tr><td>Open YouTube</td><td>DNS gives the server's IP (Lesson 29). It's <b>outside</b> the college network</td></tr>
+        <tr><td>ARP</td><td>Your laptop ARPs for the college <b>default gateway</b>; the gateway replies with its MAC</td></tr>
+        <tr><td>Send</td><td>Every frame: <b>destination MAC = gateway</b>, <b>destination IP = YouTube server</b></td></tr>
+        <tr><td>Next day at home</td><td><b>New IP</b>, same laptop MAC (unless randomised). Your phone likely shows a different random MAC on each Wi-Fi</td></tr>
+        <tr><td>Risk</td><td>Someone running ARP spoofing on the same Wi-Fi could sit in the middle; <b>HTTPS</b> keeps the content unreadable</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A MAC address is a 48-bit hardware address of a network interface card, written as 6 pairs of hex digits. The first 24 bits identify the manufacturer. It is used at layer 2 to deliver frames inside the local network. ARP, the Address Resolution Protocol, finds the MAC address for a known IPv4 address on the local network: it broadcasts a request, and the owner replies with its MAC by unicast."</p>
+      <h3>🗣️ 30-second answer: "IP address vs MAC address, and what is ARP?"</h3>
+      <p class="say">"A MAC address is a 48-bit physical address burned into the network card by the manufacturer. It works at layer 2 and is used only inside the local network, so it changes at every hop. An IP address is a 32-bit (IPv4) or 128-bit (IPv6) logical address given by the network, usually through DHCP. It works at layer 3 and stays the same end to end, so routers use it. ARP connects the two: when my laptop knows an IP but needs the MAC to build the frame, it broadcasts 'Who has this IP?', the owner replies with its MAC, and both cache it. If the destination is on another network, the laptop ARPs for the default gateway's MAC instead."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is a MAC address?</summary>A 48-bit hardware address of a network interface card, written as 6 hex pairs (e.g. 3C:52:82:1A:9F:04). First 24 bits = OUI (manufacturer), last 24 bits = card. Used at layer 2 inside the local network.</details>
+      <details class="qa"><summary>Q2. What is ARP? How does it work?</summary>It finds the MAC address for a known IPv4 address on the same LAN. Check the cache → broadcast request "Who has X? Tell Y" → only the owner replies by unicast → both cache the mapping.</details>
+      <details class="qa"><summary>Q3. Difference between an IP address and a MAC address?</summary>Layer 3 vs layer 2; 32/128 bits vs 48 bits; logical vs physical; given by the network (DHCP) vs by the manufacturer; changes with the network vs stays; end to end vs local hop; used by routers vs switches.</details>
+      <details class="qa"><summary>Q4. ARP vs RARP?</summary>ARP: IP → MAC (used today). RARP: MAC → IP (obsolete, replaced by BOOTP/DHCP).</details>
+      <details class="qa"><summary>Q5. Is the ARP request broadcast or unicast? The reply?</summary>Request = broadcast to FF:FF:FF:FF:FF:FF. Reply = unicast to the asker.</details>
+      <details class="qa"><summary>Q6. What is the ARP cache? How do you see it?</summary>A table of recent IP → MAC mappings that expire after a timeout. See it with <code>arp -a</code> (or <code>ip neigh</code> on Linux).</details>
+      <details class="qa"><summary>Q7. What is ARP spoofing?</summary>An attacker sends fake ARP replies to link its MAC with someone else's IP (usually the gateway), so traffic flows through it: man-in-the-middle. Possible because ARP has no authentication.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Your laptop opens google.com. Whose MAC does it ARP for?</summary>The default gateway's, because the server is on another network.</details>
+      <details class="qa"><summary>Does a broadcast cross a router?</summary>No. That's why ARP works only inside one local network.</details>
+      <details class="qa"><summary>Can a MAC address be changed?</summary>Yes, in software (spoofing / randomisation). The burned-in one stays in the hardware.</details>
+      <details class="qa"><summary>Why do we need both MAC and IP?</summary>IP finds the right network end to end (it has a network part, so it can be routed); MAC delivers the frame on each local link. A MAC has no location information, so it can't be routed.</details>
+      <details class="qa"><summary>Does IPv6 use ARP?</summary>No. IPv6 uses Neighbor Discovery (ICMPv6).</details>
+      <details class="qa"><summary>At which layer does ARP work?</summary>Between layers 2 and 3; sources differ (TCP/IP books put it in the link layer).</details>
+      <details class="qa"><summary>What is gratuitous ARP?</summary>An unrequested ARP about your own IP: detects duplicate IPs and updates other devices' caches.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying a MAC address is <b>32 bits</b>. It's <b>48 bits</b>.</li>
+        <li>Saying the <b>ARP reply is broadcast</b>. Only the <b>request</b> is broadcast.</li>
+        <li>Thinking your laptop ARPs for <b>google.com's</b> MAC. It ARPs for the <b>gateway</b>.</li>
+        <li>Saying "MAC addresses can never change". They can in software, and phones randomise them.</li>
+        <li>Mixing up ARP (IP → MAC) with RARP (MAC → IP), or with DNS (name → IP).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>ARP: <b>RFC 826</b> (1982). RARP: RFC 903 (1984).</li>
+        <li>ARP is carried directly in Ethernet frames with <b>EtherType 0x0806</b> (RARP 0x8035). <b>Opcode 1 = request, 2 = reply.</b> An ARP message for IPv4 over Ethernet is <b>28 bytes</b>.</li>
+        <li>In the request, the <b>target hardware address field is all zeros</b>; the Ethernet destination is FF:FF:FF:FF:FF:FF.</li>
+        <li>First byte of a MAC: lowest bit = <b>I/G</b> (0 unicast, 1 multicast/group; broadcast = all ones); next bit = <b>U/L</b> (0 globally unique, 1 locally administered, as in randomised MACs).</li>
+        <li>Possible MAC addresses: 2<sup>48</sup> ≈ 281 trillion. Ethernet header: destination MAC (6) + source MAC (6) + type (2) bytes.</li>
+        <li>Typical MCQ: "Which protocol maps a logical (IP) address to a physical (MAC) address?" → <b>ARP</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/arp/traditional-arp/" target="_blank" rel="noopener">Practical Networking: Traditional ARP</a></td><td>An animated diagram of an ARP request and reply between two hosts, plus ARP for the default gateway.</td></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/arp/address-resolution-protocol/" target="_blank" rel="noopener">Practical Networking: ARP series</a></td><td>Index of articles on traditional, proxy and gratuitous ARP, for more depth.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=ARP+address+resolution+protocol+explained+animation" target="_blank" rel="noopener">YouTube search: "ARP explained animation"</a></td><td>Animated ARP explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>MAC</b> = 48-bit hardware address of a NIC, 6 hex pairs. <b>First 24 bits = OUI (maker)</b>, last 24 = card. Layer 2, local network only.</li>
+        <li><b>Hex:</b> 0–9, A–F; 1 hex digit = 4 bits; 2 digits = 1 byte. <b>Broadcast MAC = FF:FF:FF:FF:FF:FF.</b></li>
+        <li><b>MAC vs IP:</b> layer 2 vs 3 · 48 vs 32/128 bits · maker vs network · stays vs changes · hop by hop vs end to end · switch vs router.</li>
+        <li><b>ARP</b> = IP → MAC. <b>Request broadcast, reply unicast</b>, both cache it (<code>arp -a</code>, entries time out). Different network → <b>ARP for the default gateway</b>.</li>
+        <li>ARP has no authentication → <b>ARP spoofing = man-in-the-middle</b>. RARP is obsolete (DHCP). IPv6 uses Neighbor Discovery.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 61 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a MAC address? How many bits is it, how is it written, and what do its first 24 bits tell you?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The hardware address of a network interface card. 48 bits, written as 6 pairs of hex digits (e.g. 3C:52:82:1A:9F:04). The first 24 bits (OUI) identify the manufacturer; the last 24 are chosen by the manufacturer for that card.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Your laptop already knows the IP address of PC B on the same Wi-Fi. Why does it still need ARP before sending data?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">On the local network, data is sent in frames, and a frame needs the destination MAC address. The IP alone isn't enough to build the frame, so ARP finds the MAC that belongs to B's IP.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How)</b> Explain ARP step by step. Which message is broadcast and which is unicast? What is stored, and where?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Check the ARP cache → if missing, broadcast an ARP request (to FF:FF:FF:FF:FF:FF) "Who has 192.168.1.20? Tell 192.168.1.10" → others ignore; the owner saves the sender's IP–MAC and sends a unicast ARP reply with its MAC → the sender stores IP → MAC in its ARP cache (with a timeout) and sends the frame.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> Your laptop (192.168.1.10, gateway 192.168.1.1) opens a website on the internet. Whose MAC goes in the frame, and whose IP? Why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Destination MAC = the default gateway's (router's) MAC, found with ARP for 192.168.1.1. Destination IP = the web server's IP. The server is on another network, ARP broadcasts can't cross the router, and the MAC is only for the next hop while the IP is end to end.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Give 5 differences between a MAC address and an IP address.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Layer 2 vs layer 3; 48 bits vs 32 (IPv4) / 128 (IPv6) bits; hex vs dotted decimal; set by the manufacturer vs given by DHCP/admin; stays the same vs changes when you change networks; local (hop by hop) vs end to end; used by switches vs routers; physical vs logical.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> How many bits are there in a MAC address?
+        <div class="opts"><button data-k="a">(a) 32</button><button data-k="b">(b) 48</button><button data-k="c">(c) 64</button><button data-k="d">(d) 128</button></div>
+        <div class="feedback explain">Answer: <b>(b) 48</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> ARP is used to find:
+        <div class="opts"><button data-k="a">(a) the IP address from a domain name</button><button data-k="b">(b) the MAC address from an IP address</button><button data-k="c">(c) the IP address from a MAC address</button><button data-k="d">(d) the port number of a service</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. (a) is DNS; (c) is RARP, which is obsolete.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> The ARP request is sent to which destination MAC address?
+        <div class="opts"><button data-k="a">(a) The router's MAC</button><button data-k="b">(b) 00:00:00:00:00:00</button><button data-k="c">(c) FF:FF:FF:FF:FF:FF</button><button data-k="d">(d) The sender's own MAC</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>, the broadcast address. The reply is unicast.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../12-ipv6/">← Lesson 12</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 14: NAT</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

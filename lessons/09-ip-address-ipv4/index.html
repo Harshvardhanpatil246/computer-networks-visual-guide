@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 9: IP Address basics + IPv4 | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 9</h4>
+    <a href="#what">1. What is an IP address &amp; why</a>
+    <a href="#format">2. IPv4 format: 32 bits, 4 octets</a>
+    <a href="#binary">3. Binary ↔ decimal</a>
+    <a href="#count">4. 4.3 billion &amp; why they ran out</a>
+    <a href="#nethost">5. Network part vs host part</a>
+    <a href="#static">6. Static vs dynamic IP</a>
+    <a href="#findip">7. How to see your IP</a>
+    <a href="#valid">8. Valid vs invalid IPv4</a>
+    <a href="#example">9. Real-world example &amp; developer use</a>
+    <a href="#differences">10. Important differences</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (60)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 2 · Addressing</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 9: IP Address basics + IPv4</h1>
+      <p class="oneliner">In one line: an <b>IP address</b> is a <b>number given to every device on a network</b> so data can find it, like a postal address. <b>IPv4</b> addresses are <b>32 bits</b>, written as <b>4 numbers from 0 to 255 separated by dots</b>, e.g. <code>192.168.1.10</code>.</p>
+      <p style="color:var(--muted)">Connects to Lessons 6–8: IP works at <b>layer 3</b> (OSI <b>Network</b> layer = TCP/IP <b>Internet</b> layer). During encapsulation, the <b>IP header</b> with the source and destination IP addresses turns a segment into a <b>packet</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is an IP address?" (GUVI) · "Define IP address." (Simplilearn) · "Define Static IP and Dynamic IP." (SoftwareTestingHelp) · "What are Ipconfig and Ifconfig?" (SoftwareTestingHelp) · IPv4 vs IPv6 is also common (underratedcoder, Tecmint, and prep pages for Wipro and Cognizant); the full comparison is Lesson 12.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 60 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is an IP address, and why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>IP</b> = <b>Internet Protocol</b>: the rule book for addressing and routing packets across networks. A <b>host</b> = any device with an IP address (laptop, phone, server, printer).</p>
+      <div data-scene="whyip"></div>
+      <ul>
+        <li><b>Postal analogy:</b> a letter carries the receiver's address (destination) and the sender's address (source). Every post office reads the destination and forwards it one step closer. Every <b>router</b> does the same with the <b>destination IP</b>.</li>
+        <li>Every packet carries a <b>source IP</b> and a <b>destination IP</b> in its IP header.</li>
+        <li>Two versions are in use: <b>IPv4</b> (32-bit, this lesson) and <b>IPv6</b> (128-bit, Lesson 12).</li>
+      </ul>
+      <div class="explain"><p><b>Why not just use the MAC address?</b> A MAC address (Lesson 13) is a fixed hardware ID that only works on the <b>local</b> network. IP addresses are <b>logical</b> and grouped into networks, so routers can find a path across the world. 🔴 Rule: <b>IP is for the final destination, MAC is for the next hop.</b></p></div>
+    </section>
+
+    <section class="block" id="format">
+      <h2>2. IPv4 format: 32 bits, 4 octets, dotted decimal <span class="pill must">🔴</span></h2>
+      <div data-scene="octets"></div>
+      <table>
+        <tr><th>Term</th><th>Meaning</th></tr>
+        <tr><td><b>Bit</b></td><td>A single 0 or 1</td></tr>
+        <tr><td><b>Octet</b></td><td>A group of <b>8 bits</b> (one byte). An IPv4 address has <b>4 octets</b> → 4 × 8 = <b>32 bits</b></td></tr>
+        <tr><td><b>Dotted decimal</b></td><td>Each octet written as a decimal number, dots between them: <code>192.168.1.10</code></td></tr>
+        <tr><td><b>Range</b></td><td>Each octet is <b>0 to 255</b></td></tr>
+      </table>
+      <pre>  32 bits:   11000000 10101000 00000001 00001010
+  4 octets:    192   .  168   .   1    .  10</pre>
+    </section>
+
+    <section class="block" id="binary">
+      <h2>3. Binary ↔ decimal for one octet <span class="pill must">🔴</span></h2>
+      <p class="sub">Place values, right to left, double each time: <b>128 64 32 16 8 4 2 1</b>.</p>
+      <div data-scene="bin2dec"></div>
+      <table>
+        <tr><th>Binary</th><th>1s are under</th><th>Decimal</th></tr>
+        <tr><td><code>11000000</code></td><td>128, 64</td><td><b>192</b></td></tr>
+        <tr><td><code>10101000</code></td><td>128, 32, 8</td><td><b>168</b></td></tr>
+        <tr><td><code>00000001</code></td><td>1</td><td><b>1</b></td></tr>
+        <tr><td><code>00001010</code></td><td>8, 2</td><td><b>10</b></td></tr>
+        <tr><td><code>11001000</code></td><td>128, 64, 8</td><td><b>200</b></td></tr>
+        <tr><td><code>11111111</code></td><td>all</td><td><b>255</b></td></tr>
+        <tr><td><code>00000000</code></td><td>none</td><td><b>0</b></td></tr>
+      </table>
+      <div class="explain">
+        <p><b>Binary → decimal:</b> add the place values wherever the bit is 1.</p>
+        <p><b>Decimal → binary (subtraction method):</b> go from 128 down to 1. If the place value fits in what is left, write 1 and subtract; otherwise write 0. Example <b>200</b>: 128 fits (72 left) → 64 fits (8 left) → 32 no → 16 no → 8 fits (0 left) → 4, 2, 1 no → <code>11001000</code>.</p>
+        <p><b>Why 0–255?</b> 8 bits give 2⁸ = <b>256</b> values: all 0s = 0, all 1s = 255. So 256 can never be an octet.</p>
+      </div>
+    </section>
+
+    <section class="block" id="count">
+      <h2>4. How many IPv4 addresses? Why did they run out? <span class="pill must">🔴</span></h2>
+      <div data-scene="count"></div>
+      <ul>
+        <li>32 bits → <b>2³² = 4,294,967,296 ≈ 4.3 billion</b> addresses.</li>
+        <li>Fewer than the people on Earth (around 8 billion), many of whom own several devices; some blocks are reserved for special uses (Lesson 10).</li>
+        <li><span class="pill imp">🟡</span> The central free pool managed by <b>IANA</b> (Internet Assigned Numbers Authority) gave out its last blocks in <b>February 2011</b>.</li>
+        <li>Fixes: <b>NAT</b> (many devices share one public IP, Lesson 14) and <b>IPv6</b> (128-bit addresses, Lesson 12).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="nethost">
+      <h2>5. Network part vs host part <span class="pill imp">🟡 Intro only</span></h2>
+      <div data-scene="nethost"></div>
+      <ul>
+        <li><b>Network part</b> = which network the device is on (like the <b>street name</b>). All devices on that network share it.</li>
+        <li><b>Host part</b> = which device on that network (like the <b>house number</b>).</li>
+        <li>Routers forward packets using the <b>network part</b>.</li>
+        <li>The split is decided by the <b>subnet mask</b>: often after the third octet at home, but not always. Details in <b>Lesson 11</b>; the old classes A–E are in <b>Lesson 10</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="static">
+      <h2>6. Static vs dynamic IP <span class="pill must">🔴</span></h2>
+      <p class="sub"><b>DHCP</b> = Dynamic Host Configuration Protocol: hands out IP addresses automatically (full lesson: Lesson 30).</p>
+      <div data-scene="staticdyn"></div>
+      <ul>
+        <li><b>Dynamic IP:</b> the router's DHCP server lends a free address from its pool for some time (a <b>lease</b>). It can change when the lease ends or you reconnect. Used by phones and laptops.</li>
+        <li><b>Static IP:</b> set by hand (or permanently reserved) and does not change. Used by <b>servers, printers, routers</b>, because others (and DNS records) must always find them at the same address.</li>
+        <li>Home connections usually get a <b>dynamic public IP</b> from the ISP (Internet Service Provider); a static public IP is usually a paid extra.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="findip">
+      <h2>7. How to see your IP address <span class="pill must">🔴</span></h2>
+      <div data-scene="myip"></div>
+      <table>
+        <tr><th>Where</th><th>Command</th><th>Look for</th></tr>
+        <tr><td>Windows</td><td><code>ipconfig</code></td><td>"IPv4 Address"</td></tr>
+        <tr><td>Linux</td><td><code>ip a</code> (older: <code>ifconfig</code>)</td><td><code>inet 192.168.1.10/24</code></td></tr>
+        <tr><td>macOS</td><td><code>ifconfig</code></td><td><code>inet …</code></td></tr>
+        <tr><td>Browser</td><td>a "what is my IP" website</td><td>your <b>public</b> IP</td></tr>
+      </table>
+      <div class="explain"><p>The two numbers differ because <code>ipconfig</code> shows your address <b>inside</b> your home network, while the website sees the address your <b>router</b> uses on the internet. These are <b>private vs public IPs</b>: <b>Lesson 10</b>.</p></div>
+    </section>
+
+    <section class="block" id="valid">
+      <h2>8. Valid vs invalid IPv4 addresses <span class="pill must">🔴</span></h2>
+      <p class="sub">Rule: <b>exactly 4 numbers, each 0–255, separated by dots, digits only.</b></p>
+      <table>
+        <tr><th>Address</th><th>Valid?</th><th>Why</th></tr>
+        <tr><td><code>10.0.0.1</code></td><td>✅</td><td>4 numbers, all 0–255</td></tr>
+        <tr><td><code>172.16.254.1</code></td><td>✅</td><td>4 numbers, all 0–255</td></tr>
+        <tr><td><code>0.0.0.0</code>, <code>255.255.255.255</code></td><td>✅ format</td><td>Smallest and biggest values (special meanings: Lesson 10)</td></tr>
+        <tr><td><code>256.1.1.1</code></td><td>❌</td><td>256 &gt; 255</td></tr>
+        <tr><td><code>192.168.1</code></td><td>❌</td><td>Only 3 numbers</td></tr>
+        <tr><td><code>192.168.1.1.5</code></td><td>❌</td><td>5 numbers</td></tr>
+        <tr><td><code>192.168.a.1</code></td><td>❌</td><td>Letters are not allowed in IPv4</td></tr>
+        <tr><td><code>-1.2.3.4</code></td><td>❌</td><td>Negative numbers are not allowed</td></tr>
+      </table>
+      <div class="explain"><p><span class="pill imp">🟡</span> Some programs also reject leading zeros like <code>192.168.01.1</code>, because they may be read as octal. Avoid them.</p></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world example &amp; developer use</h2>
+      <h3>Opening YouTube</h3>
+      <ol>
+        <li>You type <code>youtube.com</code>. <b>DNS</b> (the internet's phone book, Lesson 29) turns the name into the server's IP address.</li>
+        <li>Your laptop (with a dynamic IP from your Wi-Fi router's DHCP) builds a packet: <b>source IP</b> = your laptop, <b>destination IP</b> = YouTube's server.</li>
+        <li>Every router on the way reads the <b>destination IP</b> and forwards the packet closer.</li>
+        <li>The server replies to your router's public IP, which passes it back to your laptop (NAT, Lesson 14).</li>
+      </ol>
+      <h3>Where developers use IP addresses</h3>
+      <ul>
+        <li>Connecting to servers and databases: <code>ssh user@203.0.113.5</code>, <code>host=10.0.0.5</code>.</li>
+        <li><code>localhost</code> / <code>127.0.0.1</code> = your own machine when running an app locally (Lesson 10).</li>
+        <li>Firewall and cloud security rules, API allow-lists, rate limiting per IP, client IPs in logs.</li>
+        <li>Validating an IPv4 string is a common coding exercise: split by dots → exactly 4 parts → digits only → each 0–255.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:.9rem">Note: example addresses <code>203.0.113.x</code> come from a range reserved for documentation, so they don't belong to a real website.</p>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>10. Important differences</h2>
+      <h3>Static vs dynamic IP <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Feature</th><th>Static IP</th><th>Dynamic IP</th></tr>
+        <tr><td>Who sets it</td><td>Admin, by hand (or a fixed reservation)</td><td>DHCP server, automatically</td></tr>
+        <tr><td>Changes?</td><td>No, fixed</td><td>Can change (lease ends, reconnect, new network)</td></tr>
+        <tr><td>Used by</td><td>Servers, printers, routers, websites</td><td>Phones, laptops, most home users</td></tr>
+        <tr><td>Setup effort</td><td>More (manual, risk of duplicate addresses)</td><td>Less (automatic)</td></tr>
+        <tr><td>Cost from ISP</td><td>Usually extra</td><td>Usually included</td></tr>
+      </table>
+      <h3>IP address vs MAC address <span class="pill imp">🟡 Preview of Lesson 13</span></h3>
+      <table>
+        <tr><th>Feature</th><th>IP address</th><th>MAC address</th></tr>
+        <tr><td>Layer</td><td>3 (Network / Internet)</td><td>2 (Data Link)</td></tr>
+        <tr><td>Type</td><td>Logical, can change</td><td>Physical, burned into the network card</td></tr>
+        <tr><td>Size</td><td>32 bits (IPv4)</td><td>48 bits</td></tr>
+        <tr><td>Used for</td><td>Final destination, across networks</td><td>Next hop, on the local network</td></tr>
+        <tr><td>Example</td><td><code>192.168.1.10</code></td><td><code>3C:52:82:1A:2B:4F</code></td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"An IP address is a logical address given to every device on a network so that data can be routed to it. IPv4 addresses are 32 bits long, written as four octets in dotted decimal, like 192.168.1.10, where each octet is from 0 to 255."</p>
+      <h3>🗣️ 30-second answer: "What is an IP address?"</h3>
+      <p class="say">"An IP address is like a postal address for a device. Every packet carries a source and a destination IP, and routers read the destination IP to forward it, so IP works at layer 3. An IPv4 address is 32 bits, split into four 8-bit octets written in dotted decimal, each from 0 to 255, which gives about 4.3 billion addresses. Part of the address identifies the network and the rest identifies the host. Addresses can be static, set manually for servers, or dynamic, given automatically by DHCP."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is an IP address?</summary>A logical address for a device on a network, used to route data to it. IPv4 = 32 bits, IPv6 = 128 bits.</details>
+      <details class="qa"><summary>Q2. How many bits are in an IPv4 address? How is it written?</summary>32 bits = 4 octets of 8 bits, in dotted decimal, each 0–255 (e.g. 192.168.1.10).</details>
+      <details class="qa"><summary>Q3. Why is each octet between 0 and 255?</summary>8 bits → 2⁸ = 256 values → 0 to 255.</details>
+      <details class="qa"><summary>Q4. How many IPv4 addresses are possible?</summary>2³² = 4,294,967,296 ≈ 4.3 billion.</details>
+      <details class="qa"><summary>Q5. Static vs dynamic IP?</summary>Static = set manually, fixed, used by servers. Dynamic = automatic via DHCP, can change, used by phones and laptops.</details>
+      <details class="qa"><summary>Q6. How do you find your IP address?</summary><code>ipconfig</code> (Windows), <code>ip a</code> / <code>ifconfig</code> (Linux, Mac). A "what is my IP" website shows your public IP.</details>
+      <details class="qa"><summary>Q7. Is 256.10.10.10 a valid IP?</summary>No. 256 is more than 255.</details>
+      <details class="qa"><summary>Q8. Convert 192 to binary, and 10101000 to decimal.</summary>192 = 11000000; 10101000 = 128 + 32 + 8 = 168.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why did IPv4 addresses run out?</summary>Only about 4.3 billion addresses but many more devices; fixed with NAT (Lesson 14) and IPv6 (Lesson 12).</details>
+      <details class="qa"><summary>Why do servers use static IPs?</summary>Clients and DNS records must always find them at the same address.</details>
+      <details class="qa"><summary>Why does ipconfig show a different IP than a "what is my IP" site?</summary>ipconfig shows the private IP inside your network; the website sees your router's public IP (Lesson 10).</details>
+      <details class="qa"><summary>Does the IP address change as the packet travels?</summary>The destination IP normally stays the same; MAC addresses change hop by hop. (NAT can change the source IP: Lesson 14.)</details>
+      <details class="qa"><summary>What is an octet?</summary>A group of 8 bits. IPv4 has 4 of them.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying IPv4 is 32 <b>bytes</b> or has 8 octets. It is <b>32 bits, 4 octets</b>.</li>
+        <li>Saying an octet can be 0–256. It is <b>0–255</b> (256 values).</li>
+        <li>Calling the IP address "the physical address". That is the <b>MAC</b> address; IP is <b>logical</b>.</li>
+        <li>Thinking the IP shown by <code>ipconfig</code> is what websites see.</li>
+        <li>Saying a dynamic IP changes "every second". It changes only when the lease ends or you reconnect / change network.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>The IPv4 header carries <b>32-bit source and destination addresses</b>; the full header comes later.</li>
+        <li>With n bits you get <b>2ⁿ</b> values; an octet's maximum is 2⁸ − 1 = <b>255</b>.</li>
+        <li>MCQs ask for conversions directly: <code>11010010</code> = 128+64+16+2 = <b>210</b>; <code>172</code> = <code>10101100</code>.</li>
+        <li>Some questions show addresses in <b>hex</b>: <code>C0.A8.01.0A</code> = 192.168.1.10 (convert each pair separately).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/security/glossary/ip-address/" target="_blank" rel="noopener">Cloudflare Learning: What is my IP address?</a></td><td>Plain-English explainer of IP addresses, IPv4 vs IPv6 formats, and dynamic addresses from ISPs.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+IP+address+explained" target="_blank" rel="noopener">YouTube search: PowerCert "IP address explained"</a></td><td>Animated explainer. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>IP address</b> = logical address of a device; routers use the <b>destination IP</b> (layer 3). IP = final destination, MAC = next hop.</li>
+        <li><b>IPv4</b> = <b>32 bits = 4 octets</b>, dotted decimal (<code>192.168.1.10</code>), each octet <b>0–255</b>.</li>
+        <li>Place values <b>128 64 32 16 8 4 2 1</b>: add where the bit is 1; subtract to convert back.</li>
+        <li><b>2³² ≈ 4.3 billion</b> addresses → ran out → <b>NAT</b> (L14) + <b>IPv6</b> (L12).</li>
+        <li><b>Network part</b> (street) + <b>host part</b> (house number); split by the subnet mask (L11).</li>
+        <li><b>Static</b> = manual, fixed (servers). <b>Dynamic</b> = DHCP, can change. See yours with <code>ipconfig</code> / <code>ip a</code>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 60 interview, conversion, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is an IP address? How many bits does an IPv4 address have, and how is it written?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A logical address given to every device on a network so data can be routed to it. IPv4 = 32 bits = 4 octets of 8 bits, written in dotted decimal (e.g. 192.168.1.10), each octet 0–255.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Conversion)</b> Convert 10101100 to decimal, and 200 to binary.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">10101100 = 128 + 32 + 8 + 4 = 172. 200: 128 fits (72 left), 64 fits (8 left), 32 no, 16 no, 8 fits (0 left), 4/2/1 no → 11001000.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why can an octet only be 0–255? Why did IPv4 addresses run out?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">8 bits give 2⁸ = 256 values: 0 (all 0s) to 255 (all 1s). 32 bits give only 2³² ≈ 4.3 billion addresses, fewer than the people and devices online (some blocks are reserved too); fixed by NAT and IPv6.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> ipconfig shows 192.168.1.10 but a "what is my IP" site shows a different number. Why? Should your company's web server use a static or dynamic IP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">ipconfig shows the private address inside your home network; the website sees your router's public IP from the ISP (Lesson 10). The web server should use a static IP so clients and DNS always find it at the same address.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> 4 differences between a static IP and a dynamic IP.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Static: set by hand, never changes, used by servers/printers/routers, more admin effort, usually costs extra from an ISP. Dynamic: given by DHCP automatically, can change (lease), used by phones/laptops, no manual effort, usually included.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> How many bits are in an IPv4 address?
+        <div class="opts"><button data-k="a">(a) 8</button><button data-k="b">(b) 16</button><button data-k="c">(c) 32</button><button data-k="d">(d) 128</button></div>
+        <div class="feedback explain">Answer: <b>(c) 32</b> (IPv6 has 128).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which of these is a valid IPv4 address?
+        <div class="opts"><button data-k="a">(a) 256.10.1.1</button><button data-k="b">(b) 192.168.1</button><button data-k="c">(c) 172.16.254.1</button><button data-k="d">(d) 10.0.0.1.5</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. (a) has 256 &gt; 255, (b) has only 3 numbers, (d) has 5.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which protocol gives a device a dynamic IP address automatically?
+        <div class="opts"><button data-k="a">(a) DNS</button><button data-k="b">(b) DHCP</button><button data-k="c">(c) HTTP</button><button data-k="d">(d) FTP</button></div>
+        <div class="feedback explain">Answer: <b>(b) DHCP</b>: Dynamic Host Configuration Protocol.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../08-encapsulation-decapsulation/">← Lesson 8</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../10-ipv4-classes-public-private/"><b>Lesson 10: IPv4 Classes, Public vs Private IP →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

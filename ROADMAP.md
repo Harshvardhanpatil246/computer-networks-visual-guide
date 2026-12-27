@@ -53,11 +53,11 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 ### Module 2: Addressing
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 09 | IP Address basics + IPv4 | 🔴 | ⬜ |
-| 10 | IPv4 Classes, Public vs Private IP | 🔴 | ⬜ |
-| 11 | Subnetting & Subnet Mask, CIDR (basic) | 🟡 (🎯 numericals) | ⬜ |
-| 12 | IPv6 and IPv4 vs IPv6 | 🔴 | ⬜ |
-| 13 | MAC Address and ARP | 🔴 | ⬜ |
+| 09 | IP Address basics + IPv4 | 🔴 | ✅ Lesson ready |
+| 10 | IPv4 Classes, Public vs Private IP | 🔴 | ✅ Lesson ready |
+| 11 | Subnetting & Subnet Mask, CIDR (basic) | 🟡 (🎯 numericals) | ✅ Lesson ready |
+| 12 | IPv6 and IPv4 vs IPv6 | 🔴 | ✅ Lesson ready |
+| 13 | MAC Address and ARP | 🔴 | ✅ Lesson ready |
 | 14 | NAT | 🟡 | ⬜ |
 | 15 | Ports and Sockets | 🔴 | ⬜ |
 
