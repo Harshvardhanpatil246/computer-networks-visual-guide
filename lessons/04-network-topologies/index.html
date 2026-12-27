@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 4</h4>
+    <a href="#what">1. What is it?</a>
+    <a href="#why">2. Why different shapes?</a>
+    <a href="#bus">3. Bus</a>
+    <a href="#star">4. Star</a>
+    <a href="#ring">5. Ring</a>
+    <a href="#mesh">6. Mesh</a>
+    <a href="#tree">7. Tree</a>
+    <a href="#hybrid">8. Hybrid</a>
+    <a href="#example">9. Real-world examples</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 4: Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid)</h1>
+      <p class="oneliner">In one line: <b>topology</b> is the <b>shape</b> of a network, meaning how devices are connected to each other.</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 1 = nodes + links. Lesson 2 = how <b>big</b>. Lesson 3 = who does <b>what</b>. This lesson = how the links are <b>arranged</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> "What is network topology?" appears in fresher interview lists (GUVI, Simplilearn). Topology types and their pros and cons are <b>very common in MCQ rounds and government/bank exams</b>. In company interviews, expect about one short question (definition, or "which topology is most reliable / most common?").</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is network topology? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The arrangement of nodes and links in a network.</p>
+      <table>
+        <tr><th>Topology</th><th>Shape</th><th>One-line idea</th></tr>
+        <tr><td><b>Bus</b></td><td>One main cable</td><td>All devices share one backbone cable</td></tr>
+        <tr><td><b>Star</b></td><td>Hub and spokes</td><td>All devices connect to one central device</td></tr>
+        <tr><td><b>Ring</b></td><td>Circle</td><td>Each device connects to two neighbours; data goes around</td></tr>
+        <tr><td><b>Mesh</b></td><td>Everyone to everyone</td><td>Many (or all) devices directly connected to each other</td></tr>
+        <tr><td><b>Tree</b></td><td>Hierarchy</td><td>Stars connected under a root, like branches</td></tr>
+        <tr><td><b>Hybrid</b></td><td>Mix</td><td>Two or more topologies combined</td></tr>
+      </table>
+      <div class="explain"><h3>Physical vs logical topology <span class="pill imp">🟡</span></h3><ul>
+        <li><b>Physical topology:</b> how devices are <b>actually wired</b>.</li>
+        <li><b>Logical topology:</b> how <b>data actually flows</b>. It can differ from the wiring: PCs wired to a hub look like a star, but the hub broadcasts to everyone, so the data flows like a bus.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="why">
+      <h2>2. Why different shapes? <span class="pill imp">🟡 Important</span></h2>
+      <p>Every shape trades off <b>cost, reliability and ease of setup</b>:</p>
+      <ul>
+        <li>Fewer cables → <b>cheaper</b>, but one failure can break everything (bus, ring).</li>
+        <li>More cables → <b>more reliable</b> (other paths exist), but <b>expensive</b> (mesh).</li>
+        <li>A central device → <b>easy to manage</b>, but it becomes a single point of failure (star, from Lesson 3).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="bus">
+      <h2>3. Bus topology <span class="pill imp">🟡</span></h2>
+      <p class="sub">One shared backbone cable. Cheap but fragile.</p>
+      <div data-scene="bus"></div>
+      <div class="explain"><p>✅ Cheap, least cable, simple for very small networks. ❌ A backbone break stops everything; collisions grow with more devices; faults are hard to find. Used in old Ethernet networks; rare today.</p></div>
+    </section>
+
+    <section class="block" id="star">
+      <h2>4. Star topology <span class="pill must">🔴 Most common</span></h2>
+      <p class="sub">Every device connects to a central switch or hub.</p>
+      <div data-scene="star"></div>
+      <div class="explain"><p>✅ One cable failure affects only one device; easy to add devices and troubleshoot. ❌ The central device is a single point of failure; needs more cable than bus.</p></div>
+    </section>
+
+    <section class="block" id="ring">
+      <h2>5. Ring topology <span class="pill imp">🟡</span></h2>
+      <p class="sub">A circle: data travels one way through each device. Often uses a token.</p>
+      <div data-scene="ring"></div>
+      <div class="explain"><p><b>Token</b> = a special message that circulates; only the holder may send, so there are no collisions (<b>token passing</b>). ✅ Orderly, no collisions, handles heavy load well. ❌ One break can stop the whole ring; adding a device disturbs it.</p></div>
+    </section>
+
+    <section class="block" id="mesh">
+      <h2>6. Mesh topology <span class="pill must">🔴 Most reliable</span></h2>
+      <p class="sub">Devices directly connected to each other: many paths.</p>
+      <div data-scene="mesh"></div>
+      <div class="explain"><p><b>Full mesh links = n(n−1)/2</b>; ports per device = <b>n−1</b>. ✅ Most reliable, no single point of failure, dedicated links. ❌ Most expensive, complex to install. <b>Partial mesh</b> is used between routers in the Internet backbone and large WANs.</p></div>
+    </section>
+
+    <section class="block" id="tree">
+      <h2>7. Tree topology <span class="pill imp">🟡</span></h2>
+      <p class="sub">A hierarchy of stars: root → branches → devices.</p>
+      <div data-scene="tree"></div>
+    </section>
+
+    <section class="block" id="hybrid">
+      <h2>8. Hybrid topology <span class="pill imp">🟡</span></h2>
+      <p class="sub">A combination of two or more topologies. Most real networks.</p>
+      <div data-scene="hybrid"></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world examples</h2>
+      <table>
+        <tr><th>Where</th><th>Topology</th></tr>
+        <tr><td>Home Wi-Fi (all devices → router)</td><td>Star</td></tr>
+        <tr><td>Office floor (PCs → switch)</td><td>Star</td></tr>
+        <tr><td>Company with many floors / departments</td><td>Tree</td></tr>
+        <tr><td>Internet backbone between ISPs' routers</td><td>Partial mesh</td></tr>
+        <tr><td>The whole Internet</td><td>Hybrid</td></tr>
+        <tr><td>Old coaxial-cable Ethernet LANs</td><td>Bus</td></tr>
+        <tr><td>Token Ring / FDDI networks (older)</td><td>Ring</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li><b>Data centres and cloud networks</b> use redundant, mesh-like designs so one cable or switch failure doesn't take your app down (same idea as Lesson 3's single point of failure).</li>
+        <li>Debugging "<b>everyone in the office lost the Internet</b>"? Think star: is the <b>central switch/router</b> down?</li>
+        <li>Distributed systems such as microservices and blockchain nodes form <b>logical</b> topologies (who talks to whom) on top of the physical network.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>Comparison table <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Feature</th><th>Bus</th><th>Star</th><th>Ring</th><th>Mesh (full)</th><th>Tree</th></tr>
+        <tr><td>Structure</td><td>One backbone</td><td>Central device</td><td>Circle</td><td>Everyone to everyone</td><td>Hierarchy of stars</td></tr>
+        <tr><td>Links (n devices)</td><td>1 backbone + n drops</td><td>n</td><td>n</td><td><b>n(n−1)/2</b></td><td>n−1 (counting switches as devices)</td></tr>
+        <tr><td>Cost</td><td>Lowest</td><td>Medium</td><td>Low–medium</td><td><b>Highest</b></td><td>Medium–high</td></tr>
+        <tr><td>One link fails</td><td><b>Whole network</b> may fail</td><td><b>Only that device</b></td><td><b>Whole ring</b> may fail (unless dual ring)</td><td><b>Nothing</b>: other paths</td><td>Devices <b>below</b> that link</td></tr>
+        <tr><td>Single point of failure</td><td>Backbone cable</td><td>Central switch / hub</td><td>Any link / device</td><td>None</td><td>Root / branch devices</td></tr>
+        <tr><td>Collisions</td><td>Yes</td><td>Depends on centre (switch: no)</td><td>No (token)</td><td>No (dedicated links)</td><td>Depends</td></tr>
+        <tr><td>Adding devices</td><td>Easy</td><td><b>Easiest</b></td><td>Disturbs ring</td><td>Hard</td><td>Easy</td></tr>
+        <tr><td>Typical use</td><td>Old LANs</td><td><b>Homes, offices</b></td><td>Old Token Ring / FDDI</td><td>Internet backbone, critical systems</td><td>Large organisations</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Network topology is the arrangement of nodes and links in a network. The physical topology is how devices are actually connected, and the logical topology is how data flows. The main types are bus, star, ring, mesh, tree and hybrid."</p>
+      <h3>🗣️ 30-second answer: "Explain the types of topology"</h3>
+      <p class="say">"In bus, all devices share one backbone cable. It's cheap, but if the cable breaks the whole network stops. In star, every device connects to a central switch. It's the most common today, like home Wi-Fi; one cable failing affects only that device, but the switch is a single point of failure. In ring, each device connects to two neighbours and data goes around, often using a token. In mesh, devices are connected to each other directly, so it's the most reliable but the most expensive; a full mesh of n devices needs n into n minus 1 by 2 links. Tree is a hierarchy of stars, and hybrid combines types, like the Internet."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is network topology?</summary>The arrangement of nodes and links; physical = wiring, logical = data flow.</details>
+      <details class="qa"><summary>Q2. Which topology is the most common?</summary>Star (homes and offices).</details>
+      <details class="qa"><summary>Q3. Which topology is the most reliable?</summary>Mesh: multiple paths, no single point of failure.</details>
+      <details class="qa"><summary>Q4. Advantages and disadvantages of star topology?</summary>✅ One cable failure affects only one device; easy to add and troubleshoot. ❌ Central device is a single point of failure; more cable than bus.</details>
+      <details class="qa"><summary>Q5. Disadvantages of bus topology?</summary>A backbone break stops everything; collisions; hard to troubleshoot.</details>
+      <details class="qa"><summary>Q6. How many links in a full mesh of n devices?</summary>n(n−1)/2; ports per device = n−1.</details>
+      <details class="qa"><summary>Q7. What is token passing?</summary>In a ring, a token circulates; only the holder may send, so there are no collisions.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Your home Wi-Fi is which topology?</summary>Star, with the router at the centre.</details>
+      <details class="qa"><summary>Why isn't mesh used everywhere if it's the most reliable?</summary>Cost and complexity grow very fast: 10 devices already need 45 links.</details>
+      <details class="qa"><summary>What topology is the Internet?</summary>Hybrid, with partial-mesh backbones.</details>
+      <details class="qa"><summary>What happens if the switch fails in a star?</summary>All devices lose connectivity.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying "star has no single point of failure". The <b>central device</b> is one.</li>
+        <li>Using n(n−1) instead of <b>n(n−1)/2</b> for mesh links. Each link is shared by 2 devices.</li>
+        <li>Confusing <b>topology</b> (shape) with <b>network type</b> (PAN/LAN/MAN/WAN = size).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Full mesh:</b> links = n(n−1)/2; I/O ports per device = n−1. Example: 6 devices → 15 links, 5 ports each.</li>
+        <li><b>Star:</b> n links (one per device to the hub). <b>Ring:</b> n links. <b>Bus:</b> 1 backbone + n drop lines.</li>
+        <li>Mesh uses <b>point-to-point</b> links; bus is <b>multipoint</b> (connects to Lesson 1).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+network+topologies" target="_blank" rel="noopener">YouTube search: PowerCert "network topologies"</a></td><td>Short animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Topology = shape</b> of the network. Physical = wiring; logical = data flow.</li>
+        <li><b>Bus:</b> one cable, cheap, break = all down, collisions. <b>Ring:</b> circle, token, break = all down.</li>
+        <li><b>Star:</b> central switch, <b>most common</b>; switch = single point of failure.</li>
+        <li><b>Mesh:</b> <b>most reliable</b>, most expensive; links = <b>n(n−1)/2</b>.</li>
+        <li><b>Tree</b> = hierarchy of stars; <b>Hybrid</b> = mix (the Internet).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is network topology? Physical vs logical topology?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The arrangement of nodes and links in a network. Physical = how devices are actually wired; logical = how data actually flows (can differ, e.g. a hub wired as a star but broadcasting like a bus).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Mesh is the most reliable topology. Why isn't it used everywhere?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Cost and complexity: links grow as n(n−1)/2 and each device needs n−1 ports (10 devices → 45 links, 9 ports each). So full mesh is used only where reliability is critical; partial mesh is common.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> One PC's cable is cut and only that PC loses the network. Later the central switch fails and everyone loses it. Which topology? Explain both.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Star. Each device has its own cable to the centre, so one cable affects one device. The central switch is a single point of failure, so its failure stops everyone.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Calculation)</b> Links and ports per device for a full mesh of 8 devices?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Links = 8 × 7 / 2 = 28. Ports per device = 8 − 1 = 7.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Bus vs ring: what happens when one link breaks, and how are collisions handled?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Both can stop completely when a link breaks (ring can survive with a dual ring). Bus: devices share one cable, so collisions happen and data must be resent. Ring: token passing lets only one device send at a time, so there are no collisions.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> The most common topology in homes and offices today is:
+        <div class="opts"><button data-k="a">(a) Bus</button><button data-k="b">(b) Ring</button><button data-k="c">(c) Star</button><button data-k="d">(d) Mesh</button></div>
+        <div class="feedback explain">Answer: <b>(c) Star</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> In which topology does a token decide which device may send?
+        <div class="opts"><button data-k="a">(a) Bus</button><button data-k="b">(b) Ring</button><button data-k="c">(c) Star</button><button data-k="d">(d) Tree</button></div>
+        <div class="feedback explain">Answer: <b>(b) Ring</b> (token passing).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A full mesh of 6 devices needs how many links?
+        <div class="opts"><button data-k="a">(a) 6</button><button data-k="b">(b) 12</button><button data-k="c">(c) 15</button><button data-k="d">(d) 30</button></div>
+        <div class="feedback explain">Answer: <b>(c) 15</b> = 6 × 5 / 2.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../03-network-architecture/">← Lesson 3</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 5: Network Protocols</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
