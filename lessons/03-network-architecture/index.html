@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: Network Architecture (Client-Server vs P2P) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 3</h4>
+    <a href="#what">1. What is it?</a>
+    <a href="#why">2. Why two designs?</a>
+    <a href="#client-server">3. Client-Server</a>
+    <a href="#spof">4. Single point of failure</a>
+    <a href="#tiers">5. 2-tier vs 3-tier</a>
+    <a href="#p2p">6. Peer-to-Peer</a>
+    <a href="#bittorrent">7. P2P file sharing</a>
+    <a href="#hybrid">8. Hybrid</a>
+    <a href="#example">9. Real-world examples</a>
+    <a href="#relevance">10. Practical relevance</a>
+    <a href="#differences">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (61)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 3: Network Architecture (Client-Server vs Peer-to-Peer)</h1>
+      <p class="oneliner">In one line: architecture decides <b>who does what</b>. In <b>client-server</b>, a central server gives and clients ask; in <b>peer-to-peer</b>, every computer is equal and can both ask and give.</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 1 showed client = asks, server = gives (YouTube). Lesson 2 showed how <b>big</b> a network is. This lesson shows how devices are <b>organised</b>.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 61 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is network architecture? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The design of a network: how devices are arranged and what <b>role</b> each one plays.</p>
+      <table>
+        <tr><th>Architecture</th><th>Idea</th><th>Everyday example</th></tr>
+        <tr><td><b>Client-Server</b></td><td>One central <b>server</b> provides services; many <b>clients</b> request them</td><td>YouTube, Gmail, online banking, UPI apps</td></tr>
+        <tr><td><b>Peer-to-Peer (P2P)</b></td><td>No central server; every computer (<b>peer</b>) is both client and server</td><td>BitTorrent file sharing, blockchain (Bitcoin)</td></tr>
+      </table>
+      <div class="explain"><ul>
+        <li><b>Server</b>: a powerful computer (or program) that is <b>always on</b> and <b>provides</b> a service.</li>
+        <li><b>Client</b>: a device or program that <b>requests</b> a service (your browser, the YouTube app).</li>
+        <li><b>Peer</b>: an <b>equal</b> member of a P2P network; it can both request and provide.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="why">
+      <h2>2. Why two different designs? <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li>Banks, shops and social media need <b>central control</b>: one trusted place to store data, check passwords and keep backups. → <b>Client-server</b>.</li>
+        <li>Sending a big file to thousands of people from one server is <b>expensive</b>, and if that server fails, everyone fails. Letting users share with each other spreads the load. → <b>P2P</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="client-server">
+      <h2>3. Client-Server architecture <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The request-response model, used by almost every website and app.</p>
+      <div data-scene="client-server"></div>
+      <div class="explain"><p><b>Common types of servers</b> <span class="pill aware">🟢</span>: web server (web pages), database server (data), file server (files), mail server (email).</p></div>
+    </section>
+
+    <section class="block" id="spof">
+      <h2>4. The weakness: overload and single point of failure <span class="pill must">🔴</span></h2>
+      <p class="sub">A <b>single point of failure</b> is one part whose failure stops the whole system.</p>
+      <div data-scene="spof"></div>
+    </section>
+
+    <section class="block" id="tiers">
+      <h2>5. 2-tier vs 3-tier architecture <span class="pill imp">🟡 Very useful for developers</span></h2>
+      <p class="sub">A <b>tier</b> is a separate layer or machine with its own job.</p>
+      <div data-scene="tiers"></div>
+      <table>
+        <tr><th>2-tier</th><th>3-tier</th></tr>
+        <tr><td>Client ↔ database directly</td><td>Client ↔ application server ↔ database</td></tr>
+        <tr><td>Simple, for small apps</td><td>Safer, scalable, used by most web apps</td></tr>
+        <tr><td>Business logic in the client or the database</td><td>Business logic in the application server</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="p2p">
+      <h2>6. Peer-to-Peer (P2P) architecture <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">No central server. Every peer can request (client) and provide (server).</p>
+      <div data-scene="p2p"></div>
+      <div class="explain"><p><b>Weaknesses:</b> no central control or security check, data spread out, backups hard, peers can go offline anytime, harder to manage as it grows.</p></div>
+    </section>
+
+    <section class="block" id="bittorrent">
+      <h2>7. P2P file sharing: how BitTorrent works <span class="pill imp">🟡</span></h2>
+      <p class="sub">Why P2P gets faster, not slower, when more people join.</p>
+      <div data-scene="bittorrent"></div>
+    </section>
+
+    <section class="block" id="hybrid">
+      <h2>8. Hybrid architecture <span class="pill aware">🟢 Awareness</span></h2>
+      <p class="sub">A server to find peers, then data flows peer to peer.</p>
+      <div data-scene="hybrid"></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world examples</h2>
+      <table>
+        <tr><th>You do this</th><th>Architecture</th><th>Why</th></tr>
+        <tr><td>Watch YouTube / check Gmail</td><td>Client-server</td><td>Videos and emails are stored centrally on the company's servers</td></tr>
+        <tr><td>Pay with UPI</td><td>Client-server</td><td>The bank's servers must verify and record every payment centrally</td></tr>
+        <tr><td>Send a WhatsApp message</td><td>Client-server</td><td>Messages are delivered through WhatsApp's servers (end-to-end encrypted, so the server cannot read them)</td></tr>
+        <tr><td>Download a Linux ISO with BitTorrent</td><td>P2P</td><td>Pieces come from many users at once</td></tr>
+        <tr><td>Bitcoin / blockchain</td><td>P2P</td><td>Every node keeps a copy of the ledger; no central bank</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="relevance">
+      <h2>10. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Almost every app you build is <b>client-server</b> and usually <b>3-tier</b>: frontend → backend API → database.</li>
+        <li><b>REST APIs</b> follow the request-response model.</li>
+        <li>Production systems run <b>multiple servers behind a load balancer</b> to remove the single point of failure.</li>
+        <li><b>P2P</b> shows up in WebRTC video calls, blockchain and file-sharing apps.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>11. Important differences</h2>
+      <h3>Client-Server vs Peer-to-Peer <span class="pill must">🔴 Very common comparison</span></h3>
+      <table>
+        <tr><th>Feature</th><th>Client-Server</th><th>Peer-to-Peer</th></tr>
+        <tr><td>Central server</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Roles</td><td>Server gives, clients ask</td><td>Every peer asks <b>and</b> gives</td></tr>
+        <tr><td>Data storage</td><td>Centralised on the server</td><td>Spread across peers</td></tr>
+        <tr><td>Security &amp; control</td><td>Strong, central</td><td>Weak, each peer manages itself</td></tr>
+        <tr><td>Backup</td><td>Easy (one place)</td><td>Hard</td></tr>
+        <tr><td>Cost</td><td>Higher (powerful servers + admins)</td><td>Lower (no dedicated server)</td></tr>
+        <tr><td>Single point of failure</td><td><b>Yes</b> (if no backup server)</td><td><b>No</b></td></tr>
+        <tr><td>When many users join</td><td>Server load increases</td><td>More peers also means more sharing capacity</td></tr>
+        <tr><td>Management</td><td>Easier, central</td><td>Harder as it grows</td></tr>
+        <tr><td>Examples</td><td>YouTube, Gmail, banking, UPI</td><td>BitTorrent, blockchain</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Network architecture is the design that decides the role of each device. In client-server architecture, a central server provides services and data, and clients send requests to it, like a browser and YouTube's server. In peer-to-peer architecture, there is no central server; every computer is a peer that can both request and provide resources, like BitTorrent."</p>
+      <h3>🗣️ 30-second answer: "Client-server vs peer-to-peer?"</h3>
+      <p class="say">"In client-server, there's a central server that stores data and handles requests, and clients like browsers ask it for things. It gives strong security, central control and easy backups, but it costs more, and if the server goes down, all clients are affected: a single point of failure. In peer-to-peer, there's no central server; every peer can both request and share, like BitTorrent. It's cheaper and has no single point of failure, but security, backups and management are harder."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is client-server architecture?</summary>A central server provides services; clients request them (request-response). Example: browser ↔ web server.</details>
+      <details class="qa"><summary>Q2. What is a peer-to-peer network?</summary>No central server; every node is a peer that both requests and provides. Example: BitTorrent.</details>
+      <details class="qa"><summary>Q3. Give the disadvantages of a peer-to-peer network.</summary>Weak security, no central control, hard backups, data scattered, peers may go offline, hard to manage as it grows.</details>
+      <details class="qa"><summary>Q4. Disadvantages of client-server?</summary>Single point of failure, server overload, higher cost, needs administrators.</details>
+      <details class="qa"><summary>Q5. What is a single point of failure?</summary>One part whose failure stops the whole system, e.g. the only server.</details>
+      <details class="qa"><summary>Q6. What is 3-tier architecture?</summary>Client (presentation) → application server (business logic) → database server (data).</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Is YouTube / WhatsApp client-server or P2P?</summary>Both client-server. YouTube videos are stored on central servers; WhatsApp messages are delivered through WhatsApp's servers (end-to-end encrypted).</details>
+      <details class="qa"><summary>How do companies avoid a single point of failure?</summary>Multiple servers behind a load balancer, plus backups.</details>
+      <details class="qa"><summary>Why is P2P good for sharing big files?</summary>Each new peer also uploads, so total sharing capacity grows with the number of users.</details>
+      <details class="qa"><summary>Is P2P illegal?</summary>No. It is just an architecture. Sharing copyrighted content without permission is illegal, whatever the architecture.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying "in P2P there are no clients". Every peer <b>is</b> a client and a server.</li>
+        <li>Saying "client-server is always better". It depends on needs (control vs cost).</li>
+        <li>Forgetting the <b>single point of failure</b> when listing client-server disadvantages.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>File distribution time:</b> in client-server, the server must upload a separate copy to each of N users, so the time <b>grows with N</b>. In P2P, peers re-share pieces, so the time grows <b>much more slowly</b> (Kurose &amp; Ross, <i>Computer Networking: A Top-Down Approach</i>).</li>
+        <li>In any exchange, the side that <b>starts</b> the communication is the <b>client process</b> and the side that <b>waits</b> to be contacted is the <b>server process</b>, even inside a P2P network.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/animations.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive animations</a></td><td>University animations for networking topics, by the authors of a popular textbook.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+peer+to+peer+vs+client+server" target="_blank" rel="noopener">YouTube search: PowerCert "client server vs peer to peer"</a></td><td>Short animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Architecture = who does what.</b> Client-server vs P2P.</li>
+        <li><b>Client-server:</b> central server gives, clients ask (request-response); secure and central, but costly with a <b>single point of failure</b>.</li>
+        <li><b>P2P:</b> no server, every peer asks and gives; cheap, no single point of failure, but weak security, hard to manage.</li>
+        <li><b>3-tier:</b> client → application server → database (most web apps).</li>
+        <li><b>Hybrid:</b> server to find peers, data flows peer to peer (BitTorrent tracker, WebRTC).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 61 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is client-server architecture? Explain the request-response model with one example.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A central server provides services and data; clients request them. The client sends a request (e.g. the browser asks for a YouTube page), the server processes it and sends a response (the page / video).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> What is a single point of failure? Why is it a problem in client-server, and how do companies avoid it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">One part whose failure stops the whole system. If the only server fails, every client fails. Companies run multiple servers behind a load balancer and keep backups.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Classify with a reason: (1) mobile banking balance check, (2) BitTorrent download, (3) watching YouTube, (4) Bitcoin.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) Client-server: the bank's central servers hold your data. (2) P2P: pieces come from many peers. (3) Client-server: videos on YouTube's servers. (4) P2P: every node keeps a copy of the ledger, no central authority.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give 4 differences between client-server and peer-to-peer.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Central server (yes / no); data storage (central / spread); security and backup (strong, easy / weak, hard); cost (higher / lower); single point of failure (yes / no); management (easier / harder).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Developer)</b> React login page + Spring Boot backend + MySQL. Which architecture? Name each tier.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">3-tier client-server. Tier 1 client: React. Tier 2 application server: Spring Boot. Tier 3 database server: MySQL.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In a peer-to-peer network:
+        <div class="opts"><button data-k="a">(a) Only the server shares data</button><button data-k="b">(b) Every node can both request and provide</button><button data-k="c">(c) Clients cannot share files</button><button data-k="d">(d) A central server is required</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which is a disadvantage of client-server architecture?
+        <div class="opts"><button data-k="a">(a) Central control</button><button data-k="b">(b) Easy backup</button><button data-k="c">(c) Single point of failure</button><button data-k="d">(d) Strong security</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. The others are advantages.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> In 3-tier architecture, the business logic runs on the:
+        <div class="opts"><button data-k="a">(a) Client</button><button data-k="b">(b) Application server</button><button data-k="c">(c) Database server</button><button data-k="d">(d) Router</button></div>
+        <div class="feedback explain">Answer: <b>(b) Application server</b>.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../02-types-of-networks/">← Lesson 2</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 4: Network Topologies</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

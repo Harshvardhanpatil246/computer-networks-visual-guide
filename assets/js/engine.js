@@ -188,6 +188,7 @@ const Narrator = {
       [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
       [/→/g, ' to '], [/↔/g, ' and '], [/⬆/g, ' goes up'], [/⬇/g, ' goes down'], [/\bP-L-M-W\b/g, 'P, L, M, W'],
       [/#(\d)/g, 'number $1'], [/\bIEEE\b/g, 'I triple E'], [/\bPCs\b/g, "P C's"], [/\bATMs\b/g, "A T M's"], [/\bLANs\b/g, "L A N's"],
+      [/\bP2P\b/g, 'peer to peer'], [/\bWebRTC\b/g, 'Web R T C'], [/\bISO\b/g, 'I S O'], [/\bMySQL\b/g, 'My S Q L'],
       [/\bWANs\b/g, "W A N's"], [/\bMANs\b/g, "M A N's"], [/\bISPs\b/g, "I S P's"], [/\bBSNL\b/g, 'B S N L'],
       [/ = /g, ' is '], [/ \+ /g, ' plus '], [/ \/ /g, ' or '], [/(\d+) m\b/g, '$1 metres'],
     ];
@@ -213,13 +214,21 @@ const Narrator = {
       setTimeout(() => {               // small gap after cancel(): Chrome can drop an utterance spoken immediately
         if (done) return;
         if (my !== this.seq) return fin('cancel');   // a newer say() or stop() came first
-        const u = new SpeechSynthesisUtterance(text);
-        const v = this.pick();
-        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
-        u.rate = Math.max(0.5, Math.min(2, rate * 0.95));
-        u.onend = () => fin('end');
-        u.onerror = e => fin(e.error === 'interrupted' || e.error === 'canceled' ? 'cancel' : 'fail:' + e.error);
-        speechSynthesis.speak(u);
+        const speakWith = (v, retry) => {
+          const u = new SpeechSynthesisUtterance(text);
+          if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+          u.rate = Math.max(0.5, Math.min(2, rate * 0.95));
+          u.onend = () => fin('end');
+          u.onerror = e => {
+            if (e.error === 'interrupted' || e.error === 'canceled') return fin('cancel');
+            // Online (natural) voice failed, e.g. network hiccup → retry once with the best offline voice
+            const local = this.voices.find(x => x.localService);
+            if (retry && v && !v.localService && local && my === this.seq) { this.log.push('retry-local'); return speakWith(local, false); }
+            fin('fail:' + e.error);
+          };
+          speechSynthesis.speak(u);
+        };
+        speakWith(this.pick(), true);
       }, 60);
     });
   },
