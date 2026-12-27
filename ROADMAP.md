@@ -46,7 +46,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 03 | Network Architecture (Client-Server vs Peer-to-Peer) | 🔴 | ✅ Lesson ready |
 | 04 | Network Topologies (Bus, Star, Ring, Mesh, Tree, Hybrid) | 🟡 | ✅ Lesson ready |
 | 05 | Network Protocols | 🔴 | ✅ Lesson ready |
-| 06 | OSI Model | 🔴 | ⬜ |
+| 06 | OSI Model | 🔴 | ✅ Lesson ready |
 | 07 | TCP/IP Model | 🔴 | ⬜ |
 | 08 | Encapsulation and Decapsulation | 🟡 | ⬜ |
 

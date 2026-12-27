@@ -65,6 +65,13 @@ class Stage {
     txt(g, 0, 14, icons, { 'font-size': 26, class: 'node-icon' });
     return this._reg(id, g, x, y);
   }
+  /* Filled coloured bar with a centred label (used for layer stacks) */
+  bar(id, x, y, w, h, label, color = '#334155') {
+    const g = el('g', { transform: `translate(${x},${y})`, class: 'bar' }, this.L.areas);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 9, fill: color }, g);
+    txt(g, 0, 1, label, { class: 'bar-text' });
+    return this._reg(id, g, x, y);
+  }
   /* Dashed circle with a label on top (used for coverage areas / range) */
   ring(id, x, y, r, label, color = '#6366f1') {
     const g = el('g', { transform: `translate(${x},${y})` }, this.L.areas);
@@ -188,7 +195,7 @@ const Narrator = {
       [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
       [/→/g, ' to '], [/↔/g, ' and '], [/⬆/g, ' goes up'], [/⬇/g, ' goes down'], [/\bP-L-M-W\b/g, 'P, L, M, W'],
       [/#(\d)/g, 'number $1'], [/\bIEEE\b/g, 'I triple E'], [/\bPCs\b/g, "P C's"], [/\bATMs\b/g, "A T M's"], [/\bLANs\b/g, "L A N's"],
-      [/\bTCP\/IP\b/g, 'T C P I P'], [/\bPOP3\b/g, 'POP 3'], [/\bRFCs\b/g, "R F C's"],
+      [/\bTCP\/IP\b/g, 'T C P I P'], [/\bPDUs?\b/g, 'P D U'], [/\bCRC\b/g, 'C R C'], [/\bUTF-8\b/g, 'U T F 8'], [/\bPOP3\b/g, 'POP 3'], [/\bRFCs\b/g, "R F C's"],
       [/\bFDDI\b/g, 'F D D I'], [/×/g, ' times '], [/−/g, ' minus '],
       [/\bP2P\b/g, 'peer to peer'], [/\bWebRTC\b/g, 'Web R T C'], [/\bISO\b/g, 'I S O'], [/\bMySQL\b/g, 'My S Q L'],
       [/\bWANs\b/g, "W A N's"], [/\bMANs\b/g, "M A N's"], [/\bISPs\b/g, "I S P's"], [/\bBSNL\b/g, 'B S N L'],

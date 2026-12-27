@@ -225,3 +225,8 @@ button.ghost:hover, .filters button:hover { color: var(--text); }
 .voice-bar .vb-tip { font-size: .82rem; }
 .controls button.voice-btn { border-color: var(--green); }
 .controls button.voice-btn.off { border-color: var(--line); color: var(--muted); }
+
+/* ---------- Layer bars ---------- */
+.bar rect { fill-opacity: .88; stroke: rgba(255, 255, 255, .25); stroke-width: 1.5; transition: stroke .3s, filter .3s; }
+.bar-text { fill: #fff; font-size: 14px; font-weight: 700; dominant-baseline: middle; }
+.bar.hl rect { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .7)); }

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: OSI Model (7 Layers) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 6</h4>
+    <a href="#what">1. The 7 layers</a>
+    <a href="#why">2. Why OSI?</a>
+    <a href="#journey">3. Data down &amp; up (PDUs)</a>
+    <a href="#upper">4. Layers 7, 6, 5</a>
+    <a href="#transport">5. Layer 4 Transport</a>
+    <a href="#network">6. Layer 3 Network</a>
+    <a href="#datalink">7. Layers 2 &amp; 1</a>
+    <a href="#example">8. Real-world example</a>
+    <a href="#troubleshoot">9. Troubleshooting by layer</a>
+    <a href="#differences">10. Important differences</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (66)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 6: OSI Model (7 Layers)</h1>
+      <p class="oneliner">In one line: the <b>OSI model</b> splits network communication into <b>7 layers</b>, each with one job, from the <b>cable (Physical)</b> up to the <b>app (Application)</b>.</p>
+      <p style="color:var(--muted)">Connects to Lesson 5: protocols work in a <b>stack of layers</b>. The OSI model is the standard map of that stack.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked by:</b> a Deloitte sample list asks "What are the different layers in the OSI model?"; Capgemini's lists "Explain the OSI model and its layers"; a TCS interview guide asks "Walk through the OSI model, and where TCP and IP sit". <b>Learn this lesson perfectly.</b></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 66 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is the OSI model? The 7 layers <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>OSI = Open Systems Interconnection</b>, a reference model by <b>ISO</b>. A conceptual / teaching model; the real Internet runs on TCP/IP (Lesson 7), but OSI is used everywhere to explain and troubleshoot.</p>
+      <div data-scene="layers"></div>
+      <table>
+        <tr><th>#</th><th>Layer</th><th>Job</th><th>PDU (data unit)</th><th>Examples</th></tr>
+        <tr><td>7</td><td><b>Application</b></td><td>Network services for apps</td><td>Data</td><td>HTTP, HTTPS, FTP, SMTP, DNS</td></tr>
+        <tr><td>6</td><td><b>Presentation</b></td><td>Translate, <b>encrypt</b>, compress</td><td>Data</td><td>Encryption / TLS*, JPEG, UTF-8</td></tr>
+        <tr><td>5</td><td><b>Session</b></td><td>Start, manage, end sessions</td><td>Data</td><td>Login sessions, checkpoints</td></tr>
+        <tr><td>4</td><td><b>Transport</b></td><td>Process-to-process delivery, <b>ports</b>, reliability</td><td><b>Segment</b> (TCP) / Datagram (UDP)</td><td>TCP, UDP</td></tr>
+        <tr><td>3</td><td><b>Network</b></td><td><b>IP addressing + routing</b></td><td><b>Packet</b></td><td>IP, ICMP · <b>Router</b></td></tr>
+        <tr><td>2</td><td><b>Data Link</b></td><td><b>Framing + MAC addressing</b> + error detection</td><td><b>Frame</b></td><td>Ethernet, Wi-Fi · <b>Switch</b></td></tr>
+        <tr><td>1</td><td><b>Physical</b></td><td>Send raw <b>bits</b> as signals</td><td><b>Bits</b></td><td>Cables, fibre, radio · <b>Hub</b></td></tr>
+      </table>
+      <div class="explain"><h3>Memory tricks</h3><ul>
+        <li><b>1 → 7:</b> <b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way</li>
+        <li><b>7 → 1:</b> <b>A</b>ll <b>P</b>eople <b>S</b>eem <b>T</b>o <b>N</b>eed <b>D</b>ata <b>P</b>rocessing</li>
+        <li><b>PDUs (1 → 4):</b> <b>B</b>its → <b>F</b>rames → <b>P</b>ackets → <b>S</b>egments ("<b>B</b>ig <b>F</b>at <b>P</b>izza <b>S</b>lices")</li>
+      </ul><p style="font-size:.9rem;color:var(--muted)">* Interview answer: encryption is a presentation-layer job. In real systems TLS works between the transport and application layers.</p></div>
+    </section>
+
+    <section class="block" id="why">
+      <h2>2. Why do we need the OSI model? <span class="pill imp">🟡</span></h2>
+      <ul>
+        <li><b>Standard language:</b> "that's a layer 2 problem" means the same to every engineer.</li>
+        <li><b>Modularity:</b> change Wi-Fi to Ethernet (layers 1–2) without touching HTTP (layer 7).</li>
+        <li><b>Interoperability:</b> different vendors' products work together.</li>
+        <li><b>Troubleshooting:</b> check layer by layer to find where the problem is (section 9).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="journey">
+      <h2>3. How data moves through the layers (and PDU names) <span class="pill must">🔴</span></h2>
+      <p class="sub">Going down, each layer <b>adds a header</b> (encapsulation); going up, each layer <b>removes</b> it (decapsulation). Lesson 8 goes deeper.</p>
+      <div data-scene="journey"></div>
+      <div class="explain"><p><b>Peer-to-peer process</b> <span class="pill imp">🟡</span>: each layer logically talks to the <b>same layer</b> on the other machine (transport ↔ transport), even though the data physically goes down, across and up.</p></div>
+    </section>
+
+    <section class="block" id="upper">
+      <h2>4. Layers 7, 6, 5: Application, Presentation, Session</h2>
+      <div data-scene="upper"></div>
+      <div class="explain"><ul>
+        <li><b>7 Application</b> 🔴: network services to apps: HTTP, FTP, SMTP, DNS. ⚠️ Chrome itself is <b>not</b> layer 7; the protocols it uses are.</li>
+        <li><b>6 Presentation</b> 🔴: <b>translation</b> (formats/encoding), <b>encryption/decryption</b>, <b>compression</b>.</li>
+        <li><b>5 Session</b> 🟡: open / maintain / close sessions, <b>checkpoints</b> (resume downloads), <b>dialog control</b> (half/full duplex, from Lesson 1).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="transport">
+      <h2>5. Layer 4: Transport <span class="pill must">🔴</span></h2>
+      <div data-scene="transport"></div>
+      <div class="explain"><p><b>Process-to-process</b> delivery with <b>port numbers</b>; <b>segmentation</b> and reassembly; <b>reliability</b> (TCP: acknowledgements, resend, order); <b>flow control</b> (don't overwhelm the receiver). Protocols: TCP, UDP.</p></div>
+    </section>
+
+    <section class="block" id="network">
+      <h2>6. Layer 3: Network <span class="pill must">🔴</span></h2>
+      <div data-scene="network"></div>
+      <div class="explain"><p><b>Logical addressing</b> (IP), <b>routing</b> (best path), packet forwarding, congestion control. Device: <b>router</b>. Protocols: IP, ICMP.</p></div>
+    </section>
+
+    <section class="block" id="datalink">
+      <h2>7. Layers 2 and 1: Data Link and Physical <span class="pill must">🔴</span></h2>
+      <div data-scene="datalink"></div>
+      <div class="explain"><ul>
+        <li><b>2 Data Link:</b> <b>framing</b>, <b>MAC addressing</b> (hardware address of the network card, used inside a local network), <b>error detection</b> (CRC), access control. Devices: <b>switch</b>, bridge, NIC. Protocols: Ethernet, Wi-Fi.</li>
+        <li><b>1 Physical:</b> raw <b>bits</b> as electrical / light / radio signals; cables, connectors, bit rate. Devices: <b>hub</b>, repeater.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>8. Real-world example: you open youtube.com</h2>
+      <table>
+        <tr><th>Layer</th><th>What happens</th></tr>
+        <tr><td>7 Application</td><td>Browser uses <b>HTTPS</b> to ask for the page (DNS found YouTube's IP)</td></tr>
+        <tr><td>6 Presentation</td><td>Data is <b>encrypted</b> and compressed; the video uses MP4 format</td></tr>
+        <tr><td>5 Session</td><td>A session with YouTube's server stays open while you watch</td></tr>
+        <tr><td>4 Transport</td><td><b>TCP</b>, destination <b>port 443</b>; data split into segments</td></tr>
+        <tr><td>3 Network</td><td><b>IP</b> addresses added; <b>routers</b> forward packets to YouTube</td></tr>
+        <tr><td>2 Data Link</td><td>Frame with your laptop's and Wi-Fi router's <b>MAC addresses</b></td></tr>
+        <tr><td>1 Physical</td><td>Bits sent as <b>radio waves</b> over Wi-Fi, then light in fibre cables</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="troubleshoot">
+      <h2>9. Practical relevance: troubleshooting by layer</h2>
+      <p class="sub">Tecmint's interview answer notes that OSI "helps you identify where a problem is happening". Here's how engineers do it.</p>
+      <div data-scene="troubleshoot"></div>
+      <div class="explain"><p>Engineers also say "<b>layer 4</b> load balancer (TCP) vs <b>layer 7</b> load balancer (HTTP)": the same OSI language you'll hear in system design.</p></div>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>10. Important differences</h2>
+      <h3>10.1 Devices and their layers <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Device</th><th>Layer</th><th>Works with</th></tr>
+        <tr><td>Hub, repeater</td><td>1 Physical</td><td>Bits: repeats signals to everyone</td></tr>
+        <tr><td>Switch, bridge</td><td>2 Data Link</td><td><b>MAC addresses</b> (frames)</td></tr>
+        <tr><td>Router</td><td>3 Network</td><td><b>IP addresses</b> (packets)</td></tr>
+        <tr><td>Firewall / gateway / L7 load balancer</td><td>Up to 7</td><td>Ports, applications <span class="pill aware">🟢</span></td></tr>
+      </table>
+      <h3>10.2 "Which layer does X?" (rapid fire) <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Function</th><th>Layer</th></tr>
+        <tr><td>HTTP, FTP, SMTP, DNS</td><td>7 Application</td></tr>
+        <tr><td>Encryption / decryption, compression, translation</td><td>6 Presentation</td></tr>
+        <tr><td>Session setup, checkpoints, dialog control</td><td>5 Session</td></tr>
+        <tr><td>Port numbers, segmentation, TCP/UDP, flow control</td><td>4 Transport</td></tr>
+        <tr><td>IP addressing, routing, best path</td><td>3 Network</td></tr>
+        <tr><td>MAC addressing, framing, error detection (CRC)</td><td>2 Data Link</td></tr>
+        <tr><td>Bits, signals, cables</td><td>1 Physical</td></tr>
+      </table>
+      <h3>10.3 MAC address vs IP address (first look) <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>MAC</th><th>IP</th></tr>
+        <tr><td>Layer 2</td><td>Layer 3</td></tr>
+        <tr><td>Hardware address of the network card</td><td>Logical address; changes with the network</td></tr>
+        <tr><td>Used <b>inside</b> a local network</td><td>Used <b>across</b> networks (end to end)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"The OSI model, by ISO, is a 7-layer reference model that describes how data moves from one application to another over a network. From bottom to top the layers are Physical, Data Link, Network, Transport, Session, Presentation and Application. Each layer has a specific job and communicates with the same layer on the other device."</p>
+      <h3>🗣️ 60-second answer: "Explain the OSI model"</h3>
+      <p class="say">"OSI has 7 layers. The Physical layer sends raw bits as electrical, light or radio signals. The Data Link layer puts data into frames and uses MAC addresses to deliver within a local network; switches work here. The Network layer handles IP addressing and routing between networks; routers work here. The Transport layer gives end-to-end delivery using port numbers, with TCP for reliability or UDP for speed. The Session layer manages sessions between applications. The Presentation layer handles translation, encryption and compression. And the Application layer provides services like HTTP, FTP, SMTP and DNS to applications. As data goes down the layers each adds a header, and the receiver removes them going up. In practice the Internet uses the TCP/IP model, but OSI is the standard way to explain and troubleshoot."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the OSI model? Name the 7 layers.</summary>Physical, Data Link, Network, Transport, Session, Presentation, Application (bottom → top).</details>
+      <details class="qa"><summary>Q2. What is the role of the network layer?</summary>Logical (IP) addressing, routing, packet forwarding, congestion control; routers work here.</details>
+      <details class="qa"><summary>Q3. Which layer does a router / switch / hub work at?</summary>3 / 2 / 1.</details>
+      <details class="qa"><summary>Q4. Where do TCP and IP sit?</summary>TCP: Transport (4). IP: Network (3).</details>
+      <details class="qa"><summary>Q5. Which layer handles encryption?</summary>Presentation (6).</details>
+      <details class="qa"><summary>Q6. PDU names?</summary>Bits (1), Frames (2), Packets (3), Segments (4), Data (5–7).</details>
+      <details class="qa"><summary>Q7. What is a peer-to-peer process?</summary>Each layer on one machine communicates logically with the same layer on the other machine.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why is OSI not used directly on the Internet?</summary>The Internet was built on TCP/IP, which is simpler (4 layers) and was adopted in practice; OSI remains the reference / teaching model.</details>
+      <details class="qa"><summary>Where does HTTPS / TLS fit?</summary>Interview answer: encryption is a presentation-layer job, and HTTPS is application. In practice TLS sits between transport and application.</details>
+      <details class="qa"><summary>Which layer does error detection?</summary>Data Link (CRC on frames). Transport (TCP) also checks and resends for end-to-end reliability.</details>
+      <details class="qa"><summary>What happens at each layer when you open a website?</summary>Walk through the YouTube table in section 8.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying the browser (Chrome) <b>is</b> layer 7. Layer 7 = the protocols apps use.</li>
+        <li>Router at layer 2 or switch at layer 3. <b>Router = 3, switch = 2</b> (basic switches).</li>
+        <li>Mixing <b>MAC (layer 2)</b> and <b>IP (layer 3)</b>.</li>
+        <li>Forgetting that <b>ports = transport layer</b>.</li>
+        <li>Wrong order. Use <b>Please Do Not Throw Sausage Pizza Away</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>OSI was published by <b>ISO</b> (standard ISO 7498, 1984).</li>
+        <li><b>Data Link sublayers:</b> <b>LLC</b> (Logical Link Control: flow and error control) and <b>MAC</b> (Media Access Control: addressing and access to the shared medium).</li>
+        <li><b>Hop-to-hop (node-to-node)</b> delivery = data link; <b>host-to-host</b> = network; <b>process-to-process</b> = transport.</li>
+        <li>Classic MCQs: <b>dialog control</b> and <b>synchronization / checkpoints</b> → Session layer.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" target="_blank" rel="noopener">Cloudflare: What is the OSI model?</a></td><td>Clear diagrams of each layer, with examples and why it helps troubleshooting.</td></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/" target="_blank" rel="noopener">Practical Networking: Packet Traveling</a></td><td>How packets move, explained by OSI layer. You're ready for this series now.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+OSI+model" target="_blank" rel="noopener">YouTube search: PowerCert "OSI model"</a></td><td>Animated explainer. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>7 layers (1→7):</b> Physical, Data Link, Network, Transport, Session, Presentation, Application: <b>Please Do Not Throw Sausage Pizza Away</b>.</li>
+        <li><b>PDUs:</b> bits → frames → packets → segments → data.</li>
+        <li><b>Devices:</b> hub = 1, switch = 2, router = 3.</li>
+        <li><b>Key jobs:</b> MAC = 2, IP + routing = 3, ports + TCP/UDP = 4, encryption = 6, HTTP/DNS = 7.</li>
+        <li>Down = add headers, up = remove. OSI = reference model; the Internet uses TCP/IP.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 66 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is the OSI model? Write the 7 layers bottom to top, with one job each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A 7-layer reference model by ISO describing network communication. Physical (bits as signals), Data Link (frames, MAC), Network (IP, routing), Transport (ports, TCP/UDP, reliability), Session (sessions), Presentation (translate, encrypt, compress), Application (HTTP, DNS, FTP, SMTP).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why is OSI still taught and used if the Internet runs on TCP/IP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It is the standard reference: a common language ("layer 3 issue"), it explains each job clearly, helps design modular, interoperable systems, and is great for troubleshooting layer by layer.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You open youtube.com. One line each for layers 7, 4, 3, 2 and 1.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">7: HTTPS request for the page. 4: TCP, port 443, data split into segments. 3: IP addresses added, routers forward packets. 2: frames with MAC addresses to the Wi-Fi router. 1: bits sent as radio waves / light.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Which layer?)</b> (a) encryption, (b) routing, (c) MAC addressing, (d) port numbers, (e) bits to signals, (f) session checkpoints?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Presentation 6, (b) Network 3, (c) Data Link 2, (d) Transport 4, (e) Physical 1, (f) Session 5.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Devices)</b> Layer of a hub, a switch and a router, and which address each uses?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Hub: layer 1, no address (repeats signals to all). Switch: layer 2, MAC address. Router: layer 3, IP address.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Routers operate at which OSI layer?
+        <div class="opts"><button data-k="a">(a) Physical</button><button data-k="b">(b) Data Link</button><button data-k="c">(c) Network</button><button data-k="d">(d) Transport</button></div>
+        <div class="feedback explain">Answer: <b>(c) Network</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> The PDU at the Data Link layer is called a:
+        <div class="opts"><button data-k="a">(a) Bit</button><button data-k="b">(b) Frame</button><button data-k="c">(c) Packet</button><button data-k="d">(d) Segment</button></div>
+        <div class="feedback explain">Answer: <b>(b) Frame</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which layer is responsible for encryption and compression?
+        <div class="opts"><button data-k="a">(a) Session</button><button data-k="b">(b) Presentation</button><button data-k="c">(c) Application</button><button data-k="d">(d) Transport</button></div>
+        <div class="feedback explain">Answer: <b>(b) Presentation</b>.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../05-network-protocols/">← Lesson 5</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 7: TCP/IP Model</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
