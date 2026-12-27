@@ -144,6 +144,93 @@ class Stage {
   }
 }
 
+/*
+ * Voice narration using the browser's built-in speech (Web Speech API).
+ * Prefers natural Indian-English voices (Edge: "Neerja" / "Prabhat"; Windows: "Heera" / "Ravi").
+ */
+const Narrator = {
+  supported: typeof window !== 'undefined' && 'speechSynthesis' in window,
+  on: localStorage.getItem('cnvg-voice-on') !== '0',
+  voiceName: localStorage.getItem('cnvg-voice-name') || '',
+  voices: [],
+  owner: null,
+  seq: 0,
+  log: [],
+  listeners: [],
+  active() { return this.on && this.supported; },
+  score(v) {
+    let s = 0;
+    if (v.lang === 'en-IN') s += 100;
+    if (/natural|online/i.test(v.name)) s += 50;
+    if (/neerja/i.test(v.name)) s += 10;
+    if (/prabhat/i.test(v.name)) s += 8;
+    if (/heera/i.test(v.name)) s += 4;
+    if (/^en-GB/i.test(v.lang)) s += 20;
+    return s;
+  },
+  load() {
+    if (!this.supported) return;
+    this.voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => this.score(b) - this.score(a));
+    this.listeners.forEach(f => f());
+  },
+  pick() { return this.voices.find(v => v.name === this.voiceName) || this.voices[0] || null; },
+  setOn(v) {
+    this.on = v;
+    localStorage.setItem('cnvg-voice-on', v ? '1' : '0');
+    if (!v) this.stop();
+    this.listeners.forEach(f => f());
+  },
+  setVoice(name) { this.voiceName = name; localStorage.setItem('cnvg-voice-name', name); },
+  /* Turn caption HTML into text that sounds right when spoken */
+  speakable(html) {
+    let t = html.replace(/<[^>]+>/g, '').replace(/&amp;/g, ' and ').replace(/&lt;/g, ' less than ').replace(/&gt;/g, ' greater than ');
+    const rep = [
+      [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?(?=\s)/gi, 'versus'], [/\betc\./gi, 'etcetera'],
+      [/→/g, ' to '], [/↔/g, ' and '], [/⬆/g, ' goes up'], [/⬇/g, ' goes down'], [/\bP-L-M-W\b/g, 'P, L, M, W'],
+      [/#(\d)/g, 'number $1'], [/\bIEEE\b/g, 'I triple E'], [/\bPCs\b/g, "P C's"], [/\bATMs\b/g, "A T M's"], [/\bLANs\b/g, "L A N's"],
+      [/\bWANs\b/g, "W A N's"], [/\bMANs\b/g, "M A N's"], [/\bISPs\b/g, "I S P's"], [/\bBSNL\b/g, 'B S N L'],
+      [/ = /g, ' is '], [/ \+ /g, ' plus '], [/ \/ /g, ' or '], [/(\d+) m\b/g, '$1 metres'],
+    ];
+    rep.forEach(([a, b]) => { t = t.replace(a, b); });
+    ['WLAN', 'LAN', 'WAN', 'MAN', 'PAN', 'CAN', 'SAN', 'GAN', 'ISP', 'ATM', 'HTTPS', 'HTTP', 'TCP', 'UDP', 'IP', 'DNS', 'OSI', 'UPI', 'HR', 'PC', 'USB', 'VPN', 'CDN', 'API']
+      .forEach(a => { t = t.replace(new RegExp('\\b' + a + '\\b', 'g'), a.split('').join(' ')); });
+    t = t.replace(/\b[A-Z]{4,}\b/g, w => w.toLowerCase());                 // "GOOD MORNING" → "good morning"
+    t = t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, ''); // drop emoji
+    return t.replace(/\s+/g, ' ').trim();
+  },
+  /* Speak; resolves when finished (or stopped / failed) */
+  say(html, rate = 1, owner = null) {
+    if (!this.active()) return Promise.resolve('off');
+    this.owner = owner;
+    const my = ++this.seq;
+    const text = this.speakable(html);
+    speechSynthesis.cancel();
+    return new Promise(res => {
+      let done = false;
+      // resolves with 'end' (finished), 'cancel' (stopped by us) or 'fail' (browser could not speak)
+      const fin = kind => { if (!done) { done = true; clearTimeout(safety); this.log.push(kind); if (this.log.length > 20) this.log.shift(); res(kind); } };
+      const safety = setTimeout(() => fin('end'), (5000 + text.length * 110) / rate); // in case "end" never fires
+      setTimeout(() => {               // small gap after cancel(): Chrome can drop an utterance spoken immediately
+        if (done) return;
+        if (my !== this.seq) return fin('cancel');   // a newer say() or stop() came first
+        const u = new SpeechSynthesisUtterance(text);
+        const v = this.pick();
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-IN';
+        u.rate = Math.max(0.5, Math.min(2, rate * 0.95));
+        u.onend = () => fin('end');
+        u.onerror = e => fin(e.error === 'interrupted' || e.error === 'canceled' ? 'cancel' : 'fail:' + e.error);
+        speechSynthesis.speak(u);
+      }, 60);
+    });
+  },
+  stop() { this.seq++; if (this.supported) speechSynthesis.cancel(); this.owner = null; },
+};
+if (Narrator.supported) {
+  Narrator.load();
+  speechSynthesis.addEventListener('voiceschanged', () => Narrator.load());
+  window.addEventListener('pagehide', () => speechSynthesis.cancel());
+}
+
 const ALL_PLAYERS = [];
 
 class Player {
@@ -166,6 +253,7 @@ class Player {
         <button data-a="prev" title="Previous step (←)">◀ Prev</button>
         <button data-a="play" class="primary" title="Play / Pause (Space)">▶ Play</button>
         <button data-a="next" title="Next step (→)">Next ▶</button>
+        <button data-a="voice" class="voice-btn" title="Voice narration on/off"></button>
         <div class="dots"></div>
         <label class="speed">Speed
           <select>
@@ -181,20 +269,33 @@ class Player {
     this.playBtn = root.querySelector('[data-a=play]');
     this.prevBtn = root.querySelector('[data-a=prev]');
     this.nextBtn = root.querySelector('[data-a=next]');
+    this.voiceBtn = root.querySelector('[data-a=voice]');
+    this.speech = null;
+    const syncVoice = () => {
+      this.voiceBtn.textContent = Narrator.active() ? '🔊 Voice on' : '🔇 Voice off';
+      this.voiceBtn.classList.toggle('off', !Narrator.active());
+      this.voiceBtn.disabled = !Narrator.supported;
+    };
+    Narrator.listeners.push(syncVoice);
+    syncVoice();
     const dots = root.querySelector('.dots');
     this.dots = scene.steps.map((_, k) => {
       const d = document.createElement('span');
       d.title = 'Step ' + (k + 1);
-      d.onclick = () => { this.pause(); this.go(k); };
+      d.onclick = () => { this.pause(); this.go(k, true); };
       dots.appendChild(d);
       return d;
     });
     root.querySelector('.controls').addEventListener('click', e => {
       const a = e.target.closest('button')?.dataset.a;
-      if (a === 'restart') { this.pause(); this.go(0); }
-      if (a === 'prev') { this.pause(); this.go(this.i - 1); }
-      if (a === 'next') { this.pause(); this.go(this.i + 1); }
+      if (a === 'restart') { this.pause(); this.go(0, true); }
+      if (a === 'prev') { this.pause(); this.go(this.i - 1, true); }
+      if (a === 'next') { this.pause(); this.go(this.i + 1, true); }
       if (a === 'play') this.playing ? this.pause() : this.play();
+      if (a === 'voice') {
+        Narrator.setOn(!Narrator.on);
+        if (Narrator.active() && this.playing) { this.speech = null; clearTimeout(this.timer); if (this.stepDone) this.scheduleNext(); }
+      }
     });
     root.querySelector('select').onchange = e => {
       this.speed = +e.target.value;
@@ -202,8 +303,8 @@ class Player {
     };
     root.addEventListener('keydown', e => {
       if (e.target.tagName === 'SELECT') return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); this.pause(); this.go(this.i + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); this.pause(); this.go(this.i - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.pause(); this.go(this.i + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.pause(); this.go(this.i - 1, true); }
       if (e.key === ' ') { e.preventDefault(); this.playing ? this.pause() : this.play(); }
     });
     ALL_PLAYERS.push(this);
@@ -211,7 +312,7 @@ class Player {
   }
   get last() { return this.scene.steps.length - 1; }
 
-  async go(i) {
+  async go(i, speak = false) {
     i = Math.max(0, Math.min(this.last, i));
     this.i = i;
     clearTimeout(this.timer);
@@ -228,6 +329,9 @@ class Player {
     void this.svg.getBoundingClientRect();
     this.svg.classList.remove('instant');
     this.updateUI();
+    // Narration starts together with the animation of this step
+    this.speech = (speak || this.playing) && Narrator.active() ? Narrator.say(this.scene.steps[i].text, this.speed, this) : null;
+    this.stepStart = performance.now();
     await new Promise(r => requestAnimationFrame(r));
     await this.scene.steps[i].run(st, true);
     if (st.dead) return;
@@ -235,17 +339,33 @@ class Player {
     if (this.playing) this.scheduleNext();
   }
   scheduleNext() {
-    const plain = this.scene.steps[this.i].text.replace(/<[^>]+>/g, '');
-    const dwell = (1600 + plain.length * 38) / this.speed;
-    this.timer = setTimeout(() => {
-      if (!this.playing) return;
+    const st = this.stage;
+    const advance = () => {
+      if (!this.playing || st.dead) return;
       if (this.i < this.last) this.go(this.i + 1);
       else {
         this.playing = false;
         this.updateUI();
         if (this.onEnd) { const f = this.onEnd; this.onEnd = null; f(); }
       }
-    }, dwell);
+    };
+    if (Narrator.active()) {
+      // With voice: move on only after the voice has finished this step
+      if (!this.speech) { this.speech = Narrator.say(this.scene.steps[this.i].text, this.speed, this); this.stepStart = performance.now(); }
+      const sp = this.speech;
+      sp.then(kind => {
+        if (sp !== this.speech || !this.playing || st.dead) return;
+        let wait = 700 / this.speed;
+        if (kind !== 'end') {          // voice failed → give normal reading time instead of rushing
+          const plain = this.scene.steps[this.i].text.replace(/<[^>]+>/g, '');
+          wait = Math.max(wait, (1600 + plain.length * 38) / this.speed - (performance.now() - this.stepStart));
+        }
+        this.timer = setTimeout(advance, wait);
+      });
+    } else {
+      const plain = this.scene.steps[this.i].text.replace(/<[^>]+>/g, '');
+      this.timer = setTimeout(advance, (1600 + plain.length * 38) / this.speed);
+    }
   }
   play() {
     for (const p of ALL_PLAYERS) if (p !== this) p.pause();
@@ -257,6 +377,8 @@ class Player {
   pause() {
     this.playing = false;
     clearTimeout(this.timer);
+    if (Narrator.owner === this) Narrator.stop();
+    this.speech = null;
     this.updateUI();
   }
   updateUI() {
@@ -291,6 +413,7 @@ function mountScenes(scenes) {
   });
   // Preview helper: ?step=last shows every scene at its final step
   if (new URLSearchParams(location.search).get('step') === 'last') ALL_PLAYERS.forEach(p => p.go(p.last));
+  mountVoiceBar();
   const btn = document.querySelector('.watch-all');
   if (btn) {
     let running = false;
@@ -315,6 +438,43 @@ function mountScenes(scenes) {
     });
   }, { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('section.block[id]').forEach(s => obs.observe(s));
+}
+
+/* Voice settings bar under the "Watch the full lesson" button */
+function mountVoiceBar() {
+  const anchor = document.querySelector('.lesson-head');
+  if (!anchor) return;
+  const bar = document.createElement('div');
+  bar.className = 'voice-bar';
+  if (!Narrator.supported) {
+    bar.innerHTML = '🔇 Voice narration is not supported in this browser. Try Microsoft Edge or Google Chrome.';
+    anchor.appendChild(bar);
+    return;
+  }
+  bar.innerHTML = `
+    <button class="vb-toggle"></button>
+    <label>Voice <select class="vb-voice"></select></label>
+    <button class="vb-test">▶ Test voice</button>
+    <span class="vb-tip">Tip: open in <b>Microsoft Edge</b> for natural Indian-English voices (Neerja / Prabhat).</span>`;
+  anchor.appendChild(bar);
+  const tog = bar.querySelector('.vb-toggle'), sel = bar.querySelector('.vb-voice');
+  const sync = () => {
+    tog.textContent = Narrator.on ? '🔊 Voice narration: ON' : '🔇 Voice narration: OFF';
+    tog.classList.toggle('off', !Narrator.on);
+    const cur = Narrator.pick();
+    sel.innerHTML = Narrator.voices.map(v => `<option value="${v.name}">${v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, ' (natural)')}</option>`).join('')
+      || '<option>Default voice</option>';
+    if (cur) sel.value = cur.name;
+  };
+  Narrator.listeners.push(sync);
+  sync();
+  tog.onclick = () => Narrator.setOn(!Narrator.on);
+  sel.onchange = () => Narrator.setVoice(sel.value);
+  bar.querySelector('.vb-test').onclick = () => {
+    ALL_PLAYERS.forEach(p => p.pause());
+    if (!Narrator.on) Narrator.setOn(true);
+    Narrator.say('Hello! I will explain each step of this lesson in simple words.', 1);
+  };
 }
 
 /* Quiz helpers */

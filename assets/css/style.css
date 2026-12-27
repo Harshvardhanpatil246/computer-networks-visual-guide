@@ -210,3 +210,18 @@ button.ghost:hover, .filters button:hover { color: var(--text); }
   background: var(--card2); border: 1px solid var(--accent2); color: var(--text); font-weight: 700; text-decoration: none;
 }
 .bank-link:hover { background: #24306e; }
+
+/* ---------- Voice narration ---------- */
+.voice-bar {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px;
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: .9rem; color: var(--muted);
+}
+.voice-bar button, .voice-bar select {
+  background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; font-size: .9rem;
+}
+.voice-bar select { max-width: 320px; }
+.voice-bar .vb-toggle { background: #0c2416; border-color: var(--green); font-weight: 700; }
+.voice-bar .vb-toggle.off { background: var(--card2); border-color: var(--line); color: var(--muted); }
+.voice-bar .vb-tip { font-size: .82rem; }
+.controls button.voice-btn { border-color: var(--green); }
+.controls button.voice-btn.off { border-color: var(--line); color: var(--muted); }

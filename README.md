@@ -10,6 +10,7 @@ Every concept has a **step-by-step animated scene** that works like a video:
 - **Speed** control (0.5× to 2×) and keyboard shortcuts: `←` `→` `Space`
 - **"Watch the full lesson"** plays every scene of a lesson from start to end
 - Each step has a plain-English caption explaining what is happening and **why**
+- **🔊 Voice narration:** each step's caption is read aloud, and auto-play waits for the voice before moving on. It uses the browser's built-in voices and prefers Indian English: **Microsoft Edge** has natural voices (Neerja / Prabhat); Chrome on Windows uses Heera / Ravi. You can switch it off or pick another voice
 
 Each lesson also has:
 
