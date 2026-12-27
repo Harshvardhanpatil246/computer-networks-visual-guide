@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 26: TCP and the 3-way Handshake (and Connection Termination) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 26</h4>
+    <a href="#tcp">1. What is TCP? Its key features</a>
+    <a href="#handshake">2. The 3-way handshake</a>
+    <a href="#why3">3. Why three steps, not two?</a>
+    <a href="#seqack">4. Sequence and ack numbers</a>
+    <a href="#reliable">5. How TCP makes delivery reliable</a>
+    <a href="#header">6. The TCP header (key fields)</a>
+    <a href="#close">7. Closing: 4-way FIN/ACK, TIME-WAIT, RST</a>
+    <a href="#states">8. TCP states (simplified)</a>
+    <a href="#real">9. See a real handshake</a>
+    <a href="#synflood">10. SYN flood (awareness)</a>
+    <a href="#uses">11. Where TCP is used</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 5 · Transport Layer</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 26: TCP and the 3-way Handshake (and Connection Termination)</h1>
+      <p class="oneliner">In one line: <b>TCP</b> (Transmission Control Protocol) is the transport-layer protocol that gives apps a <b>reliable, ordered, connection-oriented</b> byte stream. It opens a connection with a <b>3-way handshake</b> (SYN → SYN-ACK → ACK), numbers every byte with <b>sequence numbers</b>, confirms them with <b>acknowledgements</b>, <b>resends</b> anything lost, and closes with a <b>FIN/ACK exchange</b> in each direction.</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 showed a quick preview of the handshake (SYN, SYN-ACK, ACK). Lesson 8 showed that TCP adds a header to the app's data. Lesson 15 showed that ports and sockets tell TCP <b>which app</b> the data is for, and that <code>connect()</code> is where the handshake happens. Lesson 20 showed acks, timeouts and sliding windows. Lesson 25 placed TCP in the transport layer. This lesson opens TCP itself: <b>how it starts, how it stays reliable, and how it ends</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the TCP 3-way handshake?" (underratedcoder Q3) · "Explain the TCP three-Way Handshake." (Tecmint Q8) · "How does the TCP three-way handshake work?" (PrepInsta FAQ) · "What Is TCP Three-Way Handshake?" (Guru99 Q122) · "Explain the TCP three-way handshake." (Masai School Q16) · "Explain the TCP three-way handshake and why TCP uses three handshakes instead of two." (GeeksforGeeks Q9) · "What is TCP?" (Edureka Q20) / "What do you understand by TCP?" (Simplilearn Q4) · "How does TCP make delivery reliable?" (Masai School Q17) · "What are TCP sequence numbers and acknowledgment numbers?" (GeeksforGeeks Q11) · "Explain TCP connection termination, the TIME_WAIT state, and what happens if the final ACK is lost." (GeeksforGeeks Q10) · "What are TCP Flags and their types?" (PyNet Labs Q11) · "What is a SYN flood?" (underratedcoder, follow-up in Q3). underratedcoder lists "TCP vs UDP, 3-way handshake" as the interview focus of the mass service recruiters (TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini). <b>TCP vs UDP</b> is asked even more often, and has its own lesson (Lesson 27).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <section class="block" id="tcp">
+      <h2>1. What is TCP? Its key features <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why:</b> IP (Lessons 9 and 22) only tries its best to deliver packets. Packets can be <b>lost</b>, <b>duplicated</b>, <b>delayed</b> or arrive <b>out of order</b>. A web page, an email or a bank payment cannot have missing or jumbled bytes. Someone must fix this at the two end computers. That is <b>TCP's</b> job.</p>
+      <p><b>TCP (Transmission Control Protocol)</b> = a <b>transport layer</b> (layer 4) protocol that gives two applications a <b>reliable, ordered, connection-oriented</b> way to exchange data. It runs only on the two end computers; routers in the middle do not run TCP.</p>
+      <table>
+        <tr><th>Feature</th><th>What it means in plain words</th><th>How TCP does it (sections below)</th></tr>
+        <tr><td><b>Connection-oriented</b></td><td>The two sides agree to talk <b>before</b> any data is sent, like dialling a phone call first</td><td>3-way handshake (section 2)</td></tr>
+        <tr><td><b>Reliable</b></td><td>Lost or damaged data is detected and <b>sent again</b></td><td>Acks, timers, retransmission, checksum (section 5)</td></tr>
+        <tr><td><b>Ordered</b></td><td>The receiving app gets the bytes in the <b>same order</b> they were sent</td><td>Sequence numbers (section 4)</td></tr>
+        <tr><td><b>Byte stream</b></td><td>The app just writes bytes; TCP cuts them into <b>segments</b> and numbers every <b>byte</b>, not every message</td><td>Sequence numbers count bytes (section 4)</td></tr>
+        <tr><td><b>Full-duplex</b></td><td>Both sides can send <b>at the same time</b>, each direction with its own numbers</td><td>Each side has its own sequence numbers; each direction closes on its own (section 7)</td></tr>
+        <tr><td><b>Flow control</b></td><td>A fast sender does not overflow a slow receiver</td><td>Window field (Lesson 20; details in Lesson 28)</td></tr>
+        <tr><td><b>Congestion control</b></td><td>The sender slows down when the network is overloaded</td><td>Congestion window (Lesson 28)</td></tr>
+      </table>
+      <ul>
+        <li><b>Segment</b> = the name of TCP's unit of data: a TCP header plus a piece of the app's bytes (Lesson 8). It travels inside an IP packet.</li>
+        <li><b>Point-to-point:</b> one TCP connection joins exactly two endpoints (two sockets, Lesson 15). TCP does not do broadcast or multicast.</li>
+        <li>The current TCP specification is <b>RFC 9293</b> (2022). It replaced the original RFC 793 (1981).</li>
+      </ul>
+      <div class="explain"><p><b>Example:</b> a TCP connection is like a <b>phone call</b>: you dial, the other person says "hello", you say "hello" back, then you talk; if a word is missed you ask "say again?"; at the end both say "bye". UDP (Lesson 27) is like posting letters: no call setup, no confirmation.</p></div>
+    </section>
+
+    <section class="block" id="handshake">
+      <h2>2. The 3-way handshake: SYN, SYN-ACK, ACK <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="handshake"></div>
+      <p class="sub">The <b>3-way handshake</b> is how TCP <b>opens a connection</b>. Three segments are exchanged before any app data is sent.</p>
+      <p><b>Two words first:</b> a <b>flag</b> is a single on/off bit in the TCP header (section 6). The <b>initial sequence number (ISN)</b> is the random starting number each side picks for counting its bytes.</p>
+      <pre>
+ Client (CLOSED)                                  Server (LISTEN on port 443)
+   │ ── 1. SYN      seq = 100 ──────────────────────►│  client → SYN-SENT, server → SYN-RECEIVED
+   │◄── 2. SYN-ACK  seq = 300, ack = 101 ────────────│
+   │ ── 3. ACK      seq = 101, ack = 301 ───────────►│  both → ESTABLISHED
+   │ ── data        seq = 101 ...       ────────────►│
+ (numbers from RFC 9293, Figure 6)</pre>
+      <ol>
+        <li><b>SYN</b> (synchronise): the client sends a segment with the <b>SYN flag</b> on and its ISN (here <b>100</b>). It means "I want to connect; I will count my bytes from 100."</li>
+        <li><b>SYN-ACK</b>: the server sends <b>one</b> segment with both <b>SYN and ACK flags</b> on. SYN part: its own ISN (here <b>300</b>). ACK part: <b>ack = 101</b> (client's ISN + 1), meaning "I got your SYN; next I expect byte 101."</li>
+        <li><b>ACK</b>: the client sends <b>ack = 301</b> (server's ISN + 1). Both sides are now <b>ESTABLISHED</b> and data can flow.</li>
+      </ol>
+      <ul>
+        <li><b>Why +1?</b> A SYN <b>uses up one sequence number</b>, even though it carries no data. So the first data byte is ISN + 1 (here 101).</li>
+        <li><b>Both ISNs are random</b>, not 0 (section 3 explains why).</li>
+        <li><b>Cost:</b> one round trip (RTT) before the client can send its first request. That is one reason HTTP reuses connections instead of opening a new one for every file (Lesson 31).</li>
+        <li><span class="pill aware">🟢</span> The SYN and SYN-ACK can also carry options, for example the <b>MSS</b> (maximum segment size: the biggest piece of data each side wants to receive).</li>
+        <li><span class="pill aware">🟢</span> The server must already be listening (sockets: <code>listen()</code> on the server, <code>connect()</code> on the client, Lesson 15). If nothing listens on that port, the server answers with <b>RST</b> (section 7) and the client sees "connection refused".</li>
+      </ul>
+    </section>
+
+    <section class="block" id="why3">
+      <h2>3. Why three steps? Why not two? <span class="pill must">🔴 Common follow-up</span></h2>
+      <div data-scene="why3"></div>
+      <p>Interviewers often follow up with "why not two?" (GeeksforGeeks Q9 asks exactly this). Two reasons:</p>
+      <ol>
+        <li><b>Both starting numbers must be sent AND confirmed.</b> The client's ISN is confirmed by the server's ACK (step 2). The server's ISN is confirmed only by the client's ACK (step 3). With two steps, the server would never know that the client received its number, or that the client-to-server path works in both directions.</li>
+        <li><b>Old duplicate SYNs.</b> The network can delay and duplicate packets (Lesson 18). If an <b>old SYN</b> from an earlier attempt arrives, a 2-step server would open a connection nobody asked for. With 3 steps, the server only sends a SYN-ACK and waits; the client sees that the ack number does not match its current SYN and replies with <b>RST</b>, so the old connection is never opened.</li>
+      </ol>
+      <div class="explain"><p><b>From the specification:</b> RFC 9293 says "The principal reason for the three-way handshake is to prevent old duplicate connection initiations from causing confusion." The scene above follows its Figure 8 ("Recovery from Old Duplicate SYN"): old SYN seq 90 → SYN-ACK ack 91 → client sends RST → real SYN seq 100 → SYN-ACK seq 400, ack 101 → ACK 401.</p></div>
+      <p><b>Why random ISNs?</b> If every connection started at 0, a delayed segment from an old connection on the same ports could carry numbers that look valid in the new one. RFC 9293 requires ISNs chosen from a clock plus a secret, hard-to-guess function (RFC 6528), which also makes it hard for an attacker to guess the numbers and inject fake segments.</p>
+    </section>
+
+    <section class="block" id="seqack">
+      <h2>4. Sequence numbers and acknowledgement numbers <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="seqack"></div>
+      <ul>
+        <li><b>Sequence number</b> (32 bits) = the number of the <b>first byte</b> of data in this segment. TCP numbers <b>bytes</b>, not segments.</li>
+        <li><b>Acknowledgement number</b> (32 bits) = the <b>next byte the receiver expects</b>. RFC 9293: "the value of the next sequence number the sender of the segment is expecting to receive." It is valid only when the <b>ACK flag</b> is on.</li>
+        <li><b>Cumulative ack:</b> "ack 401" means "I have <b>every byte up to 400</b>". One ack can confirm many segments (the same idea as Go-Back-N in Lesson 20).</li>
+        <li><b>Each direction has its own numbers</b> (full-duplex). The client's data uses the client's numbers; the server's data uses the server's numbers.</li>
+      </ul>
+      <pre>
+ Rule 1:  ack  = seq + number of data bytes          (101 + 100 bytes → ack 201)
+ Rule 2:  next seq = seq + number of data bytes      (next segment starts at 201)
+ Rule 3:  SYN and FIN each use up ONE number          (SYN seq 100 → ack 101; FIN seq 501 → ack 502)
+ Rule 4:  a pure ACK (no data, no SYN/FIN) uses no number</pre>
+      <div class="explain"><p><b>Worked example:</b> client ISN = 100. Segments of 100 bytes go out with seq <b>101, 201, 301</b> (bytes 101–200, 201–300, 301–400). After the first, the server says <b>ack 201</b>; after the next two, a single <b>ack 401</b> covers both. <b>How they prevent duplicates:</b> if a segment arrives whose bytes the receiver already has, it is thrown away (and acked again). <b>How they keep order:</b> out-of-order segments are placed by their sequence numbers before the app reads them.</p></div>
+      <p><span class="pill imp">🟡</span> The sliding window from Lesson 20 runs on these numbers: the sender may have up to "window" bytes sent but not yet acked.</p>
+    </section>
+
+    <section class="block" id="reliable">
+      <h2>5. How TCP makes delivery reliable <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="reliable"></div>
+      <table>
+        <tr><th>Tool</th><th>What it does</th></tr>
+        <tr><td><b>Sequence numbers</b></td><td>Put bytes in order; spot duplicates and gaps</td></tr>
+        <tr><td><b>Acknowledgements</b> (cumulative)</td><td>Tell the sender what arrived ("ack 401 = everything up to 400")</td></tr>
+        <tr><td><b>Retransmission timer</b></td><td>The sender keeps a copy of each unacked segment. If no ack comes before the <b>retransmission timeout (RTO)</b>, it sends the copy again</td></tr>
+        <tr><td><b>Duplicate acks / fast retransmit</b> <span class="pill aware">🟢</span></td><td>When a segment is missing, the receiver keeps repeating the same ack. After <b>3 duplicate acks</b>, the sender resends at once, without waiting for the timer (RFC 5681)</td></tr>
+        <tr><td><b>Checksum</b></td><td>Detects damaged segments (Lesson 19); a damaged segment is dropped and later resent like a lost one</td></tr>
+        <tr><td><b>Flow and congestion control</b></td><td>Avoid overflowing the receiver or the network in the first place (Lessons 20 and 28)</td></tr>
+      </table>
+      <ul>
+        <li>The RTO is not fixed: TCP measures the round-trip time and adapts the timeout (RFC 6298). Linux starts with an initial RTO of 1 second (<code>TCP_TIMEOUT_INIT</code> in the Linux source).</li>
+        <li><b>Reliable does not mean "always delivered".</b> If the network stays down, TCP retries several times and then gives up and reports an error to the app (for example a connection timeout).</li>
+        <li><span class="pill aware">🟢</span> With the SACK option (selective acknowledgement), the receiver can also say exactly which later blocks it holds, so only the gap is resent (Lesson 20 mentioned SACK).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="header">
+      <h2>6. The TCP header: the fields that matter <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="header"></div>
+      <pre>
+ 0                   15 16                  31   (bits)
+├──────────────────────┼──────────────────────┤
+│     Source port      │   Destination port   │  ← which apps (Lesson 15)
+├──────────────────────┴──────────────────────┤
+│              Sequence number                │  ← first byte in this segment
+├─────────────────────────────────────────────┤
+│           Acknowledgment number             │  ← next byte expected
+├──────┬──────┬────────┬──────────────────────┤
+│ Hlen │ Rsvd │ Flags  │        Window        │  ← flags: CWR ECE URG ACK PSH RST SYN FIN
+├──────┴──────┴────────┼──────────────────────┤
+│       Checksum       │    Urgent pointer    │
+├──────────────────────┴──────────────────────┤
+│        Options (0–40 bytes), then data      │
+└─────────────────────────────────────────────┘</pre>
+      <table>
+        <tr><th>Field</th><th>Size</th><th>Job</th></tr>
+        <tr><td>Source / destination port</td><td>16 bits each</td><td>Identify the sending and receiving app (Lesson 15). No IP addresses here: those are in the IP header.</td></tr>
+        <tr><td>Sequence number</td><td>32 bits</td><td>Number of the first data byte (or the ISN in a SYN)</td></tr>
+        <tr><td>Acknowledgment number</td><td>32 bits</td><td>Next byte expected (valid when ACK is on)</td></tr>
+        <tr><td>Header length (data offset)</td><td>4 bits</td><td>Header size in 32-bit words: 5 → 20 bytes, 15 → 60 bytes</td></tr>
+        <tr><td>Flags</td><td>1 bit each</td><td>See the table below</td></tr>
+        <tr><td>Window</td><td>16 bits</td><td>How many more bytes the receiver can accept: flow control (Lesson 20)</td></tr>
+        <tr><td>Checksum</td><td>16 bits</td><td>Error check over the header, the data and a "pseudo-header" (IP addresses etc.)</td></tr>
+        <tr><td>Urgent pointer, options</td><td>16 bits; 0–40 bytes</td><td>Rarely used urgent data; options such as MSS, window scaling, SACK, timestamps</td></tr>
+      </table>
+      <table>
+        <tr><th>Flag</th><th>Meaning (RFC 9293 wording in quotes)</th><th>Where you see it</th></tr>
+        <tr><td><b>SYN</b></td><td>"Synchronize sequence numbers"</td><td>Steps 1 and 2 of the handshake</td></tr>
+        <tr><td><b>ACK</b></td><td>"Acknowledgment field is significant"</td><td>Every segment after the first SYN</td></tr>
+        <tr><td><b>FIN</b></td><td>"No more data from sender"</td><td>Graceful close (section 7)</td></tr>
+        <tr><td><b>RST</b></td><td>"Reset the connection"</td><td>Abort; reply to a closed port; reject an old duplicate</td></tr>
+        <tr><td>PSH 🟢</td><td>"Push function": hand the data to the app now</td><td>Data segments</td></tr>
+        <tr><td>URG 🟢</td><td>"Urgent pointer field is significant"</td><td>Rare</td></tr>
+        <tr><td>ECE, CWR 🟢</td><td>ECN-Echo, Congestion Window Reduced</td><td>Congestion signalling (Lesson 28)</td></tr>
+      </table>
+      <p><b>Header size: 20 to 60 bytes.</b> 20 bytes with no options (RFC 9293: the data offset "is 20 in the (rare) case that no options are present"); the 4-bit length field can count up to 15 words × 4 bytes = <b>60 bytes</b>. The UDP header is always <b>8 bytes</b> (GUVI: "TCP uses variable header sizes between 20-60 bytes, while UDP maintains a fixed 8-byte header"; Lesson 8 gave the same numbers).</p>
+    </section>
+
+    <section class="block" id="close">
+      <h2>7. Closing a connection: 4-way FIN/ACK, TIME-WAIT, and RST <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="close"></div>
+      <pre>
+ Client (ESTABLISHED)                         Server (ESTABLISHED)
+   │ ── FIN  seq = 501 ─────────────────────────►│  client → FIN-WAIT-1, server → CLOSE-WAIT
+   │◄── ACK  ack = 502 ──────────────────────────│  client → FIN-WAIT-2   (half-close)
+   │◄── (server may still send its last data) ───│
+   │◄── FIN  seq = 801 ──────────────────────────│  server → LAST-ACK
+   │ ── ACK  ack = 802 ─────────────────────────►│  server → CLOSED
+ TIME-WAIT (2 × MSL) → CLOSED</pre>
+      <ul>
+        <li><b>FIN</b> = "I have no more data to send." Like a SYN, it <b>uses up one sequence number</b>, so the ACK for FIN seq 501 is 502.</li>
+        <li><b>Why four messages, when opening needs three?</b> TCP is <b>full-duplex</b>, so <b>each direction is closed separately</b>. The server's ACK and its FIN are often separate because the server's app may still have data to send (a <b>half-close</b>). If it has nothing left, the ACK and FIN can be combined, and the close takes three segments. Microsoft's handshake article puts it like this: "the termination of this reliable connection needs to transmit four packets."</li>
+        <li>Either side can close first. The side that closes first is the <b>active closer</b>; the other is the passive closer.</li>
+      </ul>
+      <h3>TIME-WAIT: why the active closer waits <span class="pill must">🔴</span></h3>
+      <ul>
+        <li>After sending the last ACK, the active closer stays in <b>TIME-WAIT</b> for <b>2 × MSL</b>. <b>MSL</b> (maximum segment lifetime) = the longest time a segment is assumed to survive in the network. RFC 9293 takes MSL as 2 minutes (so 4 minutes); Linux uses a fixed 60 seconds (<code>TCP_TIMEWAIT_LEN</code>).</li>
+        <li><b>Reason 1: the last ACK may be lost.</b> Then the server resends its FIN, and the client, still in TIME-WAIT, can ACK it again. (This answers "what happens if the final ACK is lost?", GeeksforGeeks Q10.)</li>
+        <li><b>Reason 2: old segments must die out.</b> Delayed segments from this connection must not be mistaken for data in a <b>new</b> connection that uses the same ports (RFC 9293: to avoid "new connections being impacted by delayed segments from previous connections").</li>
+        <li><span class="pill imp">🟡</span> On a busy machine you may see many connections in TIME-WAIT in <code>netstat</code> / <code>ss</code> (Lesson 15). That is normal; each one disappears after the wait.</li>
+      </ul>
+      <h3>RST: the abrupt reset <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>RST</b> (reset) <b>aborts</b> a connection at once: no FIN/ACK exchange, and any data not yet delivered may be lost.</li>
+        <li>When it is sent: a segment arrives for a port where <b>nothing is listening</b> (the client sees "connection refused"); an app or OS aborts a connection; a segment arrives that does not belong to any connection (RFC 9293: a reset "is sent whenever a segment arrives that apparently is not intended for the current connection"), like the old duplicate SYN in section 3.</li>
+        <li><b>FIN vs RST:</b> FIN = polite goodbye after all data is delivered (graceful close). RST = hang up immediately (abortive close).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="states">
+      <h2>8. TCP states (simplified) <span class="pill imp">🟡 Follow-up</span> <span class="pill gate">🎯 GATE</span></h2>
+      <p class="sub">A TCP connection moves through named <b>states</b>. Interviews rarely ask the full diagram, but these names appear in TIME-WAIT questions, in <code>netstat</code> output and in GATE.</p>
+      <table>
+        <tr><th>Phase</th><th>Client (active opener / active closer)</th><th>Server (passive opener / passive closer)</th></tr>
+        <tr><td>Before</td><td>CLOSED</td><td><b>LISTEN</b> (waiting for a SYN)</td></tr>
+        <tr><td>Opening</td><td><b>SYN-SENT</b> (sent SYN, waiting for SYN-ACK)</td><td><b>SYN-RECEIVED</b> (got SYN, sent SYN-ACK, waiting for ACK)</td></tr>
+        <tr><td>Open</td><td colspan="2" style="text-align:center"><b>ESTABLISHED</b> (data flows both ways)</td></tr>
+        <tr><td>Closing</td><td><b>FIN-WAIT-1</b> (sent FIN) → <b>FIN-WAIT-2</b> (FIN acked, waiting for server's FIN)</td><td><b>CLOSE-WAIT</b> (got FIN, app still finishing) → <b>LAST-ACK</b> (sent own FIN)</td></tr>
+        <tr><td>After</td><td><b>TIME-WAIT</b> (2 × MSL) → CLOSED</td><td>CLOSED</td></tr>
+      </table>
+      <p>RFC 9293 lists exactly these states plus <b>CLOSING</b> (both sides send FIN at the same time, a "simultaneous close") and treats CLOSED as a "fictional" state meaning no connection. <code>netstat</code> on Windows/Linux shows them with underscores, for example <code>ESTABLISHED</code>, <code>TIME_WAIT</code>, <code>CLOSE_WAIT</code>.</p>
+      <p><span class="pill aware">🟢</span> <b>Many CLOSE_WAIT</b> connections on a server usually mean the server app received FIN but never called <code>close()</code> on its socket (a bug), while many TIME_WAIT connections are normal.</p>
+    </section>
+
+    <section class="block" id="real">
+      <h2>9. See a real handshake <span class="pill imp">🟡 Practical</span></h2>
+      <p class="sub">This is a real capture, shortened, from Microsoft's article "The three-way handshake via TCP/IP" (KB 172983). Only the flags, sequence and ack numbers are kept.</p>
+      <pre>
+ Frame  Direction          Flags      seq        ack
+   1    client → server    ....S.     8221822    0           ← SYN (client ISN 8221822)
+   2    server → client    .A..S.     1109645    8221823     ← SYN-ACK (server ISN 1109645, ack = 8221822 + 1)
+   3    client → server    .A....     8221823    1109646     ← ACK (ack = 1109645 + 1)
+   ...  closing:
+   4    client → server    .A...F     8221823    1109646     ← FIN from client
+   5    server → client    .A....     1109646    8221824     ← ACK of that FIN (+1)
+   6    server → client    .A...F     1109646    8221824     ← FIN from server
+   7    client → server    .A....     8221824    1109647     ← final ACK (+1)
+ (S = SYN, A = ACK, F = FIN; source: Microsoft Learn, KB 172983)</pre>
+      <ul>
+        <li>The ISNs are large, random-looking numbers, not 0 or 1. Each ack is the other side's number <b>+ 1</b>, because the SYN and the FIN each use one number. No data was sent in this example, so the numbers barely move.</li>
+        <li>Tools like <b>Wireshark</b> show the same thing; Wireshark shows "relative" sequence numbers (starting at 0) by default to make them easier to read.</li>
+        <li>To see TCP states on your machine: <code>netstat -an</code> (Windows/Linux/macOS) or <code>ss -tan</code> (Linux).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="synflood">
+      <h2>10. SYN flood <span class="pill aware">🟢 Awareness</span></h2>
+      <div data-scene="synflood"></div>
+      <ul>
+        <li>After sending a SYN-ACK, a server keeps a small record of the <b>half-open</b> connection (state SYN-RECEIVED) until the final ACK arrives. Its room for these is limited (the <b>backlog</b>).</li>
+        <li>A <b>SYN flood</b> is a <b>denial-of-service</b> attack: the attacker sends many SYNs, often with <b>fake (spoofed) source IP addresses</b>, and never completes the handshake. The half-open table fills, and real users' SYNs are dropped. RFC 4987 describes it as causing a host "to retain enough state for bogus half-connections that there are no resources left" for real clients.</li>
+        <li><b>Defences</b> (RFC 4987): <b>SYN cookies</b> (the server keeps no state until the ACK; the needed information is encoded in its own ISN), SYN caches, filtering spoofed addresses, firewalls and proxies, rate limits. More in Lesson 39 (attacks).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="uses">
+      <h2>11. Where TCP is used (and what comes next)</h2>
+      <table>
+        <tr><th>Use</th><th>Protocol and usual port (Lesson 15)</th><th>Why TCP</th></tr>
+        <tr><td>Websites and APIs</td><td>HTTP 80, HTTPS 443 (HTTP/1.1 and HTTP/2)</td><td>Every byte of the page or JSON must arrive, in order</td></tr>
+        <tr><td>Email</td><td>SMTP 25 / 587, IMAP 143, POP3 110</td><td>A message must not lose words</td></tr>
+        <tr><td>Remote login</td><td>SSH 22</td><td>Every keystroke and command must arrive in order</td></tr>
+        <tr><td>File transfer</td><td>FTP 20/21, SFTP (over SSH)</td><td>One missing byte corrupts the file</td></tr>
+        <tr><td>Databases</td><td>MySQL 3306, PostgreSQL 5432</td><td>Queries and results must be exact</td></tr>
+      </table>
+      <ul>
+        <li><span class="pill aware">🟢</span> HTTP/3 runs over <b>QUIC</b>, which uses UDP, partly to avoid TCP's head-of-line blocking (underratedcoder Q21 and Q30 mention this). Details in Lessons 27 and 31.</li>
+        <li><b>Next:</b> <b>Lesson 27</b> compares TCP with UDP point by point (the most asked transport question). <b>Lesson 28</b> explains flow control vs congestion control: TCP protects the <b>receiver</b> with the window field and the <b>network</b> with the congestion window.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"TCP, the Transmission Control Protocol, is a connection-oriented, reliable transport-layer protocol. It sets up a connection with a three-way handshake, numbers every byte with sequence numbers, uses acknowledgements and retransmission to recover lost data, delivers bytes in order, and does flow and congestion control. Web, email, SSH and file transfer use TCP."</p>
+      <h3>🗣️ 30-second answer: "Explain the TCP three-way handshake."</h3>
+      <p class="say">"The three-way handshake is how TCP opens a connection. First, the client sends a SYN segment with its random initial sequence number, say 100. Second, the server replies with a SYN-ACK: it sends its own initial sequence number, say 300, and acknowledges the client's with ack 101. Third, the client sends an ACK with ack 301. Now both sides know and have confirmed each other's starting numbers, both directions are proven to work, and data transfer can begin. Three steps are needed because two would leave the server's number unconfirmed and would let old duplicate SYNs open false connections. Closing uses FIN and ACK in each direction, so four messages, and the side that closes first waits in TIME-WAIT."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. Explain the TCP three-way handshake. (8 lists)</summary>SYN (client's ISN, e.g. 100) → SYN-ACK (server's ISN, e.g. 300, and ack = 101) → ACK (ack = 301). Then both sides are ESTABLISHED and data starts at 101. Purpose: agree on starting sequence numbers and confirm both directions work before sending data.</details>
+      <details class="qa"><summary>Q2. What is TCP? (6 lists)</summary>A connection-oriented, reliable, byte-stream transport protocol (layer 4). Features: 3-way handshake, sequence and ack numbers, retransmission, in-order delivery, checksum, full-duplex, flow and congestion control. Used for web, email, SSH, file transfer, databases.</details>
+      <details class="qa"><summary>Q3. How does TCP make delivery reliable? What are sequence and ack numbers? What is retransmission? (3 lists)</summary>Every byte is numbered (sequence numbers). The receiver sends cumulative acks: the ack number is the next byte it expects. The sender keeps copies and a timer; on a timeout (or after 3 duplicate acks: fast retransmit) it resends. Checksums catch damaged segments. Sequence numbers also reorder segments and drop duplicates.</details>
+      <details class="qa"><summary>Q4. Explain TCP connection termination and TIME-WAIT. What if the final ACK is lost? (2 lists)</summary>FIN → ACK, then FIN → ACK from the other side (4 messages, because each direction closes separately). The active closer waits in TIME-WAIT for 2 × MSL so it can re-ACK a resent FIN if its last ACK was lost, and so old delayed segments die out before the same ports are reused.</details>
+      <details class="qa"><summary>Q5. What are TCP flags? (2 lists)</summary>One-bit control fields in the header: SYN (start, synchronise numbers), ACK (ack number valid), FIN (no more data), RST (abort), PSH (push to app), URG (urgent), plus ECE and CWR for congestion signalling. Connection setup sequence: SYN → SYN+ACK → ACK.</details>
+      <details class="qa"><summary>Q6. Why three steps and not two? (1 list, but the standard follow-up)</summary>Each side's ISN must be confirmed by the other side; with two steps the server's ISN is never confirmed. And a delayed old SYN would open a false connection; with three steps the client rejects it with RST.</details>
+      <details class="qa"><summary>Q7. What is a TCP segment / what is in the TCP header?</summary>A segment = TCP header + data. Key fields: source and destination ports, sequence number, ack number, header length, flags, window, checksum, urgent pointer, options. Header size 20–60 bytes (UDP: 8 bytes).</details>
+      <details class="qa"><summary>Q8. What is a SYN flood? 🟢</summary>A DoS attack: many SYNs (often from spoofed addresses) that never complete the handshake fill the server's half-open table, so real users can't connect. Defence: SYN cookies, filtering, firewalls, rate limits.</details>
+      <p style="color:var(--muted)">The single most asked transport question, <b>"What is the difference between TCP and UDP?"</b> (14+ lists), is answered in Lesson 27.</p>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why is the initial sequence number random?</summary>So that delayed segments from an old connection on the same ports don't look valid in a new one, and so attackers can't easily guess the numbers to inject or hijack segments (RFC 9293 + RFC 6528).</details>
+      <details class="qa"><summary>Why is the ack number ISN + 1 after a SYN?</summary>The SYN uses up one sequence number, so the next byte expected is ISN + 1. A FIN also uses one number.</details>
+      <details class="qa"><summary>What happens if the SYN-ACK or the final handshake ACK is lost?</summary>Lost SYN-ACK: the client gets no reply, its timer expires and it resends the SYN (the server may also resend its SYN-ACK). Lost final ACK: the server stays in SYN-RECEIVED and resends its SYN-ACK after a timeout; if the client's first data segment (which also carries ACK = server ISN + 1) arrives, that completes the handshake too.</details>
+      <details class="qa"><summary>Why does closing take four messages but opening only three?</summary>In opening, the server combines its ACK and its SYN in one segment. In closing, the server's ACK and FIN are usually separate because its app may still have data to send (half-close). If not, they can be combined into three.</details>
+      <details class="qa"><summary>FIN vs RST?</summary>FIN = graceful close after all data is sent, with the 4-way exchange. RST = abort immediately (closed port, crash, invalid segment); undelivered data may be lost.</details>
+      <details class="qa"><summary>Which side goes into TIME-WAIT, and for how long?</summary>The side that closes first (active closer). 2 × MSL: RFC 9293 takes MSL = 2 minutes; Linux uses 60 seconds.</details>
+      <details class="qa"><summary>Is TCP full-duplex? Does TCP preserve message boundaries?</summary>Yes, full-duplex. No: TCP is a byte stream; two 100-byte writes may be read as one 200-byte read. The app must mark its own message boundaries (for example HTTP uses headers like Content-Length).</details>
+      <details class="qa"><summary>Flow control vs congestion control (one line)?</summary>Flow control protects the receiver (window field / rwnd); congestion control protects the network (cwnd). Details in Lesson 28.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying the <b>server</b> sends the first SYN. The <b>client</b> (active opener) does; the server is listening.</li>
+        <li>Saying "SYN, ACK, SYN-ACK" or forgetting that step 2 is <b>one</b> segment with both flags.</li>
+        <li>Saying the ack number is the <b>last</b> byte received. It is the <b>next</b> byte expected.</li>
+        <li>Saying TCP numbers <b>segments</b> or <b>packets</b>. It numbers <b>bytes</b>.</li>
+        <li>Saying both sides start at sequence number 0 or 1. ISNs are <b>random</b> (Wireshark only <i>displays</i> relative numbers from 0).</li>
+        <li>Saying the <b>server</b> always waits in TIME-WAIT. The side that <b>closes first</b> does.</li>
+        <li>Saying the header is always 20 bytes. It is <b>20 to 60</b> bytes.</li>
+        <li>Mixing up FIN (graceful) and RST (abort).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Handshake fields (GATE CS 2021, Shift 2):</b> P sends SYN = 1, SEQ = X, ACK bit = 0. If Q accepts, Q's reply has <b>SYN = 1, SEQ = Y, ACK bit = 1, ACK number = X + 1, FIN = 0</b>.</li>
+        <li><b>Sequence-number arithmetic:</b> SYN and FIN each consume <b>one</b> sequence number; data consumes one per byte; a pure ACK consumes none. Next seq = seq + data length (+1 for SYN/FIN).</li>
+        <li><b>States:</b> server with no loss: LISTEN → SYN-RECEIVED → ESTABLISHED. Client: CLOSED → SYN-SENT → ESTABLISHED. SYN-SENT is a <b>client-side</b> (active open) state. Closing: FIN-WAIT-1 → FIN-WAIT-2 → TIME-WAIT (active), CLOSE-WAIT → LAST-ACK (passive). A client waiting for the server's FIN after its own FIN was acked is in <b>FIN-WAIT-2</b>.</li>
+        <li><b>TIME-WAIT = 2 × MSL</b>; RFC 9293 takes MSL = 2 minutes.</li>
+        <li><b>Header:</b> 20 bytes min, 60 max; data offset (HLEN) is in 32-bit words (HLEN = 5 → 20 B; HLEN = 8 → 32 B). Ports 16 bits, sequence and ack 32 bits, window 16 bits, checksum 16 bits (ones' complement over header, data and pseudo-header).</li>
+        <li><b>Sequence number space:</b> 32 bits → 2<sup>32</sup> byte numbers before wrap-around. A classic numerical asks how long a fast link takes to use them all (wrap-around time): time = 2<sup>32</sup> bytes ÷ bandwidth in bytes per second.</li>
+        <li><b>Classic MCQs:</b> TCP is connection-oriented, reliable, full-duplex, byte-stream; flag that starts a connection = SYN; "which services use TCP?" → SMTP, HTTP, FTP (not DHCP, TFTP: those use UDP; IndiaBIX TCP/IP Q1).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/three-way-handshake-via-tcpip" target="_blank" rel="noopener">Microsoft Learn: The three-way handshake via TCP/IP</a></td><td>A real packet capture of a handshake and a 4-segment close, field by field (flags, sequence and ack numbers). Section 9 above is taken from it.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9293.html" target="_blank" rel="noopener">RFC 9293: Transmission Control Protocol</a></td><td>The official specification. Look at Figure 6 (basic handshake), Figure 8 (old duplicate SYN), Figure 12 (normal close) and the state diagram. Text only, but these figures are short and clear.</td></tr>
+        <tr><td><a href="https://classcentral.com/classroom/youtube-tcp-12-simple-ideas-to-explain-the-transmission-control-protocol-331955" target="_blank" rel="noopener">Practical Networking: "TCP: 12 Simple Ideas to Explain the Transmission Control Protocol"</a> (Class Central listing of the YouTube video)</td><td>A ~44-minute video with diagrams. Its chapters include the three-way handshake (SYN, SYN-ACK, ACK), random initial sequence numbers and RST. Found through Class Central's listing; the YouTube page itself was not opened during our check.</td></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/tcp_segloss.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: TCP sequence and ACK numbers with segment loss</a></td><td>Auto-generated practice: work out the ack numbers when segments are lost. Good drill for section 4 and 5. (Found by search; the site timed out during our check, so try again later if it is down.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=tcp+three+way+handshake+and+connection+termination" target="_blank" rel="noopener">YouTube search: "tcp three way handshake and connection termination"</a></td><td>Many short explanations. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>TCP</b> = connection-oriented, reliable, ordered, byte-stream, full-duplex transport protocol with flow and congestion control.</li>
+        <li><b>Handshake:</b> SYN (seq x) → SYN-ACK (seq y, ack x+1) → ACK (ack y+1). Three steps so both ISNs are confirmed and old duplicate SYNs are rejected. ISNs are random.</li>
+        <li><b>Seq</b> = number of the first byte in the segment; <b>ack</b> = next byte expected (cumulative). SYN and FIN use one number each.</li>
+        <li><b>Reliability:</b> acks + timer (RTO) + retransmission + checksum; 3 duplicate acks → fast retransmit.</li>
+        <li><b>Close:</b> FIN → ACK, FIN → ACK (each direction separately); active closer waits <b>TIME-WAIT = 2 × MSL</b>. <b>RST</b> = abort. Header 20–60 bytes; flags SYN, ACK, FIN, RST, PSH, URG.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, sequence/ack drill, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is TCP? List five of its key features.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">TCP (Transmission Control Protocol) is a transport-layer protocol that gives two applications a reliable connection. Features: connection-oriented (3-way handshake), reliable (acks, retransmission, checksum), ordered delivery (sequence numbers), byte stream, full-duplex, flow control (window) and congestion control.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Process)</b> Explain the three-way handshake. The client's ISN is 4000 and the server's ISN is 7000: write the flags, sequence number and ack number of all three segments.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) SYN, seq 4000 (no ack). 2) SYN + ACK, seq 7000, ack 4001. 3) ACK, seq 4001, ack 7001. Both sides are then ESTABLISHED; the client's first data byte is 4001 and the server's is 7001.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why does TCP need three steps to open a connection, not two? Why does the side that closes first wait in TIME-WAIT?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Three steps: each side's ISN must be confirmed by the other side (with two steps the server's ISN is never confirmed), and old duplicate SYNs must not open false connections (the client rejects a wrong SYN-ACK with RST). TIME-WAIT (2 × MSL): if the last ACK is lost, the other side resends its FIN and it can be acked again; and old delayed segments die out before the same ports are reused.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A sender sends three 500-byte segments with seq 1001, 1501 and 2001. The segment with seq 1501 is lost; the others arrive. What ack numbers does the receiver send, and what happens next?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">After 1001: ack 1501. After 2001 arrives (with a gap): ack 1501 again (a duplicate ack); the receiver keeps bytes 2001–2500 in its buffer. The sender's timer for 1501 expires (or it gets 3 duplicate acks) and it resends seq 1501. Then the receiver has everything up to 2500 and sends ack 2501.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare opening and closing a TCP connection, and FIN vs RST.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Opening: 3 segments (SYN, SYN-ACK, ACK), because the server combines its ACK and SYN. Closing: usually 4 (FIN, ACK, FIN, ACK), because each direction closes separately and the server may still have data to send (half-close); the active closer then waits in TIME-WAIT. FIN is a graceful close after all data is sent; RST aborts at once (closed port, crash, invalid segment) and undelivered data can be lost.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> In the second step of the handshake, the client's ISN was X and the server picks Y. The server's segment carries:
+        <div class="opts"><button data-k="a">(a) SYN, seq X + 1, ack Y</button><button data-k="b">(b) ACK only, seq Y, ack X</button><button data-k="c">(c) SYN + ACK, seq Y, ack X + 1</button><button data-k="d">(d) FIN + ACK, seq Y, ack X + 1</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. The server sends its own number Y and acknowledges the client's SYN with X + 1 (this was asked in GATE CS 2021).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A TCP segment has sequence number 3001 and carries 400 bytes of data. The receiver's acknowledgement number for it will be:
+        <div class="opts"><button data-k="a">(a) 3400</button><button data-k="b">(b) 3401</button><button data-k="c">(c) 3002</button><button data-k="d">(d) 4001</button></div>
+        <div class="feedback explain">Answer: <b>(b) 3401</b>. Bytes 3001–3400 arrived; the next byte expected is 3401 (ack = seq + length).</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which TCP state does the side that closes the connection first wait in for 2 × MSL?
+        <div class="opts"><button data-k="a">(a) CLOSE-WAIT</button><button data-k="b">(b) LAST-ACK</button><button data-k="c">(c) FIN-WAIT-2</button><button data-k="d">(d) TIME-WAIT</button></div>
+        <div class="feedback explain">Answer: <b>(d) TIME-WAIT</b>. CLOSE-WAIT and LAST-ACK belong to the passive closer; FIN-WAIT-2 comes before TIME-WAIT.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../25-transport-layer/">← Lesson 25</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../27-udp-tcp-vs-udp/"><b>Lesson 27: UDP and TCP vs UDP →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

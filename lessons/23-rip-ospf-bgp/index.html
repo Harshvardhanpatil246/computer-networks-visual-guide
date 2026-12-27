@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 23: Routing Protocols: RIP, OSPF, BGP (overview) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 23</h4>
+    <a href="#as">1. Autonomous systems: where each protocol works</a>
+    <a href="#dv">2. Distance vector: routing by rumour</a>
+    <a href="#rip">3. RIP, and the count-to-infinity problem</a>
+    <a href="#ls">4. Link state: every router gets the map</a>
+    <a href="#ospf">5. OSPF</a>
+    <a href="#bgp">6. BGP: the protocol between networks</a>
+    <a href="#compare">7. RIP vs OSPF vs BGP: the table</a>
+    <a href="#others">8. EIGRP and IS-IS (awareness)</a>
+    <a href="#example">9. Real-world example</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill gate">🎯 algorithm detail</span><span class="pill">Module 4 · Network Layer (Routing)</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 23: Routing Protocols: RIP, OSPF, BGP (overview)</h1>
+      <p class="oneliner">In one line: <b>RIP</b> is a simple <b>distance vector</b> protocol that counts hops (max 15) and suits small networks; <b>OSPF</b> is a <b>link state</b> protocol where every router learns the full map and runs Dijkstra, used inside large organisations; <b>BGP</b> is the <b>path vector</b> protocol that connects different organisations' networks (autonomous systems) and holds the internet together.</p>
+      <p style="color:var(--muted)">Recap: Lesson 22 showed that routers can learn routes automatically with <b>dynamic routing</b>, and named two families of protocols: <b>interior (IGP) vs exterior (EGP)</b>, and <b>distance vector vs link state</b>. This lesson opens the three protocols interviewers name: RIP, OSPF and BGP.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is RIP?" (Unstop Q48, Guru99 Q17, Edureka Q23, IndiaBIX technical Q135, lets-code) · "What is OSPF?" / "What is the main purpose of OSPF?" (GUVI Q31, Unstop Q47, Guru99 Q36, Edureka Q33, lets-code) · "What is BGP?" (GUVI Q30, Unstop Q42, GeeksforGeeks Q25, lets-code) · "Compare OSPF and BGP routing protocols." (Skill-Lync) · "Why does OSPF converge faster than RIP?" (GeeksforGeeks Q23) · "Compare Distance Vector and Link-State Routing Protocols" (GeeksforGeeks Q21) · "Why does RIP suffer from the count-to-infinity problem…?" (GeeksforGeeks Q22) · "What is split-horizon?" (Unstop Q66, IndiaBIX IP Routing Q5) · "How does BGP prevent routing loops?" (Unstop Q83). The IBPS SO (IT Officer) syllabus lists "routing protocols (RIP, OSPF, BGP)" (Bankersadda), and GATE CSE has asked about RIP and OSPF (2014, 2017, 2023, 2025).</div>
+      <div class="explain" style="margin-top:10px"><b>📊 How important is this lesson? (honest answer)</b><ul>
+        <li><b>"What is RIP / OSPF / BGP?"</b> is the most repeated routing question we found: RIP and OSPF in 5 question lists each, BGP in 4. A two-line definition of each is enough for most fresher interviews.</li>
+        <li><b>The comparison</b> (RIP vs OSPF vs BGP) is tied by underratedcoder to <b>mid-tier and backend-focused companies</b> (Zoho, Oracle, LTIMindtree, Persistent, Cisco), <b>not</b> to the mass recruiters (TCS, Infosys, Wipro, Accenture, Cognizant, Capgemini). None of the company pages we opened for mass recruiters mentions routing protocols.</li>
+        <li><b>Algorithm detail</b> (Bellman-Ford rounds, Dijkstra, count to infinity) is mainly <b>GATE</b> and bank IT-officer material. That is why it is tagged 🎯.</li>
+      </ul></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <section class="block" id="as">
+      <h2>1. Autonomous systems: where each protocol works <span class="pill imp">🟡</span></h2>
+      <div data-scene="as"></div>
+      <p class="sub"><b>Why start here:</b> RIP, OSPF and BGP do not compete with each other. They work in <b>different places</b>. To see where, you need one word: <b>autonomous system</b>.</p>
+      <ul>
+        <li><b>Autonomous system (AS)</b> = a group of networks and routers run by <b>one organisation</b>, with one routing policy. Examples: an ISP, a large university, a cloud company. The BGP standard (RFC 4271) calls it "a set of routers under a single technical administration".</li>
+        <li>Each AS has a unique <b>AS number (ASN)</b>, given out by the regional internet registries (APNIC for India).</li>
+        <li>The internet is a network of many thousands of autonomous systems.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Inside one AS</th><th>Between autonomous systems</th></tr>
+        <tr><td>Kind of protocol</td><td><b>IGP</b> (Interior Gateway Protocol)</td><td><b>EGP</b> (Exterior Gateway Protocol)</td></tr>
+        <tr><td>Goal</td><td>Find the best (fastest) path inside the organisation</td><td>Reach every network on the internet, following each organisation's <b>policy</b></td></tr>
+        <tr><td>Protocols</td><td><b>RIP</b>, <b>OSPF</b> (also EIGRP, IS-IS)</td><td><b>BGP</b></td></tr>
+      </table>
+      <div class="explain"><p><b>Example:</b> think of countries. Inside India, the Indian postal service decides how a letter moves from Pune to Delhi (IGP). Between countries, postal services follow agreements about which country hands letters to which (EGP, BGP).</p></div>
+    </section>
+
+    <section class="block" id="dv">
+      <h2>2. Distance vector: routing by rumour <span class="pill imp">🟡</span> <span class="pill gate">🎯 rounds</span></h2>
+      <div data-scene="dv"></div>
+      <p><b>Idea:</b> each router keeps a list of every network it knows and its <b>distance</b> to it (a "vector" of distances). It sends this list <b>only to its direct neighbours</b>, again and again. From what the neighbours say, each router works out its own best distances.</p>
+      <pre>
+ Rule (Bellman-Ford):  my distance to a network
+                     = the smallest of  ( cost to a neighbour + that neighbour's distance )
+
+ Net A ─ R1 ─── R2 ─── R3 ─── R4 ─ Net D        (each link = 1 hop)
+ Round 1:   R2: A = 1 via R1        R3: D = 1 via R4
+ Round 2:   R3: A = 2 via R2        R2: D = 2 via R3
+ Round 3:   R4: A = 3 via R3        R1: D = 3 via R2
+ Round 4:   no change → converged</pre>
+      <ul>
+        <li>A distance vector router knows only <b>distance + next hop</b> for each network. It never sees the whole map. That is why it is called <b>routing by rumour</b>: it trusts what its neighbours say.</li>
+        <li><b>Good:</b> simple, little CPU and memory. <b>Bad:</b> slow to converge, and wrong news can create <b>routing loops</b> (next section).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="rip">
+      <h2>3. RIP (Routing Information Protocol) <span class="pill must">🔴 Definition</span> <span class="pill gate">🎯 timers, count to infinity</span></h2>
+      <div data-scene="rip"></div>
+      <p><b>RIP</b> is the oldest and simplest distance vector protocol. RFC 2453 says: "RIP is a routing protocol based on the Bellman-Ford (or distance vector) algorithm."</p>
+      <table>
+        <tr><th>Feature</th><th>RIP</th></tr>
+        <tr><td>Type</td><td>Distance vector, interior (IGP)</td></tr>
+        <tr><td>Metric</td><td><b>Hop count</b>: the number of routers on the way. Bandwidth is ignored.</td></tr>
+        <tr><td>Limit</td><td><b>Maximum 15 hops. 16 = infinity = unreachable.</b> So RIP is only for small networks.</td></tr>
+        <tr><td>Updates</td><td>Sends its <b>whole routing table</b> to neighbours <b>every 30 seconds</b>, even if nothing changed</td></tr>
+        <tr><td>Runs over</td><td><b>UDP port 520</b></td></tr>
+        <tr><td>Timers 🎯</td><td>A route not refreshed for <b>180 s</b> times out (metric set to 16); it is deleted <b>120 s</b> later (garbage collection) (RFC 2453)</td></tr>
+        <tr><td>Versions 🟢</td><td><b>RIPv1</b>: classful, does not send subnet masks, uses broadcast. <b>RIPv2</b>: sends the subnet mask with each route (classless, so it works with CIDR and VLSM, Lesson 11) and uses multicast 224.0.0.9. <b>RIPng</b>: RIP for IPv6.</td></tr>
+        <tr><td>Cisco administrative distance</td><td>120 (Lesson 22)</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.92rem">Counting note: a router's own (directly connected) networks count as 0, and a network behind one neighbouring router is 1 hop (Cisco shows it as [120/1]). The scenes use this convention.</p>
+      <h3>The count-to-infinity problem <span class="pill gate">🎯</span></h3>
+      <ul>
+        <li>Router 1 is connected to network X; router 2 reaches X through router 1 (1 hop).</li>
+        <li>The link to X fails. Before router 1 can tell anyone, router 2's regular update arrives: "X is 1 hop from me". Router 1 believes it: "X = 2 via router 2".</li>
+        <li>Now each router points to the other: a <b>routing loop</b>. Packets for X bounce between them, and each update adds one hop: 3, 4, 5 … until <b>16 = unreachable</b>.</li>
+        <li>This is why RIP's "infinity" is a small number: counting to 16 ends the loop quickly.</li>
+      </ul>
+      <table>
+        <tr><th>Fix</th><th>What it does</th></tr>
+        <tr><td><b>Split horizon</b></td><td>Never advertise a route back out of the interface (to the neighbour) it was learned from</td></tr>
+        <tr><td><b>Poison reverse</b></td><td>Advertise it back, but with metric 16 (unreachable). RFC 2453: it "includes such routes in updates, but sets their metrics to infinity"</td></tr>
+        <tr><td><b>Hold-down timer</b></td><td>After a route fails, ignore updates about it for a while, so old news cannot bring it back</td></tr>
+        <tr><td><b>Triggered update</b></td><td>Send an update at once when a route changes, instead of waiting for the 30-second timer</td></tr>
+      </table>
+      <p><b>Split horizon only stops loops between two routers.</b> Loops through three or more routers can still count to infinity.</p>
+      <table>
+        <tr><th>✅ Advantages of RIP</th><th>❌ Disadvantages of RIP</th></tr>
+        <tr><td>Very easy to configure</td><td>Max 15 hops: small networks only</td></tr>
+        <tr><td>Low CPU and memory</td><td>Hop count ignores bandwidth: may choose a slow path</td></tr>
+        <tr><td>Open standard, supported by every vendor</td><td>Slow convergence, count to infinity, whole table every 30 s wastes bandwidth</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="ls">
+      <h2>4. Link state: every router gets the full map <span class="pill imp">🟡</span></h2>
+      <div data-scene="ls"></div>
+      <p class="sub"><b>Why a second idea?</b> Distance vector routers only hear rumours, so they converge slowly and can loop. Link state fixes this by giving <b>every router the complete map</b>.</p>
+      <pre>
+ 1. Hello     → find direct neighbours (small Hello messages)
+ 2. Advertise → make a link-state advertisement (LSA): "my links and their costs"
+ 3. Flood     → send it to every router in the area, not just neighbours
+ 4. Map       → every router now holds the SAME map (link-state database)
+ 5. Compute   → each router runs Dijkstra's shortest path first (SPF) from itself
+ 6. Change?   → flood only that change, everyone re-runs Dijkstra → fast convergence</pre>
+      <ul>
+        <li>OSPF's standard (RFC 2328): "Each OSPF router maintains an identical database describing the Autonomous System's topology", and the flooding is reliable, "ensuring that all routers in an area have exactly the same link-state database".</li>
+        <li>The map is the same everywhere, but each router computes <b>its own</b> table, because it starts Dijkstra from itself.</li>
+        <li><b>Good:</b> fast convergence, no count to infinity, chooses paths by real link cost. <b>Bad:</b> more CPU and memory, more complex to design.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="ospf">
+      <h2>5. OSPF (Open Shortest Path First) <span class="pill must">🔴 Definition</span> <span class="pill gate">🎯 Dijkstra</span></h2>
+      <div data-scene="ospf"></div>
+      <p><b>OSPF</b> is an open-standard (IETF) <b>link state</b> interior routing protocol, used inside large company and campus networks.</p>
+      <table>
+        <tr><th>Feature</th><th>OSPF</th></tr>
+        <tr><td>Type</td><td>Link state, interior (IGP), open standard (OSPFv2 for IPv4, OSPFv3 for IPv6)</td></tr>
+        <tr><td>Algorithm</td><td><b>Dijkstra's</b> shortest path first (SPF)</td></tr>
+        <tr><td>Metric</td><td><b>Cost</b>, based on bandwidth. Cisco default: cost = 100 Mbps ÷ interface bandwidth, minimum 1 (10 Mbps → 10, 100 Mbps → 1, 1 Gbps → also 1). Lower cost = better.</td></tr>
+        <tr><td>Hop limit</td><td>No 15-hop limit like RIP</td></tr>
+        <tr><td>Updates</td><td>Hello messages keep neighbours alive (RFC 2328's sample value for a LAN: every 10 s). Link-state advertisements are flooded <b>when something changes</b>, and refreshed every 30 minutes.</td></tr>
+        <tr><td>Areas</td><td>A big network is split into <b>areas</b> to keep each map small. Every area connects to the <b>backbone area 0</b> (written 0.0.0.0).</td></tr>
+        <tr><td>Runs over</td><td><b>Directly over IP, protocol number 89</b>. It does <b>not</b> use TCP or UDP.</td></tr>
+        <tr><td>Convergence</td><td>Fast</td></tr>
+        <tr><td>Cisco administrative distance</td><td>110 (Lesson 22)</td></tr>
+      </table>
+      <h3>Worked example: why cost beats hop count <span class="pill gate">🎯</span></h3>
+      <pre>
+ Links: R1–R2 cost 10 · R1–R3 cost 1 · R3–R4 cost 1 · R4–R2 cost 1 · R4–R5 cost 2 · R2–R5 cost 10
+ Dijkstra from R1:
+   start  R1 = 0
+   step 1 R3 = 1 (via R1)            ← closest, confirmed
+   step 2 R4 = 1 + 1 = 2 (via R3)    ← confirmed
+   step 3 R2 = 2 + 1 = 3 (via R4)    ← beats the direct link (10), confirmed
+   step 4 R5 = 2 + 2 = 4 (via R4)    ← confirmed  (via R2 would be 3 + 10 = 13)
+ OSPF path to R5: R1 → R3 → R4 → R5, cost 4
+ RIP (fewest hops):  R1 → R2 → R5, only 2 hops, but over two slow links (cost 20)</pre>
+      <p style="color:var(--muted);font-size:.92rem">This example was checked with a short Dijkstra script.</p>
+    </section>
+
+    <section class="block" id="bgp">
+      <h2>6. BGP (Border Gateway Protocol) <span class="pill must">🔴 Definition</span></h2>
+      <div data-scene="bgp"></div>
+      <p class="sub"><b>Why:</b> RIP and OSPF find the fastest path inside one organisation. Between organisations, the question is different: <b>which networks can I reach through whom, and which neighbour do I want to use?</b> That is BGP's job. RFC 4271: "The Border Gateway Protocol (BGP) is an inter-Autonomous System routing protocol."</p>
+      <table>
+        <tr><th>Feature</th><th>BGP</th></tr>
+        <tr><td>Type</td><td><b>Path vector</b>, exterior (EGP). Each route carries the list of autonomous systems it passes through (the <b>AS path</b>).</td></tr>
+        <tr><td>Where</td><td>Between autonomous systems: ISPs, cloud providers, big companies. The protocol that glues the internet together.</td></tr>
+        <tr><td>Best path</td><td><b>Policy based</b>: the admin's settings decide first (for example, prefer the cheaper link). If policy does not decide, the <b>shorter AS path</b> is preferred.</td></tr>
+        <tr><td>Runs over</td><td><b>TCP port 179</b> ("BGP listens on TCP port 179", RFC 4271). TCP gives reliable, in-order delivery, so BGP does not need its own retransmission.</td></tr>
+        <tr><td>Updates</td><td>Full table once when a session starts, then <b>only changes</b>. RFC 4271: "BGP does not require a periodic refresh of the routing table." Small KEEPALIVE messages check the session is alive.</td></tr>
+        <tr><td>Loop prevention</td><td>A router rejects a route whose AS path already contains <b>its own AS number</b> (RFC 4271, section 9.1.2).</td></tr>
+        <tr><td>eBGP vs iBGP</td><td><b>eBGP</b> = between peers in different autonomous systems. <b>iBGP</b> = between BGP routers inside the same AS. Cisco AD: eBGP 20, iBGP 200.</td></tr>
+        <tr><td>Convergence</td><td>Slow, because the internet's tables are huge</td></tr>
+      </table>
+      <div class="explain"><p><b>Real case (verified):</b> on <b>4 October 2021</b>, a command during maintenance took down the connections in Facebook's backbone. Facebook's DNS servers are built to stop announcing their BGP routes if they cannot reach the data centres, so they withdrew them (Facebook Engineering). Cloudflare saw facebook.com stop resolving at about 15:50 UTC and come back at about 21:20 UTC; Facebook, Instagram and WhatsApp were all down. One protocol, one withdrawal, and a huge service vanished from the internet.</p></div>
+      <p><span class="pill aware">🟢</span> <b>BGP hijacking:</b> BGP routers largely trust what their neighbours announce, so a wrong announcement (by mistake or on purpose) can pull traffic to the wrong network.</p>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>7. RIP vs OSPF vs BGP: the comparison table <span class="pill imp">🟡 Most asked difference</span></h2>
+      <div data-scene="compare"></div>
+      <table>
+        <tr><th>Feature</th><th>RIP</th><th>OSPF</th><th>BGP</th></tr>
+        <tr><td>Full form</td><td>Routing Information Protocol</td><td>Open Shortest Path First</td><td>Border Gateway Protocol</td></tr>
+        <tr><td>Type</td><td>Distance vector</td><td>Link state</td><td>Path vector</td></tr>
+        <tr><td>Used</td><td>Inside one AS (IGP)</td><td>Inside one AS (IGP)</td><td>Between ASes (EGP)</td></tr>
+        <tr><td>Algorithm</td><td>Bellman-Ford</td><td>Dijkstra (SPF)</td><td>Best-path selection by attributes and policy</td></tr>
+        <tr><td>Metric</td><td>Hop count</td><td>Cost (based on bandwidth)</td><td>Path attributes (AS path length, preferences) + policy</td></tr>
+        <tr><td>Size limit</td><td>15 hops (16 = unreachable)</td><td>No hop limit; areas for scale</td><td>Scales to the whole internet</td></tr>
+        <tr><td>Updates</td><td>Whole table every 30 s</td><td>Only changes (LSAs), refresh every 30 min</td><td>Only changes (incremental)</td></tr>
+        <tr><td>Runs over</td><td>UDP port 520</td><td>IP directly, protocol 89</td><td>TCP port 179</td></tr>
+        <tr><td>Convergence</td><td>Slow</td><td>Fast</td><td>Slow</td></tr>
+        <tr><td>Knows</td><td>Distance + next hop only</td><td>Full map of its area</td><td>Path of AS numbers to each network</td></tr>
+        <tr><td>Resource use</td><td>Low</td><td>Higher (map + Dijkstra)</td><td>High (very large tables)</td></tr>
+        <tr><td>Cisco default AD</td><td>120</td><td>110</td><td>eBGP 20, iBGP 200</td></tr>
+        <tr><td>Best for</td><td>Small, simple networks, labs</td><td>Large company / campus networks</td><td>ISPs, cloud providers, multi-homed companies, the internet</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "RIP and OSPF are interior protocols, used inside one organisation. RIP is distance vector, counts hops, allows only 15 and sends its whole table every 30 seconds over UDP 520, so it is for small networks. OSPF is link state: every router learns the full map and runs Dijkstra on bandwidth-based costs, so it converges fast and scales with areas; it runs directly on IP, protocol 89. BGP is the exterior, path vector protocol between autonomous systems: it runs over TCP 179, chooses paths by policy and AS path, and connects the whole internet."</p></div>
+      <h3>Why does OSPF converge faster than RIP? (GeeksforGeeks Q23)</h3>
+      <p>OSPF floods a change to all routers at once, and every router recalculates immediately from the full map. RIP passes news one neighbour at a time, waits for periodic updates, and can loop (count to infinity) before it settles.</p>
+    </section>
+
+    <section class="block" id="others">
+      <h2>8. EIGRP and IS-IS <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>EIGRP</b> (Enhanced Interior Gateway Routing Protocol): developed by <b>Cisco</b>; an <b>advanced distance vector</b> protocol (often called "hybrid", because it borrows ideas from link state). Uses the <b>DUAL</b> algorithm, converges fast, and sends updates only on change. It runs directly on IP (protocol 88). Cisco AD 90. Asked as "Explain what EIGRP is" (Unstop Q87).</li>
+        <li><b>IS-IS</b>: another link state interior protocol, similar in idea to OSPF.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world example and where software engineers meet these protocols</h2>
+      <table>
+        <tr><th>Where</th><th>What runs there</th></tr>
+        <tr><td><b>Your home</b></td><td>No routing protocol at all: the Wi-Fi router has a default route to the ISP (Lesson 22).</td></tr>
+        <tr><td><b>A college campus or company office</b></td><td>Many routers and backup links → an interior protocol, usually <b>OSPF</b>, inside. RIP only in small or old setups and labs.</td></tr>
+        <tr><td><b>An ISP like Jio or Airtel</b></td><td>An interior protocol inside its own network, and <b>BGP</b> with other ISPs and with big content networks.</td></tr>
+        <tr><td><b>Cloud (AWS)</b></td><td>When a company connects its office to AWS with a Site-to-Site VPN, it chooses <b>static or dynamic routing</b>; dynamic means BGP (AWS documentation).</td></tr>
+        <tr><td><b>"The site is down for everyone"</b></td><td>Sometimes the servers are fine but the routes to them are gone, as in the Facebook outage of 2021. Knowing BGP helps you read such incident reports.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say"><b>RIP:</b> "RIP is a distance vector interior routing protocol. It uses hop count as its metric, allows a maximum of 15 hops, with 16 meaning unreachable, and sends its full routing table to neighbours every 30 seconds over UDP port 520. It is simple but slow, so it suits small networks."</p>
+      <p class="say"><b>OSPF:</b> "OSPF is an open-standard link state interior routing protocol. Every router floods information about its links, so all routers build the same map of the network, and each one runs Dijkstra's shortest path first algorithm. Its metric is cost based on bandwidth, it converges fast, scales using areas with a backbone area 0, and runs directly over IP, protocol 89."</p>
+      <p class="say"><b>BGP:</b> "BGP is the exterior gateway protocol of the internet. It exchanges routing information between autonomous systems, like ISPs and cloud providers. It is a path vector protocol: each route carries the list of AS numbers it passes through, which is used for loop prevention and policy-based path selection. It runs over TCP port 179."</p>
+      <h3>🗣️ 30-second answer: "Difference between RIP, OSPF and BGP?"</h3>
+      <p class="say">"RIP and OSPF work inside one organisation; BGP works between organisations. RIP is distance vector: it counts hops, max 15, and shares its whole table every 30 seconds, so it is slow and only for small networks. OSPF is link state: every router knows the full map and runs Dijkstra on bandwidth-based costs, so it converges fast and scales to big networks with areas. BGP is path vector: it connects autonomous systems over TCP 179 and chooses paths by policy, and it is what holds the internet together."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is RIP? (5 lists)</summary>Routing Information Protocol: a distance vector IGP based on Bellman-Ford. Metric = hop count; max 15 hops, 16 = unreachable; sends the full table to neighbours every 30 s; runs over UDP port 520; Cisco AD 120. Simple, but slow to converge and only for small networks.</details>
+      <details class="qa"><summary>Q2. What is OSPF? What is its main purpose? (5 lists)</summary>Open Shortest Path First: an open-standard link state IGP. Its purpose is to find the best (lowest-cost) path inside an organisation. Routers flood link-state advertisements, build the same map, and run Dijkstra. Metric = cost based on bandwidth; areas with backbone area 0; fast convergence; runs directly on IP, protocol 89.</details>
+      <details class="qa"><summary>Q3. What is BGP? (4 lists)</summary>Border Gateway Protocol: the exterior (inter-AS) protocol of the internet. Path vector: routes carry the AS path. Policy-based path selection, loop prevention by AS path, incremental updates, runs over TCP port 179. eBGP between ASes, iBGP inside one.</details>
+      <details class="qa"><summary>Q4. Difference between RIP, OSPF and BGP? / Compare OSPF and BGP.</summary>RIP: distance vector, hop count (max 15), full table every 30 s, UDP 520, small networks. OSPF: link state, Dijkstra, bandwidth cost, areas, fast convergence, IP protocol 89, large enterprises. BGP: path vector, between ASes, policy + AS path, TCP 179, the internet. (Table in section 7.)</details>
+      <details class="qa"><summary>Q5. Which are interior and which are exterior protocols?</summary>Interior (inside one AS): RIP, OSPF, EIGRP, IS-IS. Exterior (between ASes): BGP.</details>
+      <details class="qa"><summary>Q6. Distance vector vs link state?</summary>Distance vector: tells neighbours its distances, knows only distance + next hop, Bellman-Ford, periodic updates, slow convergence, count to infinity (RIP). Link state: floods its links to all routers, every router has the full map, Dijkstra, updates on change, fast convergence, more CPU/memory (OSPF).</details>
+      <details class="qa"><summary>Q7. What is count to infinity? What is split horizon?</summary>After a failure, distance vector routers can believe each other's old routes and keep increasing the metric in a loop until it reaches "infinity" (16 in RIP). Split horizon: never advertise a route back to the neighbour you learned it from. Also poison reverse (advertise it back as 16), hold-down timers and triggered updates.</details>
+      <details class="qa"><summary>Q8. How does BGP prevent routing loops?</summary>With the AS path. Each AS adds its number when it passes a route on; a router that sees its own AS number already in the path rejects the route.</details>
+      <details class="qa"><summary>Q9. What is EIGRP? 🟢</summary>A Cisco-developed advanced distance vector ("hybrid") IGP using the DUAL algorithm; fast convergence, updates only on change.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why does RIP allow only 15 hops?</summary>16 is RIP's "infinity". A small infinity keeps count-to-infinity loops short, but it limits RIP to small networks.</details>
+      <details class="qa"><summary>Why does BGP use TCP, but OSPF uses neither TCP nor UDP?</summary>BGP exchanges large tables between peers that may be far apart, so it uses TCP's reliable, ordered delivery (port 179). OSPF talks only to routers on its own links and has its own acknowledgements for flooding, so it runs directly on IP (protocol 89). RIP uses UDP 520 and simply resends every 30 s.</details>
+      <details class="qa"><summary>Why is OSPF better than RIP for a large company?</summary>No 15-hop limit, bandwidth-based cost (picks faster links), fast convergence, updates only on change, and areas for scale.</details>
+      <details class="qa"><summary>What is an OSPF area? What is area 0?</summary>A group of routers that share one link-state map. Area 0 is the backbone; every other area must connect to it. Areas keep maps and Dijkstra runs small.</details>
+      <details class="qa"><summary>What is an autonomous system number?</summary>A unique number given to each autonomous system, used by BGP (for example in the AS path).</details>
+      <details class="qa"><summary>At which layer do these protocols work?</summary>They do a network layer job (building routing tables). Their messages are carried differently: RIP inside UDP and BGP inside TCP (so some lists, such as Edureka, say RIP "works in the application layer"), while OSPF is carried directly inside IP. Say: "They are network layer routing protocols; RIP rides on UDP, BGP on TCP, OSPF directly on IP."</details>
+      <details class="qa"><summary>What is the difference between eBGP and iBGP?</summary>eBGP runs between routers in different autonomous systems; iBGP runs between BGP routers inside the same AS, to share the routes learned from outside.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying OSPF uses TCP. It runs <b>directly on IP</b> (protocol 89). (A GATE 2017 trap.)</li>
+        <li>Calling BGP a distance vector protocol. It is <b>path vector</b>.</li>
+        <li>Saying RIP allows 16 hops. Max is <b>15</b>; <b>16 means unreachable</b>.</li>
+        <li>Saying OSPF counts hops. Its metric is <b>cost</b> based on bandwidth.</li>
+        <li>Calling OSPF or RIP exterior protocols. They are <b>interior</b>; BGP is exterior.</li>
+        <li>Thinking each OSPF router has a different map. The <b>map</b> is the same; each router's <b>table</b> is different.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Distance vector update (checked with a script):</b> router X has neighbours A (link cost 2), B (cost 5) and C (cost 1). Their distances to Y are A: 6, B: 2, C: 9. Then D<sub>X</sub>(Y) = min(2+6, 5+2, 1+9) = min(8, 7, 10) = <b>7, via B</b>.</li>
+        <li><b>Dijkstra:</b> see the worked example in section 5 (R3 = 1, R4 = 2, R2 = 3, R5 = 4 from R1). In each step, confirm the unconfirmed node with the smallest distance, then update its neighbours.</li>
+        <li><b>GATE CSE 2017 (Set 2):</b> statements "RIP uses distance vector routing", "RIP packets are sent using UDP", "OSPF packets are sent using TCP", "OSPF operation is based on link-state routing" → only the TCP one is wrong (OSPF runs on IP).</li>
+        <li><b>GATE CSE 2014 (Set 2):</b> which is true about the interior protocols RIP and OSPF? → RIP uses distance vector routing and OSPF uses link state routing.</li>
+        <li><b>GATE CSE 2025 (Set 2):</b> match distance vector → Bellman-Ford, link state → Dijkstra.</li>
+        <li><b>GATE numericals</b> (2010, 2011, 2021, 2022) ask how distance vectors change after a link cost changes or a link fails, and about count to infinity. Practise the Bellman-Ford rule round by round.</li>
+        <li><b>Bank / IBPS SO pattern (AffairsCloud, IncludeHelp):</b> "BGP stands for?" → Border Gateway Protocol · "Which is an example of IGP?" → OSPF and RIP · "Which is an example of EGP?" → BGP · "Which protocol uses link state routing?" → OSPF.</li>
+        <li><b>Numbers to remember:</b> RIP: UDP 520, every 30 s, timeout 180 s, garbage collection 120 s, 16 = infinity · OSPF: IP protocol 89, backbone area 0, cost = 100 Mbps ÷ bandwidth (Cisco) · BGP: TCP 179 · Cisco AD: EIGRP 90, OSPF 110, RIP 120, eBGP 20, iBGP 200.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://visualgo.net/en/sssp" target="_blank" rel="noopener">VisuAlgo: Single-Source Shortest Paths</a></td><td>Interactive animation of <b>Dijkstra</b> and <b>Bellman-Ford</b> on graphs you can edit: exactly the two algorithms behind OSPF and RIP. Checked: the page loads and has both.</td></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/dij.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: Dijkstra's Link State Algorithm</a></td><td>Auto-generated Dijkstra exercises from the textbook authors, good for GATE. (Found by search; the site did not load during our check, so try again later if it is down.)</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/security/glossary/what-is-bgp/" target="_blank" rel="noopener">Cloudflare Learning: What is BGP?</a></td><td>Diagram-based explanation of BGP and autonomous systems. (Found by search; the site blocks automated checks.)</td></tr>
+        <tr><td><a href="https://blog.cloudflare.com/october-2021-facebook-outage/" target="_blank" rel="noopener">Cloudflare blog: Understanding how Facebook disappeared from the Internet</a></td><td>The 2021 outage seen from outside: BGP route withdrawals, DNS failing, with graphs and times.</td></tr>
+        <tr><td><a href="https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/" target="_blank" rel="noopener">Facebook Engineering: More details about the October 4 outage</a></td><td>The same outage from inside: the maintenance command and why the DNS servers withdrew their BGP routes.</td></tr>
+        <tr><td><a href="https://www.professormesser.com/network-plus/n10-009/n10-009-video/dynamic-routing-n10-009/" target="_blank" rel="noopener">Professor Messer: Dynamic Routing (N10-009)</a></td><td>Short notes page for a video lesson on OSPF, EIGRP and BGP (it does not cover RIP).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=RIP+OSPF+BGP+routing+protocols+explained" target="_blank" rel="noopener">YouTube search: "RIP OSPF BGP routing protocols explained"</a></td><td>⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=count+to+infinity+problem+distance+vector" target="_blank" rel="noopener">YouTube search: "count to infinity problem distance vector"</a></td><td>⚠️ <b>Search link</b>: GATE-style explanations; a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Autonomous system</b> = networks under one organisation. <b>Inside</b>: IGPs (RIP, OSPF). <b>Between</b>: BGP.</li>
+        <li><b>RIP</b> = distance vector, Bellman-Ford, hop count, <b>max 15 (16 = unreachable)</b>, full table every 30 s, <b>UDP 520</b>. Problem: count to infinity → split horizon, poison reverse, hold-down.</li>
+        <li><b>OSPF</b> = link state, flood LSAs → same map → <b>Dijkstra</b>, cost = bandwidth-based, <b>areas / area 0</b>, fast convergence, <b>IP protocol 89</b>.</li>
+        <li><b>BGP</b> = <b>path vector</b>, between ASes, policy + AS path, loop prevention by AS path, <b>TCP 179</b>, the glue of the internet.</li>
+        <li>One line: <b>RIP small · OSPF big inside · BGP between</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, MCQ, GATE and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is OSPF? Give its type, algorithm, metric and what it runs over.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Open Shortest Path First: an open-standard link state interior routing protocol. Routers flood link-state advertisements so all have the same map, and each runs Dijkstra's shortest path first algorithm. Metric = cost based on bandwidth (Cisco: 100 Mbps ÷ bandwidth). It runs directly over IP, protocol 89, and uses areas with backbone area 0.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why can RIP not be used in a large network? Give two reasons.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) Its maximum is 15 hops; 16 means unreachable. (2) It converges slowly (whole table every 30 s, news travels one neighbour at a time) and can suffer count to infinity. Also, hop count ignores bandwidth, so it may choose slow links, and the periodic full tables waste bandwidth.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> (a) A company has 300 routers across 10 buildings with backup links. (b) The same company connects to two different ISPs and wants to control which one its traffic uses. Which protocol for each, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) OSPF inside: no hop limit, fast convergence on backup links, bandwidth-based cost, and areas to keep it manageable. (b) BGP with the two ISPs: it runs between autonomous systems and is policy-based, so the company can prefer one ISP and keep the other as backup.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give five differences between RIP, OSPF and BGP.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Type: distance vector / link state / path vector. Where: inside an AS / inside an AS / between ASes. Metric: hop count / bandwidth cost / policy and AS path. Updates: full table every 30 s / only changes / only changes. Transport: UDP 520 / IP protocol 89 / TCP 179. Convergence: slow / fast / slow. Scale: small / large enterprise / internet.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Explain)</b> What is the count-to-infinity problem? Name two ways to reduce it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">In distance vector routing, after a network fails, routers can keep believing each other's old routes. They form a loop and raise the metric by one with each update until it reaches infinity (16 in RIP). Fixes: split horizon (don't advertise a route back to the neighbour it came from), poison reverse (advertise it back as 16), hold-down timers, triggered updates.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which routing protocol runs over TCP port 179?
+        <div class="opts"><button data-k="a">(a) RIP</button><button data-k="b">(b) OSPF</button><button data-k="c">(c) BGP</button><button data-k="d">(d) EIGRP</button></div>
+        <div class="feedback explain">Answer: <b>(c) BGP</b>. RIP uses UDP 520; OSPF and EIGRP run directly on IP (protocols 89 and 88).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> In RIP, a route with a hop count of 16 means:
+        <div class="opts"><button data-k="a">(a) The best route</button><button data-k="b">(b) The network is unreachable</button><button data-k="c">(c) 16 routers on the path</button><button data-k="d">(d) The default route</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. RIP allows at most 15 hops; 16 is "infinity".</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> Which algorithm does OSPF use to compute routes?
+        <div class="opts"><button data-k="a">(a) Dijkstra's shortest path first</button><button data-k="b">(b) Bellman-Ford</button><button data-k="c">(c) Flooding only</button><button data-k="d">(d) Spanning tree</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. OSPF floods link state to build the map, then runs Dijkstra. Bellman-Ford is behind distance vector (RIP).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../22-routing-basics/">← Lesson 22</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../24-icmp-ping-traceroute/"><b>Lesson 24: ICMP, ping, traceroute →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

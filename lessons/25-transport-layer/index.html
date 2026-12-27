@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 25: Role of the Transport Layer | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 25</h4>
+    <a href="#why">1. Why a transport layer? (IP is not enough)</a>
+    <a href="#where">2. Where it sits: layer 4, end to end</a>
+    <a href="#delivery">3. Hop-to-hop vs host-to-host vs process-to-process</a>
+    <a href="#mux">4. Multiplexing and demultiplexing</a>
+    <a href="#segment">5. Segmentation and reassembly</a>
+    <a href="#problems">6. What IP can't promise, and the fixes</a>
+    <a href="#services">7. Services + connection-oriented vs connectionless</a>
+    <a href="#protocols">8. TCP and UDP in one line (+ QUIC, SCTP)</a>
+    <a href="#example">9. Real-world example</a>
+    <a href="#differences">10. Important differences</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (55)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 5 · Transport Layer</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 25: Role of the Transport Layer</h1>
+      <p class="oneliner">In one line: the network layer (IP) brings a packet to the <b>right computer</b>; the <b>transport layer</b> (layer 4) brings the data to the <b>right application</b> on that computer, using <b>port numbers</b>. It works <b>end to end</b> (only in the two end computers) and can add the services IP does not give: splitting data into <b>segments</b> and putting them back in order, <b>reliable delivery</b>, error detection, <b>flow control</b> and <b>congestion control</b>. Its two main protocols are <b>TCP</b> and <b>UDP</b>.</p>
+      <p style="color:var(--muted)">Recap: Lesson 6 gave a short look at layer 4. Lesson 15 explained <b>ports and sockets</b>. Lessons 22 and 24 finished the network layer: routers move packets <b>host to host</b> using IP addresses. This lesson opens <b>Module 5</b> and answers one question: <b>if IP already delivers the packet, why do we need another layer?</b></p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the function of the Transport Layer?" (PrepInsta, <i>Infosys frequently asked questions</i> Q6) · "What are the responsibilities of Transport Layer?" (IndiaBIX technical Q35) · "What are the layers in the OSI Reference Model? Describe each layer briefly." (SoftwareTestingHelp Q6, and in almost every list: Guru99 Q2, Edureka Q9–10, GUVI Q5, Unstop Q3, Masai Q2, PrepInsta Q6, Tecmint Q2, Deloitte page) · MCQs: "Which layer is responsible for process-to-process delivery?" (MCQmate, Scaler quiz) · "Which OSI layer is also called the end-to-end layer?" (Scaler quiz) · "Which layer divides each message into packets at the source and re-assembles them at the destination?" (UGC NET Oct 2022, via Testbook) · GATE CS 2003 Q28: what a transport protocol <b>must</b> do over and above the network protocol.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 55 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why do we need a transport layer, if IP already delivers? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="why"></div>
+      <p class="sub"><b>Why:</b> IP gets a packet to the right <b>computer</b>. But a computer runs many programs at once, and IP gives <b>no guarantees</b>. Two gaps are left, and the transport layer fills both.</p>
+      <table>
+        <tr><th>Gap left by IP (network layer)</th><th>What the transport layer adds</th></tr>
+        <tr><td><b>IP only finds the computer.</b> The IP header has a source and destination IP address, nothing that says which app.</td><td><b>Port numbers</b> in its header, so data reaches the right <b>process</b> (running program). This is <b>process-to-process</b> delivery.</td></tr>
+        <tr><td><b>IP is "best effort".</b> It tries, but packets can be <b>lost</b>, <b>duplicated</b>, arrive <b>out of order</b> or <b>damaged</b>. RFC 791 (the IP standard) says: "The internet protocol does not provide a reliable communication facility."</td><td><b>Optional services</b> that the app can choose: reliable delivery, ordering, error detection, flow control, congestion control (section 6).</td></tr>
+      </table>
+      <ul>
+        <li><b>Process</b> = a program that is running, for example your browser, WhatsApp or Spotify.</li>
+        <li><b>Building and flat:</b> the IP address is the building's address; the port number is the flat number (Lesson 15). The postman (IP) brings the letter to the building; the transport layer takes it to the right flat.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "The network layer gives host-to-host delivery, and it is best effort. The transport layer gives process-to-process delivery using port numbers, and it can add reliability, ordering, flow control and congestion control on top of IP."</p></div>
+    </section>
+
+    <section class="block" id="where">
+      <h2>2. Where it sits: layer 4, end to end <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="where"></div>
+      <ul>
+        <li><b>OSI model:</b> layer 4, between the session layer (5) above and the network layer (3) below. <b>TCP/IP model:</b> the transport layer, between application and internet. Some books (and IndiaBIX's Cisco-style MCQs) use the older DoD model name, <b>host-to-host layer</b>.</li>
+        <li><b>End to end:</b> the transport layer runs only in the <b>two end computers</b> (hosts). Routers in the middle work only up to layer 3: they read the IP header and forward the packet; they do not open the transport header for delivery. That is why layer 4 is called the <b>end-to-end layer</b>, and why we say transport gives a <b>logical</b> connection between two processes.</li>
+        <li><b>Data unit (PDU):</b> with TCP it is a <b>segment</b>; with UDP it is a <b>datagram</b> (RFC 768 says "user datagram"). Down the stack: message (application) → segment / datagram (transport) → packet (network) → frame (data link) → bits (Lesson 8).</li>
+        <li><b>Protocols at this layer:</b> <b>TCP</b> and <b>UDP</b> (the two you must know). 🟢 Also QUIC and SCTP (section 8).</li>
+      </ul>
+      <p><span class="pill aware">🟢</span> <b>Small exception:</b> some middle boxes do peek at ports: NAT routers (Lesson 14), firewalls and "layer 4" load balancers. They do this for translation or filtering, not to deliver your data. The delivery logic of layer 4 still runs in the end hosts.</p>
+    </section>
+
+    <section class="block" id="delivery">
+      <h2>3. Three kinds of delivery: hop-to-hop, host-to-host, process-to-process <span class="pill must">🔴 Must learn</span></h2>
+      <table>
+        <tr><th>Delivery</th><th>Layer</th><th>Address used</th><th>From → to</th></tr>
+        <tr><td><b>Hop-to-hop</b> (node-to-node)</td><td>Data link (2)</td><td>MAC address (Lesson 13)</td><td>One device to the next device on the same link</td></tr>
+        <tr><td><b>Host-to-host</b></td><td>Network (3)</td><td>IP address</td><td>Source computer to destination computer, across many networks</td></tr>
+        <tr><td><b>Process-to-process</b> (end-to-end)</td><td>Transport (4)</td><td>Port number</td><td>An app on one computer to the right app on the other computer</td></tr>
+      </table>
+      <div class="explain"><p><b>Memory trick:</b> MAC → next device · IP → right computer · port → right app. The full "address" of an app is IP + port (+ protocol), which is a <b>socket</b> address (Lesson 15).</p></div>
+    </section>
+
+    <section class="block" id="mux">
+      <h2>4. Multiplexing and demultiplexing <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="mux"></div>
+      <p class="sub"><b>Why:</b> your phone has <b>one</b> network connection and <b>one</b> IP address, but many apps use the network at the same time. The transport layer lets them all share it, and sorts the replies.</p>
+      <ul>
+        <li><b>Multiplexing</b> (at the <b>sender</b>, many → one): the transport layer collects data from many sockets (apps), adds a header with the <b>source port</b> and <b>destination port</b> to each piece, and passes all of them to the network layer to go out on the same link.</li>
+        <li><b>Demultiplexing</b> (at the <b>receiver</b>, one → many): for every arriving segment, the transport layer reads the header, mainly the <b>destination port</b>, and delivers the data to the matching socket (app).</li>
+        <li>Both TCP and UDP do this. RFC 9293 (TCP) says TCP "uses port numbers to identify application services and to multiplex distinct flows between hosts".</li>
+      </ul>
+      <table>
+        <tr><th></th><th>UDP demultiplexing</th><th>TCP demultiplexing</th></tr>
+        <tr><td>Socket found using</td><td>Destination IP + <b>destination port</b></td><td>The full <b>4-tuple</b>: source IP, source port, destination IP, destination port (Lesson 15)</td></tr>
+        <tr><td>Result</td><td>Datagrams from different senders to the same port go to the <b>same</b> socket</td><td>Each client connection gets its <b>own</b> socket, even on the same server port 443</td></tr>
+      </table>
+      <div class="explain"><p><b>Example:</b> a reply arrives with destination port 52000 → the browser's socket; 50100 → WhatsApp; 51200 → Spotify (example port numbers). Without ports, the phone would not know which app the data is for.</p></div>
+      <p><span class="pill aware">🟢</span> Don't mix this with <b>physical-layer multiplexing</b> (FDM, TDM, WDM: many signals on one cable), which IndiaBIX also asks about. Transport multiplexing is about many <b>apps</b> sharing one network connection, using ports.</p>
+    </section>
+
+    <section class="block" id="segment">
+      <h2>5. Segmentation and reassembly <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="segment"></div>
+      <ul>
+        <li><b>Segmentation</b> (sender): a big piece of app data (a photo, a web page) is cut into smaller pieces that fit in one packet each. Each piece gets a transport header (ports + a <b>sequence number</b>). Each piece is now a <b>segment</b>.</li>
+        <li><b>Reassembly</b> (receiver): the pieces may arrive out of order. The transport layer uses the sequence numbers to put them back in order, joins them, and hands the <b>complete data</b> to the app.</li>
+        <li><b>Why not send it whole?</b> Every link has a maximum packet size (the MTU). Smaller pieces also mean only a lost piece needs to be resent, not the whole file.</li>
+      </ul>
+      <div class="explain"><p><b>Be precise in interviews:</b> TCP does segmentation and reassembly (it treats data as a stream of bytes and numbers every byte). <b>UDP does not</b>: each message from the app goes as <b>one</b> datagram, with no sequence number, and the receiver gets datagrams in whatever order they arrive. (If a datagram is bigger than the link allows, IP may split it into fragments; that is the network layer's job, not UDP's.)</p></div>
+    </section>
+
+    <section class="block" id="problems">
+      <h2>6. What IP alone can't promise, and the transport service that fixes each <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="problems"></div>
+      <table>
+        <tr><th>Problem with IP alone</th><th>Transport service</th><th>How (one line)</th><th>Taught in</th></tr>
+        <tr><td>Packet <b>lost</b></td><td><b>Reliable delivery</b></td><td>Receiver sends acknowledgements (ACKs); sender resends after a timeout</td><td>Lesson 20 (ARQ), Lesson 26</td></tr>
+        <tr><td>Packet <b>duplicated</b></td><td>Duplicate detection</td><td>Sequence numbers: "I already have this one", drop the copy</td><td>Lesson 26</td></tr>
+        <tr><td>Packets <b>out of order</b></td><td><b>In-order delivery</b></td><td>Sequence numbers: hold and reorder before giving data to the app</td><td>Section 5, Lesson 26</td></tr>
+        <tr><td>Bits <b>damaged</b></td><td><b>Error detection</b></td><td>Checksum in the transport header; a bad segment is discarded</td><td>Lesson 19</td></tr>
+        <tr><td>Sender <b>too fast</b> for the receiver</td><td><b>Flow control</b></td><td>Receiver advertises how much it can take (window)</td><td>Lesson 20</td></tr>
+        <tr><td>Network <b>overloaded</b></td><td><b>Congestion control</b></td><td>Sender slows down when it sees loss or delay</td><td>Lesson 28</td></tr>
+      </table>
+      <ul>
+        <li><b>Best effort</b> = the network tries to deliver each packet but makes <b>no promise</b> about delivery, order, timing or correctness. RFC 791: IP has "no mechanisms to augment end-to-end data reliability, flow control, sequencing".</li>
+        <li><b>Flow control vs congestion control</b> in one line: flow control protects the <b>receiver</b>; congestion control protects the <b>network</b> (Lesson 20 section 9, Lesson 28).</li>
+        <li>These services are <b>optional</b>. A transport protocol <b>may</b> provide them. TCP provides all of them; UDP provides only ports and a checksum.</li>
+      </ul>
+      <div class="explain"><p><b>Common confusion:</b> the data link layer also does error detection (CRC) and flow control, but only for <b>one link</b>. The transport layer does them <b>end to end</b>, between the two hosts, which also catches errors that happen inside routers.</p></div>
+    </section>
+
+    <section class="block" id="services">
+      <h2>7. The services, and connection-oriented vs connectionless <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="services"></div>
+      <h3>All the jobs of the transport layer (the "functions" answer)</h3>
+      <ol>
+        <li><b>Process-to-process delivery</b> using <b>port numbers</b> (IndiaBIX calls this "service-point addressing").</li>
+        <li><b>Multiplexing and demultiplexing</b>: many apps share one connection (section 4).</li>
+        <li><b>Segmentation and reassembly</b> (section 5).</li>
+        <li><b>Connection control</b>: connection-oriented or connectionless (below).</li>
+        <li><b>Reliability / error control</b>: detect errors (checksum), recover lost data (ACKs, resend), remove duplicates, keep order.</li>
+        <li><b>Flow control</b>: don't overwhelm the receiver.</li>
+        <li><b>Congestion control</b>: don't overload the network.</li>
+      </ol>
+      <p>IndiaBIX's answer (Q35) lists: "Service-point Addressing, Segmentation and reassembly, Connection Control, Flow Control, Error Control". GeeksforGeeks adds multiplexing/demultiplexing and congestion control. Saying all seven above covers both.</p>
+      <h3>Connection-oriented vs connectionless <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>Connection-oriented</th><th>Connectionless</th></tr>
+        <tr><td>Idea</td><td>Set up a connection first, send data, then close it</td><td>Just send each message; no set-up</td></tr>
+        <tr><td>Analogy</td><td>📞 A phone call: dial, talk, hang up</td><td>✉️ SMS or a posted letter</td></tr>
+        <tr><td>State kept</td><td>Both ends remember the connection (sequence numbers, window)</td><td>Each message is handled on its own</td></tr>
+        <tr><td>Transport example</td><td><b>TCP</b></td><td><b>UDP</b></td></tr>
+      </table>
+      <p class="sub">How TCP sets up and closes a connection (the 3-way handshake) is <b>Lesson 26</b>. Don't confuse "connection-oriented" with "reliable": they usually go together in TCP, but they are two different ideas.</p>
+    </section>
+
+    <section class="block" id="protocols">
+      <h2>8. The protocols: TCP and UDP in one line each <span class="pill must">🔴</span></h2>
+      <table>
+        <tr><th>Protocol</th><th>In one line</th><th>Details</th></tr>
+        <tr><td><b>TCP</b> (Transmission Control Protocol)</td><td>Connection-oriented and reliable: "a reliable, in-order, byte-stream service" (RFC 9293), with flow and congestion control. Used for web pages, email, file transfer.</td><td>Lesson 26</td></tr>
+        <tr><td><b>UDP</b> (User Datagram Protocol)</td><td>Connectionless and lightweight: sends messages "with a minimum of protocol mechanism" (RFC 768). No guarantees, less delay. Used for DNS queries, live calls, games, streaming.</td><td>Lesson 27</td></tr>
+      </table>
+      <p><b>Teaser:</b> "TCP vs UDP" is one of the most asked CN questions of all. The full comparison table and "when to use which" are in <b>Lesson 27</b>; the handshake is in <b>Lesson 26</b>.</p>
+      <p><span class="pill aware">🟢</span> <b>QUIC</b> (RFC 9000): a newer transport protocol that runs <b>on top of UDP</b> and adds its own reliability, ordering, congestion control and built-in encryption. <b>HTTP/3</b> runs over QUIC. It came up in underratedcoder's list ("What is HTTP/2 and HTTP/3?", "How does QUIC help AI chat and streaming apps?") and in Tecmint's TCP vs UDP answer. Lesson 27 says more.</p>
+      <p><span class="pill aware">🟢</span> <b>SCTP</b> (Stream Control Transmission Protocol, RFC 9260): a reliable, message-based transport protocol that can carry several streams in one association. It appears in textbook MCQ sets ("UDP, TCP and SCTP"), and is used mainly in telecom signalling and in WebRTC data channels. Just know the name.</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world example and where software engineers meet layer 4</h2>
+      <table>
+        <tr><th>Situation</th><th>What the transport layer is doing</th></tr>
+        <tr><td><b>You watch YouTube while WhatsApp and Spotify run</b></td><td>Three apps, one Wi-Fi link: multiplexing on the way out, demultiplexing by destination port on the way in.</td></tr>
+        <tr><td><b>A big file download</b></td><td>TCP cuts it into segments, resends lost ones and reassembles them in order. You get the exact file.</td></tr>
+        <tr><td><b>A video call</b></td><td>Often UDP-based: a late packet is useless, so speed matters more than resending.</td></tr>
+        <tr><td><b>Your backend server</b></td><td>Your app "listens on port 8080": that is a transport-layer port. "Address already in use" = the port is taken (Lesson 15).</td></tr>
+        <tr><td><b>See it yourself</b></td><td><code>netstat -an</code> (Windows/Linux) or <code>ss -tuln</code> (Linux) lists TCP and UDP sockets with their ports.</td></tr>
+        <tr><td><b>Cloud load balancers</b></td><td>A "layer 4" load balancer decides using IP + port (TCP/UDP); a "layer 7" one reads HTTP (e.g. AWS NLB vs ALB).</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>10. Important differences</h2>
+      <table>
+        <tr><th></th><th>Network layer (3)</th><th>Transport layer (4)</th></tr>
+        <tr><td>Delivers</td><td>Host to host (right computer)</td><td>Process to process (right app)</td></tr>
+        <tr><td>Address</td><td>IP address</td><td>Port number</td></tr>
+        <tr><td>Runs in</td><td>Every host <b>and every router</b></td><td>Only the two <b>end hosts</b></td></tr>
+        <tr><td>Data unit</td><td>Packet</td><td>Segment (TCP) / datagram (UDP)</td></tr>
+        <tr><td>Guarantees</td><td>None (best effort)</td><td>Depends on protocol: TCP reliable, UDP none</td></tr>
+        <tr><td>Main protocols</td><td>IP, ICMP</td><td>TCP, UDP</td></tr>
+      </table>
+      <table>
+        <tr><th></th><th>Multiplexing</th><th>Demultiplexing</th></tr>
+        <tr><td>Where</td><td>Sender</td><td>Receiver</td></tr>
+        <tr><td>Direction</td><td>Many apps → one link (many to one)</td><td>One link → the right app (one to many)</td></tr>
+        <tr><td>Uses</td><td>Adds source + destination ports to the header</td><td>Reads the destination port (TCP: the 4-tuple)</td></tr>
+      </table>
+      <table>
+        <tr><th></th><th>Data link error/flow control</th><th>Transport error/flow control</th></tr>
+        <tr><td>Scope</td><td>One link (hop to hop)</td><td>End to end (host to host, for one process pair)</td></tr>
+        <tr><td>Example</td><td>CRC in the Ethernet frame (Lesson 19)</td><td>TCP checksum, ACKs, receive window (Lessons 19, 20)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"The transport layer is layer 4. It provides process-to-process, end-to-end delivery: IP gets the packet to the right computer, and the transport layer uses port numbers to get the data to the right application. It also does segmentation and reassembly, and depending on the protocol it adds reliability, ordering, error checking, flow control and congestion control. The two main protocols are TCP, which is connection-oriented and reliable, and UDP, which is connectionless and fast."</p>
+      <h3>🗣️ 30-second answer: "Why do we need the transport layer if IP already delivers packets?"</h3>
+      <p class="say">"IP only does host-to-host delivery, and it is best effort: packets can be lost, duplicated, reordered or corrupted, and IP doesn't fix that. Also, one computer runs many applications, and the IP header doesn't say which one the data is for. The transport layer solves both. It adds port numbers, so many apps can share one connection: that's multiplexing at the sender and demultiplexing at the receiver. And protocols like TCP add sequence numbers, acknowledgements, retransmission, a checksum, flow control and congestion control, so the app gets reliable, in-order data. Apps that prefer speed can use UDP, which gives just ports and a checksum."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What does the transport layer do in the OSI model? (asked inside "Explain the OSI layers")</summary>Layer 4 provides end-to-end, process-to-process delivery using port numbers, segmentation and reassembly, and (with TCP) reliability, ordering, flow control and congestion control. Protocols: TCP, UDP. Data unit: segment / datagram.</details>
+      <details class="qa"><summary>Q2. Which protocols work at the transport layer?</summary>TCP and UDP are the main two. QUIC (on top of UDP, used by HTTP/3) and SCTP are others worth knowing by name. IP and ICMP are network layer; HTTP, DNS, FTP are application layer.</details>
+      <details class="qa"><summary>Q3. What are the functions / responsibilities of the transport layer?</summary>Process-to-process delivery (port / service-point addressing), multiplexing and demultiplexing, segmentation and reassembly, connection control (connection-oriented or connectionless), error control (checksum, ACKs, retransmission, duplicates, order), flow control, congestion control.</details>
+      <details class="qa"><summary>Q4. Which layer is responsible for process-to-process delivery? Which is called the end-to-end layer?</summary>The transport layer, for both. Data link = hop-to-hop (node-to-node), network = host-to-host, transport = process-to-process / end-to-end.</details>
+      <details class="qa"><summary>Q5. What is the role of port numbers in transport-layer communication?</summary>A port (16 bits, 0–65535) identifies a process/service on a host. Source and destination ports are in every TCP and UDP header; the receiver uses the destination port (TCP: the full 4-tuple) to hand the data to the right socket. Details in Lesson 15.</details>
+      <details class="qa"><summary>Q6. What is multiplexing and demultiplexing at the transport layer?</summary>Multiplexing (sender): collecting data from many sockets, adding transport headers with ports, and sending it over one network connection. Demultiplexing (receiver): reading the header of each arriving segment and delivering it to the correct socket. UDP uses destination IP + port; TCP uses the 4-tuple.</details>
+      <details class="qa"><summary>Q7. Which layer divides a message into segments and reassembles them? What is the data unit at layer 4?</summary>The transport layer. Its data unit is a segment (TCP) or a (user) datagram (UDP). Strictly, TCP segments a byte stream; UDP sends each message as one datagram.</details>
+      <details class="qa"><summary>Q8. What is the difference between connection-oriented and connectionless service?</summary>Connection-oriented: a connection is set up before data and closed after (TCP, like a phone call); both ends keep state. Connectionless: each message is sent independently with no set-up (UDP, like SMS).</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>If IP already delivers packets, why do we need TCP/UDP?</summary>IP is host-to-host and best effort. Transport adds ports (to reach the right process) and, in TCP, reliability, ordering, flow and congestion control.</details>
+      <details class="qa"><summary>Do routers run the transport layer?</summary>No. Routers work up to layer 3 (IP). Transport runs only in the end hosts; that is what end-to-end means. (NAT routers and firewalls may read ports for translation/filtering.)</details>
+      <details class="qa"><summary>Is the transport layer always reliable?</summary>No. Reliability is optional. TCP is reliable; UDP is not. The one thing every transport protocol must do is end-to-end (process-to-process) delivery (GATE CS 2003 Q28).</details>
+      <details class="qa"><summary>The data link layer already detects errors. Why does the transport layer do it again?</summary>The data link layer checks one link at a time. Errors can still happen inside a router or on a link without checking. The transport checksum checks the data end to end.</details>
+      <details class="qa"><summary>Flow control vs congestion control?</summary>Flow control: don't send faster than the receiver can handle (receiver-side window). Congestion control: don't send more than the network can carry (sender slows down on loss/delay). Lessons 20 and 28.</details>
+      <details class="qa"><summary>Which TCP/IP layer equals the OSI transport layer?</summary>The transport layer (called host-to-host in the older DoD model). OSI layers 5–7 map to the TCP/IP application layer.</details>
+      <details class="qa"><summary>What is QUIC? 🟢</summary>A transport protocol built on UDP (RFC 9000) with its own reliability, congestion control and built-in encryption. HTTP/3 uses it.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying the transport layer delivers to the right <b>computer</b>. That is the network layer. Transport delivers to the right <b>process</b>.</li>
+        <li>Saying "the transport layer is reliable". Only <b>TCP</b> is; UDP is not.</li>
+        <li>Saying IP is reliable "because TCP/IP is reliable". IP itself is best effort; reliability comes from TCP.</li>
+        <li>Saying UDP does segmentation and reordering. It does not; each message is one datagram.</li>
+        <li>Thinking routers check ports to deliver data. Routers forward by IP address; transport is end to end.</li>
+        <li>Mixing transport multiplexing (apps sharing a connection, by port) with physical multiplexing (FDM/TDM, many signals on a cable).</li>
+        <li>Calling the TCP/UDP data unit a "frame" or "packet". It is a segment (TCP) or datagram (UDP).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS 2003 Q28:</b> "Which of the following functionality <i>must</i> be implemented by a transport protocol over and above the network protocol?" (a) recovery from packet losses (b) detection of duplicate packets (c) packet delivery in the correct order (d) end to end connectivity → <b>(d)</b>. Reason: UDP is a transport protocol and does none of (a)–(c).</li>
+        <li><b>Delivery levels:</b> data link = node-to-node / hop-to-hop, network = host-to-host (source-to-destination of a packet), transport = process-to-process (source-to-destination of the <b>entire message</b>, as IndiaBIX words it).</li>
+        <li><b>Addresses by layer (Forouzan style):</b> physical (MAC) address → data link; logical (IP) address → network; port address → transport; specific address (URL, email) → application.</li>
+        <li><b>Port number:</b> 16 bits → 65,536 values, 0–65535 (well-known 0–1023, registered 1024–49151, dynamic 49152–65535; Lesson 15). Some MCQ sites write "65,535 ports"; the exact count is 65,536 values.</li>
+        <li><b>Socket address</b> = IP address + port number. UDP socket identified by (destination IP, destination port); TCP connection by the 4-tuple.</li>
+        <li><b>UDP checksum:</b> optional over IPv4 (an all-zero checksum means "not computed", RFC 768), mandatory over IPv6. TCP checksum is always required. Both cover a pseudo-header with the IP addresses.</li>
+        <li><b>Classic MCQs:</b> "process-to-process delivery?" → transport · "end-to-end layer?" → transport · "layer that segments and reassembles messages?" → transport (UGC NET Oct 2022) · "TCP/IP layer equal to OSI transport (DoD model)?" → host-to-host (IndiaBIX) · "transport PDU?" → segment / user datagram (IndiaBIX Q99).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/videos/3/" target="_blank" rel="noopener">Kurose &amp; Ross: Chapter 3 video lectures (3.1 Transport-layer services, 3.2 Multiplexing and demultiplexing)</a></td><td>The textbook authors' own lectures on exactly this lesson. Found by search; the site did not load during our check, so try again later if it is down.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/?p=160750" target="_blank" rel="noopener">GeeksforGeeks: Multiplexing and Demultiplexing in Transport Layer</a></td><td>Diagrams of many apps sharing one connection, with a WhatsApp/Hike example. Good second view of section 4.</td></tr>
+        <tr><td><a href="https://www.geeksforgeeks.org/?p=171513" target="_blank" rel="noopener">GeeksforGeeks: Transport Layer responsibilities</a></td><td>The list of jobs: process-to-process delivery, end-to-end connection, multiplexing, congestion control, error control, flow control.</td></tr>
+        <tr><td><a href="https://www.techtarget.com/searchnetworking/definition/Transport-layer" target="_blank" rel="noopener">TechTarget: transport layer</a></td><td>A short definition page: ports, reordering with segment numbers, flow and congestion control, and a mention of QUIC and SCTP.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=transport+layer+multiplexing+demultiplexing+explained" target="_blank" rel="noopener">YouTube search: "transport layer multiplexing demultiplexing explained"</a></td><td>Short animated explanations. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=process+to+process+delivery+transport+layer" target="_blank" rel="noopener">YouTube search: "process to process delivery transport layer"</a></td><td>Exam-style explanations of host-to-host vs process-to-process. ⚠️ <b>Search link</b>.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>Network layer</b> = right computer (IP, host-to-host, best effort). <b>Transport layer</b> = right app (port, process-to-process, end to end).</li>
+        <li>Layer 4 runs only in the <b>end hosts</b>, not in routers. Data unit: <b>segment</b> (TCP) / <b>datagram</b> (UDP).</li>
+        <li><b>Multiplexing</b> at the sender (many apps → one link), <b>demultiplexing</b> at the receiver (by destination port; TCP uses the 4-tuple).</li>
+        <li><b>Segmentation and reassembly</b>: cut, number, reorder, join (TCP; UDP sends each message as one datagram).</li>
+        <li>Services a transport protocol <b>may</b> add: reliable delivery, ordering, error detection (checksum), flow control, congestion control. <b>TCP</b> = connection-oriented, all of them. <b>UDP</b> = connectionless, just ports + checksum. Next: TCP in Lesson 26, UDP and TCP vs UDP in Lesson 27.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 55 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is the transport layer? List its main functions.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Layer 4 of the OSI model (transport layer in TCP/IP). It provides end-to-end, process-to-process delivery using port numbers. Functions: process-to-process delivery (port addressing), multiplexing and demultiplexing, segmentation and reassembly, connection control (connection-oriented or connectionless), error control (checksum, ACKs, retransmission), flow control and congestion control. Protocols: TCP and UDP.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> IP already delivers packets to the destination computer. Why do we still need a transport layer? Give two reasons.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) IP is host-to-host: it finds the computer, but the IP header doesn't say which of the many running apps should get the data. The transport layer adds port numbers for process-to-process delivery. (2) IP is best effort: packets can be lost, duplicated, reordered or damaged. Transport protocols like TCP add sequence numbers, ACKs, retransmission, a checksum, flow control and congestion control.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Your laptop is downloading a file in Chrome, playing Spotify and running a Zoom call, all over one Wi-Fi connection. How does each reply reach the right app?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Each app's socket has its own port. On the way out, the transport layer multiplexes: it adds source and destination ports to each app's data and sends everything over the same link. Replies arrive mixed; the transport layer demultiplexes: it reads each segment's destination port (for TCP, the full 4-tuple) and hands the data to the matching socket, so Chrome's data goes to Chrome, Spotify's to Spotify, and so on.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Compare host-to-host and process-to-process delivery: which layer, which address, and what each one delivers to.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Host-to-host: network layer, IP address, delivers a packet from the source computer to the destination computer across networks (best effort). Process-to-process: transport layer, port number, delivers data from an app on one computer to the right app on the other; it runs only in the end hosts (end to end). (Hop-to-hop is the data link layer, MAC address, one link.)</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A 10 MB file is sent with TCP. Segments 4 and 5 arrive in the order 5, 4, and segment 7 is lost. What does the receiver's transport layer do?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It uses sequence numbers to put 4 before 5 (reordering). For the missing segment 7, its acknowledgements show what is missing, so the sender resends it. Only when all pieces are present and in order does it reassemble them and give the complete, correct data to the app (the checksum also discards any damaged segment). The app never sees the pieces.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which layer is responsible for process-to-process delivery?
+        <div class="opts"><button data-k="a">(a) Physical layer</button><button data-k="b">(b) Network layer</button><button data-k="c">(c) Transport layer</button><button data-k="d">(d) Application layer</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Network = host-to-host; transport = process-to-process using ports.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M2.</b> (GATE CS 2003) Which functionality <i>must</i> be implemented by a transport protocol over and above the network protocol?
+        <div class="opts"><button data-k="a">(a) Recovery from packet losses</button><button data-k="b">(b) Detection of duplicate packets</button><button data-k="c">(c) Packet delivery in the correct order</button><button data-k="d">(d) End to end connectivity</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. UDP is a transport protocol and provides none of (a)–(c), so only end-to-end (process-to-process) connectivity is a must.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> At the receiver, the transport layer delivers each arriving segment to the correct application using the:
+        <div class="opts"><button data-k="a">(a) MAC address</button><button data-k="b">(b) Destination port number</button><button data-k="c">(c) TTL field</button><button data-k="d">(d) Default gateway</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. This is demultiplexing. (TCP looks at the full 4-tuple, which includes the destination port.)</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../24-icmp-ping-traceroute/">← Lesson 24</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../26-tcp-handshake/"><b>Lesson 26: TCP &amp; 3-way Handshake →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 27: UDP and TCP vs UDP | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 27</h4>
+    <a href="#udp">1. What is UDP?</a>
+    <a href="#race">2. No handshake: why UDP is "fast"</a>
+    <a href="#loss">3. What UDP does NOT do</a>
+    <a href="#header">4. The 8-byte UDP header</a>
+    <a href="#why">5. Why use an "unreliable" protocol?</a>
+    <a href="#uses">6. Where UDP is used</a>
+    <a href="#comparison">7. TCP vs UDP: the table</a>
+    <a href="#choose">8. Which would you choose for X?</a>
+    <a href="#quic">9. Reliability on top of UDP: QUIC</a>
+    <a href="#example">10. Real-world example</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (58)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 5 · Transport Layer</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 27: UDP and TCP vs UDP</h1>
+      <p class="oneliner">In one line: <b>UDP</b> (User Datagram Protocol) is the transport layer's <b>"just send it"</b> protocol: no connection, no acknowledgements, no resending, no ordering, and only an <b>8-byte header</b>. That makes it <b>low-delay and lightweight</b>, so it is used where speed matters more than perfect delivery (DNS, live calls, games), while <b>TCP</b> is used where every byte must arrive in order (web, email, files, payments).</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 previewed TCP vs UDP; Lesson 8 showed the header sizes (TCP 20 B, UDP 8 B); Lesson 15 showed that ports live in the TCP/UDP header. Lesson 25 explained what the transport layer does (multiplexing by port, segmentation), and Lesson 26 opened TCP (handshake, sequence and ACK numbers). This lesson completes Module 5's core: <b>UDP itself</b>, and the most asked comparison in CN, <b>TCP vs UDP</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (company pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Capgemini:</b> "What is the difference between TCP and UDP?" (placementpreparation.io, Computer Networks topic)</li>
+          <li><b>Deloitte:</b> "What is the difference between TCP and UDP protocols?" (placementpreparation.io, Networking and Security Q4)</li>
+          <li><b>Cognizant GenC:</b> "Explain the difference between TCP and UDP and their use cases." (placementpreparation.io, Networking and Protocols Q1)</li>
+          <li><b>Wipro:</b> "TCP or UDP: what is the difference, and where is each used?" (heynatively Wipro technical guide)</li>
+          <li><b>TCS:</b> "What is the difference between TCP and UDP (TCP vs UDP)?" (PrepInsta, "TCS Computer Network Questions" Q4)</li>
+          <li><b>TCS, Infosys, Wipro, Cognizant, Capgemini, Accenture:</b> underratedcoder lists "TCP vs UDP" as an interview focus for these "mass service recruiters".</li>
+        </ul>
+        <p style="margin:6px 0 0">General lists asking it: underratedcoder Q2 · Tecmint Q7 · GUVI Q9 + FAQ · Unstop Q5 · Guru99 Q102 · Edureka Q21–22 · SoftwareTestingHelp Q11 · Masai School Q15 · PrepInsta fresher Q15 · GeeksforGeeks Q56, Q65. These are third-party prep sites, not the companies themselves.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 58 questions</a>
+    </div>
+
+    <section class="block" id="udp">
+      <h2>1. What is UDP? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="udp"></div>
+      <p class="sub"><b>Why does it exist?</b> TCP gives reliable, ordered delivery, but it pays for it: a handshake before any data, acknowledgements, resends and waiting. Some apps don't want that cost. A DNS lookup is one tiny question and one tiny answer; a video call wants the <i>newest</i> frame, not an old one resent. They need a transport that just carries the message to the right port and gets out of the way. That is <b>UDP</b>.</p>
+      <ul>
+        <li><b>UDP = User Datagram Protocol.</b> A <b>transport layer (layer 4)</b> protocol, like TCP. It runs on top of IP (IP protocol number 17; TCP is 6).</li>
+        <li><b>Datagram</b> = one self-contained UDP message: an 8-byte header plus the data. (TCP's unit is called a <b>segment</b>.)</li>
+        <li><b>Connectionless</b> = no connection is set up before sending and none is closed after. There is <b>no handshake</b>. Each datagram is sent on its own, carrying its own source and destination port.</li>
+        <li><b>"Unreliable"</b> (best effort) = UDP does <b>not</b> acknowledge, resend or reorder. RFC 768 says: "delivery and duplicate protection are not guaranteed." Unreliable does not mean "bad"; it means <b>"no guarantee, the app decides"</b>.</li>
+        <li>What UDP <b>does</b> give on top of IP: <b>ports</b> (so data reaches the right app, the multiplexing of Lesson 25) and a <b>checksum</b> (to detect corrupted datagrams, which are then dropped).</li>
+      </ul>
+      <div class="explain"><p><b>Everyday picture:</b> TCP is a phone call: you dial, the other side says "hello", you talk, they say "hmm, okay" (acknowledgements), and if a word is lost you repeat it. UDP is dropping postcards in a postbox: each one has its own address, you don't wait for a reply, and if one gets lost, the post office won't tell you.</p></div>
+    </section>
+
+    <section class="block" id="race">
+      <h2>2. No handshake: why UDP is called "fast" <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="race"></div>
+      <p>UDP is not faster on the wire; bits travel at the same speed. It has <b>less delay and less overhead</b> because it does less work:</p>
+      <table>
+        <tr><th>TCP has to…</th><th>UDP…</th></tr>
+        <tr><td>Do a 3-way handshake (SYN, SYN-ACK, ACK) before any data: one extra round trip (Lesson 26)</td><td>Sends data in the very first packet</td></tr>
+        <tr><td>Wait for acknowledgements, and resend lost segments</td><td>Never waits, never resends</td></tr>
+        <tr><td>Hold later data until missing data arrives (in-order delivery)</td><td>Hands each datagram to the app as soon as it arrives</td></tr>
+        <tr><td>Slow down when the network is congested (congestion control, Lesson 28)</td><td>Has no built-in rate control</td></tr>
+        <tr><td>Carry a 20–60 byte header and keep connection state on both sides</td><td>Carries an 8-byte header and keeps no connection state</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "UDP is faster because it has no connection setup, no acknowledgements or retransmissions, and a smaller header, so there is less delay and less overhead. The trade-off is that it doesn't guarantee delivery or order."</p></div>
+    </section>
+
+    <section class="block" id="loss">
+      <h2>3. What UDP does NOT do (and what that means) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="loss"></div>
+      <table>
+        <tr><th>Feature</th><th>UDP</th><th>What the app sees</th></tr>
+        <tr><td>Acknowledgements / retransmission</td><td>❌ None</td><td>A lost datagram is simply gone</td></tr>
+        <tr><td>Ordering (sequence numbers)</td><td>❌ None</td><td>Datagrams may arrive out of order</td></tr>
+        <tr><td>Duplicate protection</td><td>❌ None</td><td>The same datagram can, rarely, arrive twice</td></tr>
+        <tr><td>Flow control / congestion control</td><td>❌ None</td><td>A fast sender can overflow a slow receiver; the app must pace itself</td></tr>
+        <tr><td>Error <b>detection</b></td><td>✅ Checksum</td><td>A corrupted datagram is <b>discarded</b>, not repaired or resent</td></tr>
+      </table>
+      <h3>Message-oriented (UDP) vs byte-stream (TCP) <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>UDP keeps message boundaries.</b> If the app sends 3 datagrams of 100 bytes, the receiver reads 3 separate messages of 100 bytes (if they all arrive). One send = one datagram.</li>
+        <li><b>TCP is a byte stream.</b> RFC 9293: "TCP provides a reliable, in-order, byte-stream service." TCP may combine or split the app's writes; the receiver just reads bytes, and the app must mark where one message ends.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="header">
+      <h2>4. The UDP header: 8 bytes, 4 fields <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="header"></div>
+      <pre>
+ 0                  15 16                 31   ← bits
++---------------------+---------------------+
+|     Source port     |  Destination port   |   2 bytes + 2 bytes
++---------------------+---------------------+
+|       Length        |      Checksum       |   2 bytes + 2 bytes
++---------------------+---------------------+
+|                  data ...                 |
++-------------------------------------------+       Header = 8 bytes, always</pre>
+      <table>
+        <tr><th>Field (16 bits each)</th><th>What it does</th></tr>
+        <tr><td><b>Source port</b></td><td>The sender's port, so a reply can come back (often an ephemeral port, Lesson 15). RFC 768 allows 0 if no reply is needed.</td></tr>
+        <tr><td><b>Destination port</b></td><td>The receiving app's port, e.g. 53 for DNS.</td></tr>
+        <tr><td><b>Length</b></td><td>Length of the whole datagram, <b>header + data</b>, in bytes. Minimum <b>8</b> (header only).</td></tr>
+        <tr><td><b>Checksum</b></td><td>Detects errors in the header and data (also covers a "pseudo-header" with the IP addresses 🎯). <b>Optional in IPv4</b>: all zeros means "no checksum" (RFC 768). <b>Mandatory in IPv6</b> (RFC 8200).</td></tr>
+      </table>
+      <ul>
+        <li><b>TCP's header is 20 bytes minimum and up to 60</b> with options, because it carries sequence number, acknowledgement number, flags, window and more (Lesson 26). GUVI's answer puts it exactly this way: TCP "variable header sizes between 20-60 bytes", UDP a "fixed 8-byte header".</li>
+        <li>No sequence number, no ACK number, no window in UDP → that is <b>why</b> it cannot order, resend or flow-control.</li>
+        <li>Classic MCQ: "Which is NOT a field in the UDP header? Checksum / Sequence number / Source port / Length" → <b>Sequence number</b> (Testbook UDP MCQs).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="why">
+      <h2>5. Why use an "unreliable" protocol? The benefits <span class="pill must">🔴</span></h2>
+      <ol>
+        <li><b>Low latency (delay):</b> no handshake and no waiting for resends. The first packet already carries data.</li>
+        <li><b>Low overhead:</b> 8-byte header instead of 20+, no ACK traffic. Matters for many tiny messages.</li>
+        <li><b>No connection state:</b> a server does not keep per-client connection memory, so one DNS server can answer a huge number of clients with one socket.</li>
+        <li><b>Broadcast and multicast:</b> UDP can send one datagram to many receivers. TCP cannot: a TCP connection is always between exactly two endpoints. Example: a new device asks for an IP address with a <b>DHCP broadcast</b>, because it doesn't know the server yet (RFC 2131).</li>
+        <li><b>App control:</b> the app decides what to do with loss. A video call skips a lost frame; a game sends the latest position instead of an old one; a DNS client just asks again. Building on UDP also lets new protocols like <b>QUIC</b> add their own reliability (section 9).</li>
+      </ol>
+      <p><b>The cost:</b> no guarantee of delivery or order, and no congestion control, so the app has to handle loss and pace itself.</p>
+    </section>
+
+    <section class="block" id="uses">
+      <h2>6. Where UDP is used (and where people get it wrong) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="videocall"></div>
+      <table>
+        <tr><th>Use</th><th>Port</th><th>Why UDP fits</th></tr>
+        <tr><td><b>DNS</b> queries</td><td>UDP 53</td><td>One small question, one small answer; the client retries if needed. RFC 7766: "Most DNS transactions take place over UDP." DNS also uses <b>TCP</b> (large answers, zone transfers), and TCP support is required.</td></tr>
+        <tr><td><b>DHCP</b> (get an IP address)</td><td>UDP 67 (server), 68 (client)</td><td>The new device has no IP address yet and must <b>broadcast</b>; TCP can't broadcast (RFC 2131).</td></tr>
+        <tr><td><b>Live voice and video calls</b> (VoIP, video conferencing)</td><td>varies</td><td>Late audio is useless; a lost packet is a tiny glitch. RFC 3550: apps "typically run RTP on top of UDP" for "interactive audio and video".</td></tr>
+        <tr><td><b>Online multiplayer games</b></td><td>varies</td><td>Positions update many times a second; the newest update matters, an old resent one doesn't.</td></tr>
+        <tr><td><b>Live streaming</b> (where low delay matters)</td><td>varies</td><td>Same reason as calls. Many prep answers say "streaming uses UDP"; see the warning below.</td></tr>
+        <tr><td><b>SNMP</b> (network monitoring)</td><td>UDP 161, 162 (traps)</td><td>Small, frequent status messages; UDP is the preferred mapping (RFC 3417).</td></tr>
+        <tr><td><b>TFTP</b>, <b>NTP</b> (time sync), <b>RIP</b> (routing, Lesson 22) 🟢</td><td>69, 123, 520</td><td>Small, simple exchanges (MCQ favourites).</td></tr>
+        <tr><td><b>QUIC / HTTP/3</b></td><td>usually UDP 443</td><td>A reliable, encrypted transport built on top of UDP (section 9).</td></tr>
+      </table>
+      <div class="mistake"><p><b>⚠️ Don't oversimplify "video streaming = UDP".</b> <b>Live, interactive</b> media (calls, video conferencing, games) prefers UDP. But <b>recorded video on demand</b> (YouTube, Netflix) is normally fetched in chunks over <b>HTTP</b>: that is TCP, or QUIC (which runs over UDP). The player buffers a few seconds ahead, so a TCP resend is hidden. Google's QUIC paper says QUIC serves traffic to Chrome and "a popular mobile video streaming app (YouTube)"; Netflix streams over HTTPS from its Open Connect servers. A safe interview line: <i>"Live calls and games prefer UDP; video on demand usually uses HTTP over TCP, or QUIC over UDP."</i></p></div>
+      <p><b>Used over TCP (for contrast):</b> HTTP/1.1 and HTTP/2 (web pages, REST APIs), HTTPS, SMTP/IMAP/POP3 (email), FTP, SSH, database connections (MySQL 3306, PostgreSQL 5432).</p>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>7. TCP vs UDP: the comparison table <span class="pill must">🔴 Most asked in CN</span></h2>
+      <table>
+        <tr><th>Feature</th><th>TCP (Transmission Control Protocol)</th><th>UDP (User Datagram Protocol)</th></tr>
+        <tr><td>Connection</td><td><b>Connection-oriented</b>: 3-way handshake first, connection closed at the end</td><td><b>Connectionless</b>: no setup, no teardown</td></tr>
+        <tr><td>Reliability</td><td><b>Reliable</b>: acknowledgements, retransmission of lost data</td><td><b>Unreliable / best effort</b>: no ACK, no retransmission</td></tr>
+        <tr><td>Ordering</td><td>Delivers data <b>in order</b> (sequence numbers)</td><td><b>No ordering</b>: may arrive out of order</td></tr>
+        <tr><td>Error checking</td><td>Checksum; bad segments are resent</td><td>Checksum (optional in IPv4); bad datagrams are discarded</td></tr>
+        <tr><td>Flow and congestion control</td><td><b>Yes</b> (window; slows down on congestion, Lesson 28)</td><td><b>No</b></td></tr>
+        <tr><td>Speed / delay</td><td>Slower: setup, ACKs, waiting for resends</td><td><b>Faster</b>: lower delay, less overhead</td></tr>
+        <tr><td>Header size</td><td><b>20–60 bytes</b></td><td><b>8 bytes</b> (fixed)</td></tr>
+        <tr><td>Data unit</td><td><b>Segment</b>; a continuous <b>byte stream</b></td><td><b>Datagram</b>; separate <b>messages</b> (boundaries kept)</td></tr>
+        <tr><td>Connection state</td><td>Kept on both sides</td><td>None</td></tr>
+        <tr><td>Broadcast / multicast</td><td><b>No</b>: one-to-one only</td><td><b>Yes</b>: one-to-one, one-to-many</td></tr>
+        <tr><td>Socket type (Lesson 15)</td><td><code>SOCK_STREAM</code></td><td><code>SOCK_DGRAM</code></td></tr>
+        <tr><td>IP protocol number 🎯</td><td>6</td><td>17</td></tr>
+        <tr><td>Use when</td><td>Every byte must arrive, in order</td><td>Speed and low delay matter more than a little loss</td></tr>
+        <tr><td>Examples</td><td>Web (HTTP/1.1, HTTP/2, HTTPS), email (SMTP, IMAP, POP3), FTP, SSH, file download, payments</td><td>DNS queries, DHCP, live voice/video calls, online games, SNMP, TFTP, QUIC/HTTP/3</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ 30-second answer:</b> "TCP and UDP are both transport layer protocols. TCP is connection-oriented: it sets up a connection with a three-way handshake, then guarantees reliable, in-order delivery using sequence numbers, acknowledgements and retransmission, and it also does flow and congestion control. That makes it slower, with a 20 to 60 byte header. It's used for web pages, email, file transfer and payments. UDP is connectionless: it just sends datagrams with an 8-byte header, with no acknowledgements, no retransmission and no ordering. So it's faster and lightweight, and it supports broadcast and multicast, but data can be lost. It's used for DNS, DHCP, live video calls and online games, where speed matters more than perfect delivery."</p></div>
+    </section>
+
+    <section class="block" id="choose">
+      <h2>8. "Which would you choose for X?" <span class="pill must">🔴 Scenario questions</span></h2>
+      <div data-scene="choose"></div>
+      <table>
+        <tr><th>App</th><th>Choice</th><th>One-line reason</th></tr>
+        <tr><td>Chat messages</td><td><b>TCP</b></td><td>Every message must arrive, once, in order.</td></tr>
+        <tr><td>Online payment / UPI / banking</td><td><b>TCP</b></td><td>Data must be complete and correct; no loss allowed (TLS/HTTPS on top).</td></tr>
+        <tr><td>File download / email / web page</td><td><b>TCP</b></td><td>One missing byte corrupts the file or page.</td></tr>
+        <tr><td>Video call / voice call</td><td><b>UDP</b></td><td>Low delay matters; a lost frame is skipped, not waited for.</td></tr>
+        <tr><td>Multiplayer game</td><td><b>UDP</b></td><td>Newest position matters; old data is useless.</td></tr>
+        <tr><td>DNS lookup</td><td><b>UDP</b> (TCP for big answers)</td><td>Tiny request/response; a handshake would double the time; client retries.</td></tr>
+        <tr><td>Watching a recorded movie</td><td><b>Usually TCP</b> (HTTP), or QUIC</td><td>Buffering hides resends, and the whole video must play correctly.</td></tr>
+      </table>
+      <p><b>How to answer any new case:</b> ask two questions. (1) <b>Must every byte arrive, in order?</b> → TCP. (2) <b>Is old data useless, and is low delay more important?</b> → UDP. Then say the trade-off in one line.</p>
+    </section>
+
+    <section class="block" id="quic">
+      <h2>9. Reliability can be added on top of UDP: QUIC and HTTP/3 <span class="pill imp">🟡 Good follow-up</span></h2>
+      <div data-scene="quic"></div>
+      <ul>
+        <li><b>The idea:</b> UDP gives a bare, fast delivery service. If an app needs reliability, the layer <b>above</b> UDP can add ACKs and resends itself, only where needed.</li>
+        <li><b>QUIC</b> (said "quick") is a transport protocol standardised in <b>RFC 9000</b> (2021). "QUIC packets are carried in UDP datagrams." It provides reliable, flow-controlled <b>streams</b>, fast connection setup, and <b>built-in TLS 1.3 encryption</b>.</li>
+        <li><b>HTTP/3</b> (RFC 9114) is HTTP running over QUIC. With HTTP/2 over TCP, one lost packet stalls <b>all</b> requests sharing the connection (head-of-line blocking); in QUIC, a loss only stalls the one stream it belongs to.</li>
+        <li><b>Why build on UDP instead of changing TCP?</b> RFC 9000 says QUIC uses UDP "to better facilitate deployment in existing systems and networks": networks and firewalls already carry UDP, so a new protocol inside UDP can be rolled out without replacing TCP.</li>
+        <li><b>Apps doing it themselves:</b> a DNS client resends its query after a timeout; games and call apps decide which data is worth resending.</li>
+      </ul>
+      <p style="color:var(--muted)">underratedcoder asks: "How does QUIC help AI chat and streaming apps?" Short answer: faster connection setup and no cross-stream head-of-line blocking, over UDP, with encryption built in.</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>10. Real-world example: one minute on your phone</h2>
+      <table>
+        <tr><th>What you do</th><th>Protocol underneath</th></tr>
+        <tr><td>Phone joins Wi-Fi and gets an IP address</td><td><b>DHCP over UDP</b> (broadcast)</td></tr>
+        <tr><td>You type a website name</td><td><b>DNS over UDP</b> (port 53) turns it into an IP address</td></tr>
+        <tr><td>The page loads</td><td>HTTPS over <b>TCP</b> (port 443), or HTTP/3 over <b>QUIC/UDP</b> if browser and server support it</td></tr>
+        <tr><td>You pay with UPI</td><td>HTTPS over <b>TCP</b>: must be complete and correct</td></tr>
+        <tr><td>You join a video call</td><td>Media usually over <b>UDP</b>: low delay matters more</td></tr>
+        <tr><td>You download a PDF</td><td><b>TCP</b>: every byte must arrive</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> you pick TCP or UDP when you create a socket (<code>SOCK_STREAM</code> vs <code>SOCK_DGRAM</code>, Lesson 15). Firewalls and cloud security groups open ports <b>per protocol</b>: allowing "TCP 53" does not allow "UDP 53". If a video call app or a game fails behind a strict firewall, blocked UDP is a common cause.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"UDP, the User Datagram Protocol, is a connectionless transport layer protocol. It sends independent datagrams with just an 8-byte header, without a handshake, acknowledgements, retransmission or ordering. So it's fast and lightweight but doesn't guarantee delivery. It's used for DNS, DHCP, live video calls and online games."</p>
+      <h3>🗣️ 30-second answer: "What is the difference between TCP and UDP?"</h3>
+      <p class="say">"Both are transport layer protocols. TCP is connection-oriented and reliable: it does a three-way handshake, numbers the data, acknowledges it, resends anything lost, delivers it in order, and controls flow and congestion. UDP is connectionless: it just sends datagrams with no guarantee of delivery or order, so it has less delay and only an 8-byte header compared with TCP's 20 to 60. TCP is for web, email, file transfer and payments; UDP is for DNS, live calls and games. And if you need reliability over UDP, the app or a protocol like QUIC adds it, which is how HTTP/3 works."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between TCP and UDP? (found on 14+ pages, incl. Capgemini, Deloitte, Cognizant, Wipro, TCS pages)</summary>TCP: connection-oriented (handshake), reliable (ACKs, retransmission), ordered, flow + congestion control, 20–60 B header, slower; web, email, files. UDP: connectionless, no ACK/retransmission/ordering, no flow control, 8 B header, faster; DNS, DHCP, calls, games. (See section 7.)</details>
+      <details class="qa"><summary>Q2. Where is each used? When would you pick TCP or UDP? (Cognizant, Wipro, Masai School, GUVI FAQ)</summary>TCP when every byte must arrive in order: web pages, APIs, email, file transfer, payments. UDP when low delay matters more than perfect delivery, or the app handles loss itself: DNS, live voice/video, online games. (See section 8.)</details>
+      <details class="qa"><summary>Q3. What is UDP? (Edureka Q21, GUVI Q9, SoftwareTestingHelp Q11)</summary>User Datagram Protocol: a connectionless, lightweight transport protocol that sends independent datagrams (8-byte header: source port, destination port, length, checksum) without handshake, ACKs, retransmission or ordering.</details>
+      <details class="qa"><summary>Q4. Why is UDP preferred for streaming and online gaming despite being unreliable? (GeeksforGeeks Q56)</summary>For live data, late data is useless: waiting for a resend would freeze the picture or lag the game. UDP delivers each packet at once, skips lost ones, has no handshake and little overhead. The app hides a small loss. (Recorded video on demand usually uses HTTP over TCP or QUIC.)</details>
+      <details class="qa"><summary>Q5. Why is UDP faster than TCP?</summary>No connection setup, no waiting for acknowledgements, no retransmission or reordering delays, no congestion-control slowdown, and a smaller 8-byte header. It is not faster on the wire; it just does less work.</details>
+      <details class="qa"><summary>Q6. What fields are in the UDP header? How big is it?</summary>8 bytes, 4 fields of 16 bits: source port, destination port, length (header + data, minimum 8) and checksum (optional in IPv4, mandatory in IPv6). TCP's header is 20–60 bytes.</details>
+      <details class="qa"><summary>Q7. Does DNS use TCP or UDP?</summary>Mostly UDP port 53 for normal queries. TCP port 53 is used for large responses (when the UDP reply is truncated) and zone transfers, and TCP support is required (RFC 7766).</details>
+      <details class="qa"><summary>Q8. How does QUIC help? / What does HTTP/3 run on? (underratedcoder Q30)</summary>HTTP/3 runs on QUIC, which runs over UDP. QUIC adds reliability, per-stream ordering and TLS 1.3 encryption itself, sets up connections faster, and a lost packet only stalls its own stream, not all of them.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>If UDP is unreliable, why does it have a checksum?</summary>To detect corruption. A datagram that fails the check is discarded, so the app never gets wrong data. It is error detection, not recovery: nothing is resent.</details>
+      <details class="qa"><summary>Can UDP be made reliable?</summary>Yes, by the layer above: the app adds sequence numbers, ACKs and resends, or uses a protocol like QUIC that does this over UDP.</details>
+      <details class="qa"><summary>Why does DHCP use UDP and not TCP?</summary>A new device has no IP address and doesn't know the server, so it must broadcast. TCP is one-to-one and needs a connection with known endpoints; UDP can broadcast.</details>
+      <details class="qa"><summary>Does UDP support broadcast and multicast? Does TCP?</summary>UDP does. TCP doesn't: a TCP connection is always between exactly two endpoints.</details>
+      <details class="qa"><summary>Which is "better", TCP or UDP?</summary>Neither. It is a trade-off: reliability and order (TCP) versus low delay and low overhead (UDP). Pick by what the app needs.</details>
+      <details class="qa"><summary>Is YouTube/Netflix UDP?</summary>Not simply. Video on demand is fetched over HTTP, which runs on TCP or on QUIC (QUIC is over UDP; Google uses it for the YouTube app). Live interactive media like video calls usually uses UDP directly.</details>
+      <details class="qa"><summary>What happens if a UDP datagram is lost?</summary>UDP does nothing. The receiver's app never gets it; the app decides whether to ignore it (video frame), ask again (DNS) or resend (custom protocol).</details>
+      <details class="qa"><summary>Can TCP and UDP use the same port number?</summary>Yes, they have separate port spaces (Lesson 15). DNS uses both TCP 53 and UDP 53.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"UDP has no error checking." It has a <b>checksum</b> (error <b>detection</b>); it just doesn't recover by resending.</li>
+        <li>"UDP is faster because packets travel faster." The bits go at the same speed; UDP has <b>less delay and overhead</b>.</li>
+        <li>"All video streaming uses UDP." Live calls usually do; <b>video on demand</b> usually uses HTTP over TCP or QUIC.</li>
+        <li>"DNS uses only UDP." It uses <b>both</b>; UDP for most queries, TCP for large answers and zone transfers.</li>
+        <li>"Unreliable means UDP is bad or rarely used." DNS, DHCP, calls, games and HTTP/3 all rely on it.</li>
+        <li>Calling a UDP unit a "segment". It is a <b>datagram</b> (TCP: segment).</li>
+        <li>Saying the UDP header has a sequence number. It has only <b>ports, length, checksum</b>.</li>
+        <li>Saying UDP "guarantees order" or TCP "can broadcast". Both wrong.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>UDP header</b> = 8 bytes; Length field is 16 bits and counts header + data. Max datagram length = 65,535 bytes, so over IPv4 (20-byte header, total length also 16 bits) the maximum UDP data is <b>65,535 − 20 − 8 = 65,507 bytes</b>.</li>
+        <li><b>TCP header</b>: Data Offset (4 bits) counts 32-bit words → 5 to 15 words → <b>20 to 60 bytes</b>. TCP has a header length field because of options; UDP needs none (fixed 8 bytes).</li>
+        <li><b>Checksum</b>: the UDP (and TCP) checksum covers a <b>pseudo-header</b> (source IP, destination IP, protocol, length) + header + data. IPv4: optional (0 = not computed); IPv6: mandatory.</li>
+        <li><b>IP protocol numbers</b>: TCP = 6, UDP = 17 (RFC 768: "protocol 17").</li>
+        <li><b>Classic MCQ</b>: "Transport protocols for real-time multimedia, file transfer, DNS and e-mail respectively?" → <b>UDP, TCP, UDP, TCP</b> (Testbook).</li>
+        <li><b>Ports to remember</b> (UDP): DNS 53, DHCP 67/68, TFTP 69, NTP 123, SNMP 161/162, RIP 520. (TCP: FTP 20/21, SSH 22, SMTP 25, HTTP 80, HTTPS 443, BGP 179.)</li>
+        <li><b>Overhead numericals</b>: efficiency = data / (data + headers). For 100 bytes of data over IPv4: UDP → 100/128 ≈ 78%; TCP (no options) → 100/140 ≈ 71%.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/performance/what-is-http3/" target="_blank" rel="noopener">Cloudflare Learning: What is HTTP/3?</a></td><td>An explainer page: HTTP/3 runs over QUIC on UDP instead of TCP, and why that avoids head-of-line blocking. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.professormesser.com/?p=43997" target="_blank" rel="noopener">Professor Messer: Introduction to IP (Network+ N10-007, 1.1)</a></td><td>A short video lesson with notes on IP, TCP (connection-oriented) and UDP (connectionless). Found by search.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc768" target="_blank" rel="noopener">RFC 768: User Datagram Protocol</a></td><td>The original UDP standard: only 3 pages. You can see the 8-byte header diagram yourself.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=practical+networking+TCP+vs+UDP+explaining+facts+and+debunking+myths" target="_blank" rel="noopener">YouTube search: "Practical Networking TCP vs UDP explaining facts and debunking myths"</a></td><td>A video (by Practical Networking, per its Class Central listing) comparing the headers (UDP 4 fields, 8 bytes; TCP 20–60 bytes) and busting common myths. ⚠️ <b>Search link</b>: the exact video URL was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=TCP+vs+UDP+explained+animation" target="_blank" rel="noopener">YouTube search: "TCP vs UDP explained animation"</a></td><td>Many short animated comparisons. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>UDP</b> = User Datagram Protocol: transport layer, <b>connectionless</b>, no handshake, no ACK, no retransmission, no ordering, no flow/congestion control. "Send and forget."</li>
+        <li><b>Header 8 bytes</b>: source port, destination port, length, checksum (optional in IPv4, mandatory in IPv6). TCP: 20–60 bytes.</li>
+        <li><b>Benefits</b>: low delay, low overhead, no connection state, <b>broadcast/multicast</b>. UDP keeps message boundaries; TCP is a byte stream.</li>
+        <li><b>Uses</b>: DNS (53), DHCP (67/68), live calls, games, SNMP, QUIC/HTTP/3. Video on demand usually = HTTP over TCP or QUIC.</li>
+        <li><b>Choose</b>: every byte in order → TCP (web, email, files, payments). Now matters more than perfect → UDP. Need both? Add reliability on top of UDP (QUIC).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 58 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is UDP? Name the four fields of its header and give the header size.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">UDP (User Datagram Protocol) is a connectionless transport layer protocol that sends independent datagrams without handshake, acknowledgements, retransmission or ordering. Header: source port, destination port, length, checksum, 16 bits each, so 8 bytes in total (TCP: 20–60 bytes).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> UDP does not guarantee delivery. Why do DNS and live video calls still prefer it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">DNS is one tiny question and answer: a TCP handshake would add a full round trip, and if the reply is lost, the client simply asks again. In a live call, late data is useless: waiting for a resend would freeze the video, while skipping a lost frame is only a tiny glitch. Both benefit from UDP's low delay and low overhead more than from guaranteed delivery.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Choose TCP or UDP and give one reason: (a) a banking app transfer (b) a multiplayer racing game (c) downloading a 2 GB file (d) a DHCP request.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) TCP: the data must be complete, correct and in order. (b) UDP: the newest position matters, old resent data only adds lag. (c) TCP: one missing byte corrupts the file. (d) UDP: the device has no IP yet and must broadcast, which TCP cannot do.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give six differences between TCP and UDP.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Connection-oriented vs connectionless; reliable (ACKs, retransmission) vs best effort; ordered vs no ordering; flow and congestion control vs none; 20–60 byte header vs 8 bytes; slower vs faster/lower delay; byte stream (segments) vs messages (datagrams); one-to-one only vs broadcast/multicast; web/email/files vs DNS/calls/games.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> "UDP is unreliable, yet HTTP/3 is reliable and runs over UDP." Explain how.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">HTTP/3 runs over QUIC, and QUIC packets are carried in UDP datagrams. QUIC itself adds acknowledgements, retransmission, per-stream ordering, flow control and TLS 1.3 encryption. UDP only carries the packets; the reliability is built on top of it.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> What is the size of the UDP header?
+        <div class="opts"><button data-k="a">(a) 20 bytes</button><button data-k="b">(b) 16 bytes</button><button data-k="c">(c) 8 bytes</button><button data-k="d">(d) 20 to 60 bytes</button></div>
+        <div class="feedback explain">Answer: <b>(c) 8 bytes</b>: four 2-byte fields. 20–60 bytes is TCP.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which of the following is NOT a field in the UDP header?
+        <div class="opts"><button data-k="a">(a) Checksum</button><button data-k="b">(b) Sequence number</button><button data-k="c">(c) Source port</button><button data-k="d">(d) Length</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. UDP has no sequence number, which is why it cannot order data. (Testbook UDP MCQ.)</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> Which application normally uses UDP?
+        <div class="opts"><button data-k="a">(a) DNS query</button><button data-k="b">(b) Sending email with SMTP</button><button data-k="c">(c) SSH remote login</button><button data-k="d">(d) Downloading a file with FTP</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. SMTP, SSH and FTP use TCP; normal DNS queries use UDP port 53.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../26-tcp-handshake/">← Lesson 26</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 28: Flow Control vs Congestion Control</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

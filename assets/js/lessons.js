@@ -35,13 +35,13 @@ const MODULES = [
   ]},
   { title: 'Module 4: Network Layer (Routing)', lessons: [
     [22, 'Routing basics, Static vs Dynamic', 'imp', 'lessons/22-routing-basics/'],
-    [23, 'RIP, OSPF, BGP (overview)', 'gate'],
-    [24, 'ICMP, ping, traceroute', 'imp'],
+    [23, 'RIP, OSPF, BGP (overview)', 'gate', 'lessons/23-rip-ospf-bgp/'],
+    [24, 'ICMP, ping, traceroute', 'imp', 'lessons/24-icmp-ping-traceroute/'],
   ]},
   { title: 'Module 5: Transport Layer', lessons: [
-    [25, 'Role of the Transport Layer', 'must'],
-    [26, 'TCP & 3-way Handshake', 'must'],
-    [27, 'UDP and TCP vs UDP', 'must'],
+    [25, 'Role of the Transport Layer', 'must', 'lessons/25-transport-layer/'],
+    [26, 'TCP & 3-way Handshake', 'must', 'lessons/26-tcp-handshake/'],
+    [27, 'UDP and TCP vs UDP', 'must', 'lessons/27-udp-tcp-vs-udp/'],
     [28, 'Flow Control vs Congestion Control', 'imp'],
   ]},
   { title: 'Module 6: Application Layer & Web', lessons: [

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 24: ICMP, ping, traceroute | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 24</h4>
+    <a href="#icmp">1. What is ICMP? Why does IP need it?</a>
+    <a href="#types">2. ICMP message types</a>
+    <a href="#ping">3. ping: how it works, how to read it</a>
+    <a href="#targets">4. What to ping: 127.0.0.1, gateway, 8.8.8.8, a name</a>
+    <a href="#output">5. Reading ping errors</a>
+    <a href="#traceroute">6. traceroute / tracert: how it works</a>
+    <a href="#readtrace">7. Reading real tracert output</a>
+    <a href="#firewall">8. No reply ≠ down</a>
+    <a href="#debug">9. The debugging ladder</a>
+    <a href="#comparison">10. Differences</a>
+    <a href="#icmpv6">11. ICMPv6</a>
+    <a href="#attacks">12. ICMP attacks (awareness)</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 4 · Network Layer (Routing)</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 24: ICMP, ping, traceroute</h1>
+      <p class="oneliner">In one line: <b>ICMP</b> (Internet Control Message Protocol) is IP's helper for <b>error and diagnostic messages</b>. A router that cannot deliver a packet sends back "destination unreachable"; a router that drops a packet because its TTL hit 0 sends back "time exceeded". <b>ping</b> uses ICMP <b>echo request / echo reply</b> to test reachability and measure the <b>round trip time</b>. <b>traceroute</b> (Windows: <code>tracert</code>) sends probes with <b>TTL = 1, 2, 3…</b> so that every router on the path answers "time exceeded" and reveals itself.</p>
+      <p style="color:var(--muted)">Recap: IP carries packets between networks (Lesson 7). Every IP packet has a <b>TTL</b> that each router lowers by 1, and at 0 the packet is dropped (Lesson 8). A router with no route for a destination drops the packet (Lesson 22). This lesson answers: <b>who tells the sender when that happens, and how do we use those messages to test and debug a network?</b></p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is ICMP?" (GUVI Q14, Guru99 Q59, PrepInsta fresher Q13) · "Explain what ICMP is used for?" (PrepInsta intermediate Q9) · "Briefly explain what is ICMP?" (Edureka Q36) · "What is the role of ICMP in networking?" (Unstop Q38) · "What is ICMP and how does the ping command work?" (underratedcoder Q18) · "What is Ping?" (Guru99 Q60) · "Define ping." (Simplilearn Q11) · "What is a Ping?" (Edureka Q37) · "What is a ping command and its usage?" (Unstop Q29) · "What is tracert?" (Guru99 Q43) · "What is a traceroute command?" (Unstop Q30) · "What are ping and traceroute used for?" (computernetworkingnotes fresher Q45) · "A Server Can't Reach the Internet. Walk me Through your Troubleshooting." (Tecmint Q20) · "What port does ping use?" (computernetworkingnotes Top-100 Q56) · "Why Does ICMP Not Use TCP?" (GeeksforGeeks Q49).</div>
+      <p class="sub"><b>Why 🟡 overall, with 🔴 parts:</b> "What is ICMP?" and "What is ping?" each appeared in <b>6</b> of the fresher lists we opened (as often as "default gateway"), so those sections are 🔴. Traceroute appeared in 3 lists and the troubleshooting walk-through in 4. ICMP attacks never appeared as a fresher question, so they are 🟢.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <section class="block" id="icmp">
+      <h2>1. What is ICMP, and why does IP need it? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="icmp"></div>
+      <p class="sub"><b>Why:</b> IP is <b>best effort</b>. It tries to deliver each packet, but it has <b>no way of its own to report a problem</b>. If a router drops your packet, your laptop would just wait, not knowing whether the packet was lost, the address was wrong or the server was slow. ICMP lets the device that gave up <b>tell the sender why</b>.</p>
+      <ul>
+        <li><b>ICMP</b> = <b>Internet Control Message Protocol</b>. It carries <b>error messages</b> ("I could not deliver your packet") and <b>query messages</b> ("are you there?" → "yes").</li>
+        <li>Defined in <b>RFC 792</b>. The RFC says ICMP "uses the basic support of IP as if it were a higher level protocol, however, ICMP is actually an integral part of IP".</li>
+        <li><b>Layer:</b> the <b>network layer</b> (OSI layer 3), the Internet layer of TCP/IP. ICMP messages travel <b>inside IP packets</b>, with IP <b>protocol number 1</b> (IANA). ICMPv6 is <b>58</b>.</li>
+        <li><b>No port numbers.</b> ICMP is not TCP or UDP. So the answer to "which port does ping use?" is: <b>none</b>.</li>
+        <li><b>It does not make IP reliable.</b> RFC 792: the purpose is "to provide feedback about problems in the communication environment, not to make IP reliable". Resending lost data is TCP's job (Lesson 26).</li>
+        <li><b>No error about an error:</b> RFC 792 says "no ICMP messages are sent about ICMP messages", so error messages can never loop.</li>
+      </ul>
+      <pre>
+ ┌──────────────── IP packet ────────────────┐
+ │ IP header (Protocol = 1) │ ICMP message    │
+ │ src, dst, TTL …          │ type, code, …   │
+ └───────────────────────────────────────────┘
+        no TCP/UDP header → no port numbers</pre>
+      <div class="explain"><p><b>Example:</b> a courier cannot find your address. A bad courier service just loses the parcel. A good one sends you a note: "address not found". ICMP is that note.</p></div>
+    </section>
+
+    <section class="block" id="types">
+      <h2>2. ICMP message types <span class="pill imp">🟡 Know the main four</span></h2>
+      <table>
+        <tr><th>Message</th><th>Type</th><th>When it is sent</th><th>Used by</th></tr>
+        <tr><td><b>Echo request</b></td><td>8</td><td>"Are you there?"</td><td>ping (and Windows tracert)</td></tr>
+        <tr><td><b>Echo reply</b></td><td>0</td><td>"Yes, I am here"</td><td>ping</td></tr>
+        <tr><td><b>Destination unreachable</b></td><td>3</td><td>The packet cannot be delivered. Codes: 0 net, 1 host, 2 protocol, 3 <b>port</b> unreachable, 4 fragmentation needed but "don't fragment" set</td><td>ping errors; the last hop of Linux traceroute</td></tr>
+        <tr><td><b>Time exceeded</b></td><td>11</td><td>Code 0: TTL reached 0 in transit. Code 1: fragment reassembly time ran out</td><td><b>traceroute</b></td></tr>
+        <tr><td>Redirect <span class="pill aware">🟢</span></td><td>5</td><td>"Use a better router for this destination"</td><td></td></tr>
+        <tr><td>Parameter problem <span class="pill aware">🟢</span></td><td>12</td><td>A bad header field</td><td></td></tr>
+        <tr><td>Source quench <span class="pill gate">🎯</span></td><td>4</td><td>Old "slow down" message, now <b>deprecated</b> (RFC 6633)</td><td>old MCQs only</td></tr>
+      </table>
+      <ul>
+        <li>All type and code numbers are from <b>RFC 792</b>.</li>
+        <li><b>Error messages</b> (3, 11, 5, 12) report a problem with a packet <b>someone else sent</b>, and go back to that packet's <b>source</b>. <b>Query messages</b> (8 and 0) are asked and answered on purpose.</li>
+        <li>For interviews, remember four: <b>echo request, echo reply, destination unreachable, time exceeded</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="ping">
+      <h2>3. ping: how it works and how to read it <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="ping"></div>
+      <p><code>ping &lt;address or name&gt;</code> sends ICMP <b>echo requests</b> to a host and waits for <b>echo replies</b>. It times each round trip.</p>
+      <p><b>Real output</b> (Windows 11, Dec 2026):</p>
+      <pre>
+C:\> ping 8.8.8.8
+
+Pinging 8.8.8.8 with 32 bytes of data:
+Reply from 8.8.8.8: bytes=32 time=59ms TTL=116
+Reply from 8.8.8.8: bytes=32 time=35ms TTL=116
+Reply from 8.8.8.8: bytes=32 time=38ms TTL=116
+Reply from 8.8.8.8: bytes=32 time=62ms TTL=116
+
+Ping statistics for 8.8.8.8:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 35ms, Maximum = 62ms, Average = 48ms</pre>
+      <table>
+        <tr><th>Field</th><th>Meaning</th></tr>
+        <tr><td><code>bytes=32</code></td><td>Size of the test data (Windows default 32 bytes; Linux default 56)</td></tr>
+        <tr><td><code>time=59ms</code></td><td><b>Round trip time (RTT)</b>: there and back</td></tr>
+        <tr><td><code>TTL=116</code></td><td>The TTL <b>left in the reply</b> when it reached you. The replying host chose the starting value (commonly 64 on Linux, 128 on Windows) and each router took 1 off (Lesson 8)</td></tr>
+        <tr><td><code>Lost = 0 (0% loss)</code></td><td><b>Packet loss</b>: requests that got no reply</td></tr>
+        <tr><td>Minimum / Maximum / Average</td><td>The delay, and how much it varies (that variation is called <b>jitter</b>)</td></tr>
+      </table>
+      <ul>
+        <li><b>Windows</b> sends 4 requests by default (<code>-n 10</code> for 10, <code>-t</code> until stopped). <b>Linux</b> keeps going until <b>Ctrl+C</b> (<code>-c 4</code> for 4).</li>
+        <li>ping proves <b>IP-level reachability</b>, <b>delay</b> and <b>loss</b>. It does <b>not</b> prove that a website or app on the host works: that needs its port (section 8).</li>
+        <li>ping does not measure <b>bandwidth</b> (speed). It measures delay.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="targets">
+      <h2>4. What to ping: 127.0.0.1, the gateway, 8.8.8.8, or a name? <span class="pill must">🔴 Must learn</span></h2>
+      <table>
+        <tr><th>Command</th><th>What a reply proves</th></tr>
+        <tr><td><code>ping 127.0.0.1</code> (or <code>ping localhost</code>)</td><td><b>Loopback</b>: your own TCP/IP software works. The packet <b>never leaves your PC</b>, so this does <b>not</b> test the cable, Wi-Fi or network.</td></tr>
+        <tr><td><code>ping 192.168.1.1</code> (your default gateway)</td><td>Your local link (Wi-Fi or cable) and IP settings work</td></tr>
+        <tr><td><code>ping 8.8.8.8</code></td><td>The internet is reachable through your gateway and ISP, <b>without using DNS</b></td></tr>
+        <tr><td><code>ping google.com</code></td><td>Same, <b>plus DNS</b> (name → IP, Lesson 29)</td></tr>
+      </table>
+      <pre>
+C:\> ping 127.0.0.1                                   (real output)
+
+Pinging 127.0.0.1 with 32 bytes of data:
+Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128</pre>
+      <p class="sub">Notice <code>time&lt;1ms</code> (the packet never left the PC) and <code>TTL=128</code> (Windows' starting TTL, with no router on the way). Pinging the home router on the same PC gave <code>TTL=64</code>, because that device starts at 64.</p>
+      <div class="explain"><p><b>Tip:</b> on this PC, <code>ping google.com</code> answered from an <b>IPv6</b> address and showed no TTL. <code>ping -4 google.com</code> forces IPv4.</p></div>
+    </section>
+
+    <section class="block" id="output">
+      <h2>5. Reading ping errors <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="output"></div>
+      <p class="sub">All three outputs below are <b>real</b>, from the same Windows 11 PC. Its own address was <b>192.168.76.41</b>.</p>
+      <h3>a) "Destination host unreachable"</h3>
+      <pre>
+C:\> ping -n 2 192.168.76.250
+Reply from 192.168.76.41: Destination host unreachable.
+Reply from 192.168.76.41: Destination host unreachable.
+
+Ping statistics for 192.168.76.250:
+    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss),</pre>
+      <ul>
+        <li>A device on the path <b>replied</b> "I cannot deliver". Here it was <b>my own PC</b> (the reply is "from 192.168.76.41"): .250 is on my local network, ARP got no answer (Lesson 13), so my PC gave up. For a remote host, a <b>router</b> can send this message instead.</li>
+        <li>⚠️ <b>Trap:</b> the summary says <b>0% loss</b>, because these error replies are counted as "received". Always read the reply lines, not just the summary.</li>
+      </ul>
+      <h3>b) "Request timed out"</h3>
+      <pre>
+C:\> ping -n 2 10.255.255.1
+Request timed out.
+Request timed out.
+
+Ping statistics for 10.255.255.1:
+    Packets: Sent = 2, Received = 0, Lost = 2 (100% loss),</pre>
+      <ul><li><b>Silence</b>: nothing came back before the timeout (Windows default 4 seconds). The host may be down, the path may be broken, or a <b>firewall may be dropping ICMP</b> (section 8).</li></ul>
+      <h3>c) "could not find host"</h3>
+      <pre>
+C:\> ping -n 1 no-such-host-xyz.invalid
+Ping request could not find host no-such-host-xyz.invalid. Please check the name and try again.</pre>
+      <ul><li><b>DNS</b> could not turn the name into an IP address, so <b>no ping packet was sent at all</b>. It is a DNS problem, not a path problem (Lesson 29).</li></ul>
+      <table>
+        <tr><th>Message</th><th>What it means</th></tr>
+        <tr><td><code>Reply from … time=… TTL=…</code></td><td>Success</td></tr>
+        <tr><td><code>Destination host unreachable</code></td><td>Someone on the path (often your own PC or a router) said "I cannot deliver"</td></tr>
+        <tr><td><code>Request timed out</code></td><td>No answer at all: host down, path broken, or ping blocked</td></tr>
+        <tr><td><code>could not find host</code></td><td>DNS failed; nothing was sent</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="traceroute">
+      <h2>6. traceroute / tracert: how it works <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="traceroute"></div>
+      <p><b>traceroute</b> (Linux, macOS) and <b>tracert</b> (Windows) show <b>every router (hop)</b> between you and a destination, and the delay to each. They use the <b>TTL</b> from Lesson 8:</p>
+      <pre>
+ TTL=1 ─► R1: TTL 1→0, drop ─► "Time exceeded" from R1          → hop 1 = R1
+ TTL=2 ─► R1 (2→1) ─► R2: 1→0, drop ─► "Time exceeded" from R2  → hop 2 = R2
+ TTL=3 ─► … R3 drops it ─► "Time exceeded" from R3              → hop 3 = R3
+ TTL=4 ─► reaches the destination ─► it answers                → trace complete</pre>
+      <ul>
+        <li>The "time exceeded" message comes <b>from</b> the router that dropped the probe, so its source address <b>is</b> that hop.</li>
+        <li>Each probe goes one hop further than the last, so the hops are found <b>in order of distance</b>.</li>
+        <li>The destination does not send time exceeded. It answers with an <b>echo reply</b> (Windows probes) or <b>port unreachable</b> (Linux UDP probes), and the tool stops.</li>
+        <li><b>3 probes per hop</b> (three times per row), up to <b>30 hops</b> by default (Microsoft docs; Linux man page).</li>
+      </ul>
+      <div class="explain"><p><b>Example:</b> to find every checkpoint on a road, you send a runner who may pass only 1 checkpoint and must then phone you. Then a runner allowed 2 checkpoints, then 3. Each runner's phone call tells you where the next checkpoint is.</p></div>
+    </section>
+
+    <section class="block" id="readtrace">
+      <h2>7. Reading real tracert output; Windows vs Linux <span class="pill imp">🟡</span></h2>
+      <p><b>Real output</b> from the same Windows 11 PC (<code>-d</code> = don't look up router names, <code>-4</code> = IPv4). ⚠️ The addresses of hops 3–5 (my ISP's routers) were <b>replaced with documentation addresses</b>; everything else is unchanged.</p>
+      <pre>
+C:\> tracert -d -4 8.8.8.8
+
+Tracing route to 8.8.8.8 over a maximum of 30 hops
+
+  1     4 ms     4 ms     3 ms  192.168.76.135      ← my gateway (a phone hotspot)
+  2    33 ms    30 ms    51 ms  192.168.72.131
+  3    50 ms    43 ms    31 ms  203.0.113.94        ← ISP (address replaced)
+  4     *       71 ms    23 ms  203.0.113.93        ← ISP (address replaced)
+  5   287 ms    46 ms    27 ms  198.51.100.218      ← ISP (address replaced)
+  6   582 ms    44 ms    30 ms  173.194.125.54
+  7    37 ms    37 ms    50 ms  192.178.84.177
+  8   270 ms    37 ms    33 ms  142.251.64.11
+  9   386 ms    31 ms    37 ms  8.8.8.8
+
+Trace complete.</pre>
+      <ul>
+        <li><b>Row number = hop count.</b> 8.8.8.8 is 9 hops away.</li>
+        <li><b>Three times</b> = three probes. A single spike (582 ms at hop 6, then 44 and 30) usually means that router was slow to <b>answer</b>, not slow to <b>forward</b>: routers give low priority to traceroute replies. Look for delay that <b>starts at one hop and stays high for every later hop</b>.</li>
+        <li><b><code>*</code></b> = that probe got no reply in time (hop 4 above: one star, two answers). A full row <code>*  *  *</code> means the router did not answer at all. Microsoft's docs: "some routers don't return time Exceeded messages for packets with expired TTL values … In this case, a row of asterisks (*) is displayed for that hop."</li>
+        <li>If <b>later hops answer</b>, a row of stars is harmless. If stars continue <b>to the end</b>, the trail is lost there: filtering, or a real break.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Windows <code>tracert</code></th><th>Linux <code>traceroute</code></th></tr>
+        <tr><td>Probe packets (default)</td><td><b>ICMP echo request</b></td><td><b>UDP</b> datagrams to "unlikely" ports, starting at <b>33434</b></td></tr>
+        <tr><td>How the destination answers</td><td>Echo reply</td><td>ICMP <b>port unreachable</b> (type 3, code 3)</td></tr>
+        <tr><td>Routers on the way answer with</td><td colspan="2">ICMP <b>time exceeded</b> (both)</td></tr>
+        <tr><td>Useful options</td><td><code>-d</code> no name lookup, <code>-h 15</code> max hops</td><td><code>-I</code> ICMP echo probes, <code>-T</code> TCP SYN probes, <code>-n</code> no names</td></tr>
+      </table>
+      <p class="sub">Sources: Microsoft's tracert reference ("sending Internet Control Message Protocol (ICMP) echo Request or ICMPv6 messages to the destination with incrementally increasing time to live (TTL) field values") and the Linux traceroute(8) man page. 🟢 <code>mtr</code> (Linux) and <code>pathping</code> (Windows) combine ping and traceroute.</p>
+    </section>
+
+    <section class="block" id="firewall">
+      <h2>8. No reply does not mean down <span class="pill imp">🟡</span></h2>
+      <div data-scene="firewall"></div>
+      <ul>
+        <li>Many <b>firewalls</b> (Lesson 38), servers and cloud setups <b>drop ICMP echo</b>. ping then shows "Request timed out", while the website works, because HTTPS on TCP port 443 is allowed. (underratedcoder asks this exact follow-up: why can ping fail while HTTPS works?)</li>
+        <li>Routers may also skip or rate-limit ICMP replies. That is why traceroute shows stars.</li>
+        <li>The reverse happens too: ping works but the app does not (the service is stopped, or its port is blocked). ping does not use ports.</li>
+        <li><b>Cloud:</b> firewalls such as AWS security groups let in only what you add rules for. Allow SSH and HTTPS but not ICMP, and the VM will not answer ping, although SSH and HTTPS work.</li>
+      </ul>
+      <p><b>Test the port the app really uses</b> (both are real runs):</p>
+      <pre>
+PS&gt; Test-NetConnection google.com -Port 443
+...
+TcpTestSucceeded        : True
+
+$ curl -I https://www.google.com
+HTTP/1.1 200 OK</pre>
+      <p class="sub">The terminal lines in the animation use a made-up site name (www.example-shop.test) to show the same idea.</p>
+    </section>
+
+    <section class="block" id="debug">
+      <h2>9. The debugging ladder: "my app says no internet" <span class="pill must">🔴 Practical, asked</span></h2>
+      <div data-scene="debug"></div>
+      <p class="sub">Test from <b>near to far</b> and stop at the first rung that fails. This is the layer-by-layer approach from Lesson 6, and the same order Tecmint gives for "A Server Can't Reach the Internet" (Q20).</p>
+      <pre>
+ 1. ping 127.0.0.1          → own TCP/IP stack
+ 2. ping &lt;gateway&gt;          → Wi-Fi/cable + IP settings   (find it with ipconfig / ip route)
+ 3. ping 8.8.8.8            → gateway, ISP, routing        (no DNS involved)
+ 4. ping google.com         → DNS
+ 5. curl / browser / port   → the service itself</pre>
+      <table>
+        <tr><th>Pattern</th><th>Likely problem → next step</th></tr>
+        <tr><td>Rung 2 fails</td><td>Local: Wi-Fi, cable, IP address (169.254.x.x = no address from DHCP, Lessons 10 and 30), wrong gateway</td></tr>
+        <tr><td>Rung 2 works, rung 3 fails</td><td>Router's internet link or ISP → <code>tracert 8.8.8.8</code>: see the <b>last hop that answers</b></td></tr>
+        <tr><td>Rung 3 works, rung 4 says "could not find host"</td><td><b>DNS</b> → check the DNS server settings (Lesson 29)</td></tr>
+        <tr><td>Rung 4 works, rung 5 fails</td><td>The service: app down, wrong port, firewall</td></tr>
+      </table>
+      <div class="explain"><p><b>underratedcoder's follow-up:</b> "You can ping the gateway but not 8.8.8.8. What failed?" → the local link is fine; the gateway's upstream link, routing or a firewall further on is the problem.</p></div>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>10. Differences <span class="pill must">🔴 ping vs traceroute</span></h2>
+      <table>
+        <tr><th></th><th>ping</th><th>traceroute / tracert</th></tr>
+        <tr><td>Question it answers</td><td>Can I reach it? How long? Any loss?</td><td>Which routers are on the way? Where does it slow down or stop?</td></tr>
+        <tr><td>ICMP used</td><td>Echo request / echo reply</td><td>TTL = 1, 2, 3… and <b>time exceeded</b> replies</td></tr>
+        <tr><td>Output</td><td>One line per reply + loss and RTT summary</td><td>One row per hop, three times per row</td></tr>
+        <tr><td>Probes</td><td>ICMP echo</td><td>Windows: ICMP echo · Linux: UDP by default</td></tr>
+      </table>
+      <table>
+        <tr><th>Pair</th><th>Difference</th></tr>
+        <tr><td>ICMP vs TCP/UDP</td><td>ICMP: network layer, inside IP (protocol 1), no ports, control messages. TCP/UDP: transport layer (protocols 6 and 17), ports, carry app data</td></tr>
+        <tr><td>Destination unreachable vs Request timed out</td><td>Someone <b>replied</b> "cannot deliver" vs <b>nothing</b> came back</td></tr>
+        <tr><td>Destination unreachable vs Time exceeded</td><td>Cannot deliver (no route, no such host or port) vs TTL reached 0</td></tr>
+        <tr><td>ping 127.0.0.1 vs ping a website</td><td>Own TCP/IP software only vs the whole path (+ DNS if you use a name)</td></tr>
+        <tr><td>ICMP vs ICMPv6</td><td>IPv4's helper (protocol 1) vs IPv6's helper (next header 58), which also does Neighbor Discovery</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="icmpv6">
+      <h2>11. ICMPv6 <span class="pill aware">🟢 Awareness</span></h2>
+      <p>IPv6 uses <b>ICMPv6</b> (RFC 4443). It does everything ICMP does (echo, destination unreachable, time exceeded, plus "packet too big") and also carries <b>Neighbor Discovery</b> (RFC 4861: router solicitation and advertisement, neighbor solicitation and advertisement, redirect). Neighbor Discovery does the job of <b>ARP</b> in IPv6 (Lessons 12 and 13). So blocking all ICMPv6 breaks IPv6. In IPv6, the TTL field is called <b>Hop Limit</b>.</p>
+    </section>
+
+    <section class="block" id="attacks">
+      <h2>12. ICMP-based attacks <span class="pill aware">🟢 Awareness (details in Lesson 39)</span></h2>
+      <table>
+        <tr><th>Attack</th><th>Idea</th></tr>
+        <tr><td><b>Ping flood</b></td><td>Send huge numbers of echo requests to use up the victim's bandwidth and CPU (a denial of service)</td></tr>
+        <tr><td><b>Ping of death</b></td><td>A malformed, oversized ping: fragments that add up to more than the IPv4 maximum of <b>65,535 bytes</b>. Reassembling it caused a <b>buffer overflow</b> and crashes on old systems (asked in ISRO CSE 2023 Q59)</td></tr>
+        <tr><td><b>Smurf attack</b></td><td>Echo requests sent to a <b>broadcast address</b> with the <b>victim's IP spoofed</b> as the source; every host replies to the victim (amplification). Stopped by routers no longer forwarding such broadcasts (RFC 2644, 1999)</td></tr>
+      </table>
+      <p class="sub">This is why admins often rate-limit or filter ICMP. Blocking <b>all</b> ICMP is not recommended: it breaks path MTU discovery ("fragmentation needed" / "packet too big") and troubleshooting.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"ICMP, the Internet Control Message Protocol, is a network layer helper protocol of IP. Devices use it to send error and diagnostic messages, for example destination unreachable or time exceeded. It travels inside IP packets with protocol number 1 and has no port numbers. The ping tool uses ICMP echo request and echo reply, and traceroute uses TTL and time exceeded messages."</p>
+      <h3>🗣️ 30-second answer: "How do ping and traceroute work?"</h3>
+      <p class="say">"Ping sends ICMP echo requests to a host and waits for echo replies. If replies come back, the host is reachable, and ping shows the round trip time, the TTL and packet loss. Traceroute finds the path: it sends probes with TTL 1, then 2, then 3 and so on. Each router decreases the TTL, and the router where it reaches zero drops the probe and sends back an ICMP time exceeded message, which reveals its address. That builds the hop-by-hop list until the destination answers. Windows tracert uses ICMP echo probes; Linux traceroute uses UDP by default. And no reply doesn't always mean the host is down, because firewalls often block ICMP."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is ICMP? What is it used for? (6 lists)</summary>IP's helper protocol at the network layer for error and diagnostic messages: destination unreachable, time exceeded, echo request/reply. It travels inside IP (protocol 1), has no ports, and is used by ping and traceroute. It reports problems; it does not make IP reliable.</details>
+      <details class="qa"><summary>Q2. What is ping? How does it work? (6 lists)</summary>It sends ICMP echo requests and waits for echo replies. A reply proves IP-level reachability; ping shows the round trip time and TTL of each reply and the packet loss at the end.</details>
+      <details class="qa"><summary>Q3. A machine can't reach the internet. How do you troubleshoot? (4 lists)</summary>Near to far: ping 127.0.0.1 → ping the gateway → ping 8.8.8.8 → ping a name (DNS) → test the service/port. Stop at the first failure; if the gateway works but 8.8.8.8 fails, tracert to find the last hop that answers.</details>
+      <details class="qa"><summary>Q4. What is traceroute / tracert? How does it work? (3 lists)</summary>It lists the routers on the path by sending probes with TTL 1, 2, 3…; each router where the TTL hits 0 sends back time exceeded, revealing itself, until the destination answers. Windows: ICMP echo probes; Linux: UDP probes.</details>
+      <details class="qa"><summary>Q5. What is RTT? (3 lists)</summary>Round trip time: the time to go to the destination and come back. ping shows it as time=…ms.</details>
+      <details class="qa"><summary>Q6. What does ping 127.0.0.1 test? (2 lists + a Cisco quiz)</summary>Only the PC's own TCP/IP software (loopback). The packet never leaves the PC, so the cable, Wi-Fi and network are not tested.</details>
+      <details class="qa"><summary>Q7. What port does ping use? Why doesn't ICMP use TCP? (2 lists)</summary>None. ICMP runs directly inside IP at the network layer; its small control messages need no ports, connection or retransmission.</details>
+      <details class="qa"><summary>Q8. Ping fails but the website opens. Why? (underratedcoder follow-up)</summary>A firewall drops ICMP echo but allows HTTPS (TCP 443). Test the service's port instead.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>What is TTL, and what happens when it reaches 0?</summary>A hop limit; each router subtracts 1; at 0 the packet is dropped and the router sends ICMP time exceeded to the sender. It stops endless loops.</details>
+      <details class="qa"><summary>"Request timed out" vs "Destination host unreachable"?</summary>Silence (no answer in time) vs a device (your PC or a router) actively saying it cannot deliver.</details>
+      <details class="qa"><summary>What does * * * in a traceroute mean?</summary>That hop sent no reply in time. Harmless if later hops answer; if stars run to the end, the trail is lost there.</details>
+      <details class="qa"><summary>Why does Linux traceroute use UDP?</summary>That is its default design: UDP to unlikely high ports, so the destination answers port unreachable. Use -I for ICMP or -T for TCP if UDP is filtered.</details>
+      <details class="qa"><summary>Why do different hosts show different TTLs in ping replies?</summary>They start from different default values (commonly 64 or 128), minus the routers on the way back.</details>
+      <details class="qa"><summary>Does ICMP make IP reliable?</summary>No. It only reports problems; TCP handles reliability.</details>
+      <details class="qa"><summary>What replaces ARP in IPv6?</summary>Neighbor Discovery, which runs on ICMPv6.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"ICMP is a transport layer protocol" or "ping uses port 7 / a TCP port". No: network layer, no ports. (Port 7 is the separate Echo <i>service</i> over TCP/UDP, not ping.)</li>
+        <li>"No ping reply means the server is down." Not necessarily: ICMP is often blocked.</li>
+        <li>"0% loss means it worked." Not if the lines say <i>Destination host unreachable</i>.</li>
+        <li>"ping measures internet speed." It measures delay and loss, not bandwidth.</li>
+        <li>"ping 127.0.0.1 tests my network card and cable." It never leaves the PC.</li>
+        <li>"tracert and traceroute work exactly the same." Windows uses ICMP echo; Linux uses UDP by default.</li>
+        <li>"ICMP resends lost packets." No; TCP does that.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE IT 2005 Q26:</b> how does traceroute identify the hosts from A to B? Accepted answer: "By ensuring that an ICMP reply packet is returned to A by each router en-route to B, in the ascending order of their hop distance from A". (Strictly, those messages are time exceeded <b>errors</b>, produced by increasing TTL.)</li>
+        <li><b>ISRO CSE 2023 Q59:</b> the cause of ping of death → <b>buffer overflow</b>.</li>
+        <li><b>Cisco NetAcad-style MCQs</b> (itexamanswers ICMP quiz): ping 127.0.0.1 tests the TCP/IP stack; ping uses ICMP; a router decrements TTL by 1 and at 0 discards the packet and sends <b>time exceeded</b>; in IPv6, the <b>Hop Limit</b> field expires packets.</li>
+        <li><b>Type numbers:</b> 0 echo reply, 3 destination unreachable (code 3 = port unreachable), 4 source quench (deprecated), 5 redirect, 8 echo request, 11 time exceeded, 12 parameter problem.</li>
+        <li><b>Protocol numbers:</b> ICMP = 1, ICMPv6 = 58 (TCP 6, UDP 17). ICMP errors go <b>to the source</b> of the bad packet and are never sent about another ICMP error.</li>
+        <li><span class="pill aware">🟢</span> An ICMP error carries the IP header of the dropped packet plus the first 64 bits (8 bytes) of its data (RFC 792), so the sender can tell which packet it is about.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://labs.ripe.net/author/ggm/ping-and-traceroute" target="_blank" rel="noopener">RIPE Labs: Ping and Traceroute</a></td><td>An article from RIPE NCC: echo for RTT and loss, TTL plus time exceeded for the path, the tools' limits (routers rate-limit ICMP), and ICMPv6.</td></tr>
+        <tr><td><a href="https://networklessons.com/troubleshooting/traceroute" target="_blank" rel="noopener">NetworkLessons: Traceroute</a></td><td>Diagrams of probes with TTL 1 to 4 and the time exceeded replies, plus Windows, Linux and Cisco output. The first part is free; the rest needs a free account.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert" target="_blank" rel="noopener">Microsoft Learn: tracert</a> · <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" target="_blank" rel="noopener">ping</a></td><td>The official command reference: how each tool works, every option and its default.</td></tr>
+        <tr><td><a href="https://man7.org/linux/man-pages/man8/traceroute.8.html" target="_blank" rel="noopener">Linux man page: traceroute(8)</a></td><td>The UDP default, the -I and -T options, and what *, !H and !N mean.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=how+traceroute+works+TTL+ICMP" target="_blank" rel="noopener">YouTube search: "how traceroute works TTL ICMP"</a></td><td>Many short videos. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>ICMP</b> = IP's error and diagnostic messenger. Network layer, <b>inside IP (protocol 1)</b>, <b>no ports</b>, does not make IP reliable.</li>
+        <li>Key types: <b>echo request 8 / echo reply 0</b> (ping), <b>destination unreachable 3</b>, <b>time exceeded 11</b> (TTL hit 0; traceroute).</li>
+        <li><b>ping</b> = echo request/reply → reachable? <b>RTT</b>, TTL, <b>loss</b>. Timed out = silence; host unreachable = someone said "cannot deliver"; could not find host = DNS.</li>
+        <li><b>traceroute</b> = TTL 1, 2, 3… → each router replies time exceeded → the hop list. tracert: ICMP echo; Linux: UDP. <code>*</code> = no reply from that hop.</li>
+        <li><b>No reply ≠ down</b> (firewalls). Debug ladder: 127.0.0.1 → gateway → 8.8.8.8 → a name (DNS) → the app's port.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, read-the-output, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is ICMP? At which layer does it work, and does it use port numbers?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">ICMP (Internet Control Message Protocol) is IP's helper for error and diagnostic messages (destination unreachable, time exceeded, echo request/reply). It works at the network layer and travels inside IP packets with protocol number 1. It is not TCP or UDP, so it has no port numbers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does IP need a helper protocol like ICMP? Give two ICMP messages a router can send back to the sender, and when it sends each one.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">IP is best effort and cannot report problems by itself; without ICMP the sender would just wait without knowing why. Destination unreachable (type 3): the router cannot deliver the packet, e.g. no route. Time exceeded (type 11): the packet's TTL reached 0 at that router, so it was dropped.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Read the output)</b> You run <code>ping 10.0.0.5</code> and see <code>Reply from 10.0.0.20: Destination host unreachable.</code> four times, and the summary says <code>Lost = 0 (0% loss)</code>. Your PC's address is 10.0.0.20. Did the ping succeed? Who sent the message, and why does the summary say 0% loss?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">No. The message came from your own PC (10.0.0.20): 10.0.0.5 is on the local network and did not answer ARP, so the PC could not deliver. Windows counts these error replies as "received", so the summary shows 0% loss even though the target was never reached.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (How it works)</b> Explain step by step how traceroute finds the routers on a path. What does a row of <code>*  *  *</code> mean?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It sends a probe with TTL 1; the first router lowers it to 0, drops it and returns ICMP time exceeded, revealing its address. Then TTL 2 reveals the second router, TTL 3 the third, and so on (three probes per hop) until the destination answers (echo reply or port unreachable). A row of stars means no reply came from that hop in time; if later hops answer, the router just doesn't reply to probes.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> A user says "the internet is not working". <code>ping 192.168.1.1</code> (the gateway) works, <code>ping 8.8.8.8</code> works, but <code>ping google.com</code> says "could not find host". What is the problem, and what would you check? What would you do if <code>ping 8.8.8.8</code> had failed instead?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The internet path works, but DNS does not: check the DNS server settings (ipconfig /all, try another DNS server, nslookup). If 8.8.8.8 had failed while the gateway worked, the problem is beyond the gateway (router's internet link or ISP): run tracert 8.8.8.8 to see the last hop that answers.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which ICMP message does traceroute depend on to learn the address of each router on the path?
+        <div class="opts"><button data-k="a">(a) Echo reply</button><button data-k="b">(b) Redirect</button><button data-k="c">(c) Time exceeded</button><button data-k="d">(d) Source quench</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Each router where the TTL reaches 0 sends time exceeded from its own address.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> <code>ping 127.0.0.1</code> succeeds. What has been tested?
+        <div class="opts"><button data-k="a">(a) The Wi-Fi link to the router</button><button data-k="b">(b) The local TCP/IP software of the PC</button><button data-k="c">(c) Internet access</button><button data-k="d">(d) The DNS server</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Loopback traffic never leaves the PC.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A web server does not reply to ping, but its website opens normally in a browser. The most likely reason is:
+        <div class="opts"><button data-k="a">(a) The server is down</button><button data-k="b">(b) DNS is broken</button><button data-k="c">(c) A firewall blocks ICMP echo requests but allows HTTPS</button><button data-k="d">(d) The TTL is too high</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. No ping reply does not mean down; the website's port (443) is open.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../23-rip-ospf-bgp/">← Lesson 23</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../25-transport-layer/"><b>Lesson 25: Role of the Transport Layer →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

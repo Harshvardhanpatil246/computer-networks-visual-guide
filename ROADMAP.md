@@ -75,15 +75,15 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 22 | Routing basics, static vs dynamic routing | 🟡 | ✅ Lesson ready |
-| 23 | Routing protocols: RIP, OSPF, BGP (overview) | 🟢 (🎯) | ⬜ |
-| 24 | ICMP, ping, traceroute | 🟡 | ⬜ |
+| 23 | Routing protocols: RIP, OSPF, BGP (overview) | 🟢 (🎯) | ✅ Lesson ready |
+| 24 | ICMP, ping, traceroute | 🟡 | ✅ Lesson ready |
 
 ### Module 5: Transport Layer
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 25 | Transport layer role | 🔴 | ⬜ |
-| 26 | TCP (reliability, 3-way handshake, 4-way termination) | 🔴 | ⬜ |
-| 27 | UDP and TCP vs UDP | 🔴 | ⬜ |
+| 25 | Transport layer role | 🔴 | ✅ Lesson ready |
+| 26 | TCP (reliability, 3-way handshake, 4-way termination) | 🔴 | ✅ Lesson ready |
+| 27 | UDP and TCP vs UDP | 🔴 | ✅ Lesson ready |
 | 28 | Flow control vs Congestion control (TCP) | 🟡 (🎯) | ⬜ |
 
 ### Module 6: Application Layer & Web
