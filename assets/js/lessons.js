@@ -1,0 +1,87 @@
+/* Roadmap data. Set `path` when a lesson is published. */
+const PRIORITY = {
+  must: ['must', '🔴 Must learn'],
+  imp: ['imp', '🟡 Important'],
+  aware: ['aware', '🟢 Awareness'],
+  gate: ['gate', '🎯 GATE / Govt'],
+};
+const MODULES = [
+  { title: 'Module 1: Foundations', lessons: [
+    [1, 'Introduction to Computer Networks', 'must', 'lessons/01-introduction-to-computer-networks/'],
+    [2, 'Types of Networks (PAN, LAN, MAN, WAN)', 'must'],
+    [3, 'Network Architecture (Client-Server vs P2P)', 'must'],
+    [4, 'Network Topologies', 'imp'],
+    [5, 'Network Protocols', 'must'],
+    [6, 'OSI Model', 'must'],
+    [7, 'TCP/IP Model', 'must'],
+    [8, 'Encapsulation & Decapsulation', 'imp'],
+  ]},
+  { title: 'Module 2: Addressing', lessons: [
+    [9, 'IP Address basics + IPv4', 'must'],
+    [10, 'IPv4 Classes, Public vs Private IP', 'must'],
+    [11, 'Subnetting, Subnet Mask, CIDR', 'imp'],
+    [12, 'IPv6 and IPv4 vs IPv6', 'must'],
+    [13, 'MAC Address and ARP', 'must'],
+    [14, 'NAT', 'imp'],
+    [15, 'Ports and Sockets', 'must'],
+  ]},
+  { title: 'Module 3: Devices, Physical & Data Link', lessons: [
+    [16, 'Networking Devices (Hub, Switch, Router…)', 'must'],
+    [17, 'Transmission Media', 'aware'],
+    [18, 'Circuit vs Packet Switching', 'imp'],
+    [19, 'Framing & Error Detection (Parity, CRC)', 'gate'],
+    [20, 'Flow Control: Stop-and-Wait, Sliding Window', 'gate'],
+    [21, 'Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA', 'gate'],
+  ]},
+  { title: 'Module 4: Network Layer (Routing)', lessons: [
+    [22, 'Routing basics, Static vs Dynamic', 'imp'],
+    [23, 'RIP, OSPF, BGP (overview)', 'gate'],
+    [24, 'ICMP, ping, traceroute', 'imp'],
+  ]},
+  { title: 'Module 5: Transport Layer', lessons: [
+    [25, 'Role of the Transport Layer', 'must'],
+    [26, 'TCP & 3-way Handshake', 'must'],
+    [27, 'UDP and TCP vs UDP', 'must'],
+    [28, 'Flow Control vs Congestion Control', 'imp'],
+  ]},
+  { title: 'Module 6: Application Layer & Web', lessons: [
+    [29, 'DNS', 'must'],
+    [30, 'DHCP', 'must'],
+    [31, 'HTTP: Methods, Status Codes, Headers', 'must'],
+    [32, 'HTTPS, SSL/TLS', 'must'],
+    [33, 'Cookies, Sessions, Tokens', 'imp'],
+    [34, 'FTP, SMTP, POP3, IMAP, SSH', 'imp'],
+    [35, 'APIs, REST, WebSockets', 'must'],
+    [36, 'What happens when you type a URL', 'must'],
+  ]},
+  { title: 'Module 7: Security', lessons: [
+    [37, 'Encryption & Hashing basics', 'imp'],
+    [38, 'Firewall, VPN, Proxy', 'must'],
+    [39, 'Common Attacks (DoS, MITM, Phishing…)', 'imp'],
+  ]},
+  { title: 'Module 8: Performance & Practical', lessons: [
+    [40, 'Bandwidth, Latency, Throughput, Jitter', 'imp'],
+    [41, 'Load Balancer, CDN, Caching', 'imp'],
+    [42, 'Commands: ping, ipconfig, nslookup, tracert', 'imp'],
+    [43, 'Final Revision: Top CN Interview Q&A', 'must'],
+  ]},
+];
+
+function renderRoadmap(root) {
+  let ready = 0, total = 0;
+  root.innerHTML = MODULES.map(m => `
+    <div class="module"><h2>${m.title}</h2><div class="grid">
+      ${m.lessons.map(([n, t, p, path]) => {
+        total++; if (path) ready++;
+        const [cls, label] = PRIORITY[p];
+        return `<a class="card ${path ? '' : 'locked'}" ${path ? `href="${path}"` : ''}>
+          <div class="num">LESSON ${String(n).padStart(2, '0')}</div>
+          <h3>${t}</h3>
+          <div class="meta"><span class="pill ${cls}">${label}</span>
+          <span class="status ${path ? 'ready' : ''}">${path ? '▶ Interactive lesson ready' : 'Coming soon'}</span></div>
+        </a>`;
+      }).join('')}
+    </div></div>`).join('');
+  const c = document.getElementById('count');
+  if (c) c.textContent = `${ready} of ${total} lessons published`;
+}

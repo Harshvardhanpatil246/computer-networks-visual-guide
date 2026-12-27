@@ -1,0 +1,69 @@
+# 🌐 CN Visual Guide: Computer Networks, explained with animations
+
+> ## ▶️ Live site: **https://harshvardhanpatil246.github.io/computer-networks-visual-guide/**
+
+Learn Computer Networks from zero, **one topic at a time**, for **placement and technical interviews**: TCS NQT, Infosys, Wipro, Accenture, Cognizant, Capgemini, HCL, IBM, Deloitte, Tech Mahindra. Useful background for IBPS SO (IT), RBI and NABARD IT posts, and GATE CS too.
+
+Every concept has a **step-by-step animated scene** that works like a video:
+
+- **▶ Play / ⏸ Pause** to auto-play, or **◀ Prev / Next ▶** to go one step at a time
+- **Speed** control (0.5× to 2×) and keyboard shortcuts: `←` `→` `Space`
+- **"Watch the full lesson"** plays every scene of a lesson from start to end
+- Each step has a plain-English caption explaining what is happening and **why**
+
+Each lesson also has:
+
+- an **interview definition** and a **30-second spoken answer**
+- the **most asked interview questions**, with follow-ups and common mistakes
+- a **comparison table** for confusing concepts
+- an **interactive practice quiz**, where the model answer opens only after you write your own
+
+---
+
+## 📚 Lessons
+
+| # | Lesson | Priority | Animated lesson | Notes (GitHub) |
+|---|---|---|---|---|
+| 01 | Introduction to Computer Networks | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/01-introduction-to-computer-networks/) | [📁 Folder](lessons/01-introduction-to-computer-networks/) |
+| 02 | Types of Networks (PAN, LAN, MAN, WAN) | 🔴 Must learn | coming soon | |
+| 03 | Network Architecture (Client-Server vs P2P) | 🔴 Must learn | coming soon | |
+| 04 | Network Topologies | 🟡 Important | coming soon | |
+| 05 | Network Protocols | 🔴 Must learn | coming soon | |
+| 06 | OSI Model | 🔴 Must learn | coming soon | |
+| 07 | TCP/IP Model | 🔴 Must learn | coming soon | |
+| 08 | Encapsulation & Decapsulation | 🟡 Important | coming soon | |
+
+Full 43-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
+
+**Priority tags:** 🔴 Must learn (asked very often) · 🟡 Important (understand well) · 🟢 Awareness (know in 1–2 lines) · 🎯 GATE / Govt exams mainly
+
+---
+
+## 🗂️ Repository structure
+
+```
+computer-networks-visual-guide/
+├── index.html                  ← home page (all lessons)
+├── ROADMAP.md                  ← full topic list + exam analysis
+├── assets/
+│   ├── css/style.css           ← design
+│   └── js/
+│       ├── engine.js           ← step-by-step animation player (shared by all lessons)
+│       └── lessons.js          ← roadmap data for the home page
+└── lessons/
+    └── 01-introduction-to-computer-networks/
+        ├── README.md           ← notes + links to each animation (shown when you open the folder on GitHub)
+        ├── index.html          ← the interactive animated lesson
+        ├── scenes.js           ← the animations for this lesson
+        └── practice.md         ← practice questions
+```
+
+## 💻 Run locally
+
+No build step and no dependencies. Clone the repo and open `index.html` in a browser.
+
+```bash
+git clone https://github.com/Harshvardhanpatil246/computer-networks-visual-guide.git
+cd computer-networks-visual-guide
+start index.html        # Windows  (macOS: open index.html)
+```

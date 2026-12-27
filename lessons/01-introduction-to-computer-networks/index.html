@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to Computer Networks | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 1</h4>
+    <a href="#what">1. What is it?</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#components">3. 5 components</a>
+    <a href="#journey">4. How computers communicate</a>
+    <a href="#internet">5. The Internet</a>
+    <a href="#example">6. Real-world example</a>
+    <a href="#relevance">7. Practical relevance</a>
+    <a href="#differences">8. Important differences</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 1: Introduction to Computer Networks</h1>
+      <p class="oneliner">In one line: a computer network is <b>two or more devices connected together so they can share data and resources.</b></p>
+      <p style="color:var(--muted)">Each animation below works like a video. Press <b>▶ Play</b> to auto-play, or use <b>Next ▶</b> / <b>◀ Prev</b> to go step by step (keyboard: ← → and Space). Change the speed if it is too fast or too slow.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+    </div>
+
+    <!-- 1 -->
+    <section class="block" id="what">
+      <h2>1. What is a computer network? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">A group of devices connected to each other so they can send and receive data.</p>
+      <div data-scene="what-is-network"></div>
+      <div class="explain">
+        <h3>Two words you need first</h3>
+        <table>
+          <tr><th>Word</th><th>Meaning</th><th>Example</th></tr>
+          <tr><td><b>Node</b></td><td>Any device connected to the network</td><td>Laptop, phone, printer, Google's server</td></tr>
+          <tr><td><b>Link</b></td><td>The connection between two nodes</td><td>Wi-Fi signal, Ethernet cable, fibre cable</td></tr>
+        </table>
+        <p><b>Core idea:</b> alone, a computer can use only its <i>own</i> files and hardware. Connected, it can use <i>other</i> computers' data and resources.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Without a network you'd carry a pen drive to share a photo, every desk would need its own printer, and there would be no YouTube, WhatsApp, UPI or email.</p>
+      <table>
+        <tr><th>Need</th><th>How a network helps</th><th>Example</th></tr>
+        <tr><td><b>Communication</b></td><td>Send messages instantly</td><td>WhatsApp, email, Zoom</td></tr>
+        <tr><td><b>Resource sharing</b></td><td>Many devices use one resource</td><td>One office printer for 50 people</td></tr>
+        <tr><td><b>Data sharing</b></td><td>Access files stored somewhere else</td><td>Google Drive, company database</td></tr>
+        <tr><td><b>Centralised data</b></td><td>Data kept in one place, used by many</td><td>Bank server holding all accounts</td></tr>
+        <tr><td><b>Cost saving</b></td><td>Buy one expensive resource and share it</td><td>One powerful server for a whole team</td></tr>
+        <tr><td><b>Remote access</b></td><td>Use systems from anywhere</td><td>Work from home, online banking</td></tr>
+      </table>
+    </section>
+
+    <!-- 3 -->
+    <section class="block" id="components">
+      <h2>3. The 5 components of data communication <span class="pill must">🔴 Very common question</span></h2>
+      <p class="sub">Every communication, from a WhatsApp text to a Netflix stream, needs these five things.</p>
+      <div data-scene="five-components"></div>
+      <div class="explain">
+        <table>
+          <tr><th>#</th><th>Component</th><th>Meaning</th><th>WhatsApp example</th></tr>
+          <tr><td>1</td><td><b>Sender</b></td><td>Device that sends the data</td><td>Your phone</td></tr>
+          <tr><td>2</td><td><b>Receiver</b></td><td>Device that receives the data</td><td>Your friend's phone</td></tr>
+          <tr><td>3</td><td><b>Message</b></td><td>The actual data</td><td>"Hi, how are you?"</td></tr>
+          <tr><td>4</td><td><b>Transmission medium</b></td><td>The path data travels on</td><td>Wi-Fi, mobile network, cables</td></tr>
+          <tr><td>5</td><td><b>Protocol</b></td><td>Set of <b>rules</b> both sides follow</td><td>WhatsApp's rules for sending messages</td></tr>
+        </table>
+        <p><b>Protocol (first look):</b> rules of communication. Two people must speak the same language and take turns. Computers need the same kind of agreement. You'll study protocols properly in Lesson 5.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="block" id="journey">
+      <h2>4. How do two computers communicate? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Follow one message from Computer A to Computer B, including what happens when a piece gets lost.</p>
+      <div data-scene="message-journey"></div>
+      <div class="explain">
+        <h3>New words from this animation</h3>
+        <ul>
+          <li><b>Bit</b>: a 0 or a 1. All data inside a computer is stored as bits.</li>
+          <li><b>Packet</b>: a small piece of data. Big data is split into packets so the pieces can travel easily, take different paths, and only a lost piece needs to be re-sent. (Like posting a big book chapter by chapter.)</li>
+          <li><b>Address</b>: tells the network where to deliver the packet (like the address on a letter). You'll learn <b>IP address</b> and <b>MAC address</b> later.</li>
+          <li><b>Router</b>: a device that forwards packets towards their destination. (Lesson 16 covers devices.)</li>
+        </ul>
+        <p><b>The full flow:</b> type message → convert to bits → split into packets → add address + number → travel through medium &amp; routers → arrive (maybe out of order) → re-arrange → convert back → show on screen.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="block" id="internet">
+      <h2>5. What is the Internet? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">The Internet is not one network. It is millions of networks connected together.</p>
+      <div data-scene="internet"></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="block" id="example">
+      <h2>6. Real-world example: opening a YouTube video</h2>
+      <p class="sub">Everything from this lesson in one everyday action.</p>
+      <div data-scene="youtube"></div>
+      <div class="explain">
+        <ul>
+          <li><b>Sender / Receiver:</b> first your laptop sends the request; then the server sends the video. Both play both roles.</li>
+          <li><b>Message:</b> the request, then the video data.</li>
+          <li><b>Medium:</b> Wi-Fi, cables, undersea fibre cables.</li>
+          <li><b>Protocol:</b> rules like HTTP/HTTPS (later lessons).</li>
+          <li><b>Client</b> = the one that asks (browser). <b>Server</b> = the one that gives (YouTube's computer). Lesson 3 covers this properly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="block" id="relevance">
+      <h2>7. Practical relevance: why a software engineer cares</h2>
+      <ul>
+        <li>Every <b>web app</b> works over a network: the browser (client) talks to the backend (server).</li>
+        <li>Every <b>API call</b> you write, such as <code>fetch()</code>, <code>axios.get()</code> or <code>requests.get()</code>, sends packets over a network.</li>
+        <li><b>Microservices</b> talk to each other over the network.</li>
+        <li><b>Databases</b> usually run on another machine; your app connects to them over the network.</li>
+        <li>When an app is <b>slow</b> or shows <b>"Network error"</b>, network knowledge helps you debug it.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="block" id="differences">
+      <h2>8. Important differences</h2>
+      <h3>8.1 Data flow (transmission) modes <span class="pill imp">🟡 Common MCQ</span></h3>
+      <div data-scene="modes"></div>
+      <table>
+        <tr><th>Mode</th><th>Direction</th><th>Example</th></tr>
+        <tr><td><b>Simplex</b></td><td>One way only, always</td><td>TV broadcast, keyboard → computer</td></tr>
+        <tr><td><b>Half-duplex</b></td><td>Both ways, <b>one at a time</b></td><td>Walkie-talkie</td></tr>
+        <tr><td><b>Full-duplex</b></td><td>Both ways <b>at the same time</b></td><td>Phone call, video call</td></tr>
+      </table>
+      <h3>8.2 Network vs Internet <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Network</th><th>Internet</th></tr>
+        <tr><td>Any group of connected devices</td><td>A global network of networks</td></tr>
+        <tr><td>Can be small (2 laptops in a room)</td><td>Huge, worldwide</td></tr>
+        <tr><td>Can be private (office LAN)</td><td>Public</td></tr>
+        <tr><td>Can work without the Internet</td><td>Made up of many networks</td></tr>
+      </table>
+      <p><b>Every Internet is a network, but not every network is the Internet.</b></p>
+    </section>
+
+    <!-- 9 -->
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A computer network is a set of interconnected devices, called nodes, that are connected through links, wired or wireless, so that they can communicate and share data and resources using a common set of rules called protocols."</p>
+      <h3>🗣️ 30-second answer</h3>
+      <p class="say">"A computer network is when two or more devices are connected so they can share data and resources. For example, when I open YouTube, my laptop sends a request over Wi-Fi and the internet to YouTube's server, and the server sends the video back in small packets. Every communication has five parts: a sender, a receiver, the message, the transmission medium, and a protocol, which is the set of rules both sides follow. We need networks for communication, resource sharing like a shared printer, and for accessing centralised data like a bank database."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open the answer)</small></h3>
+      <details class="qa"><summary>Q1. What is a computer network?</summary>Devices connected together (nodes + links) to share data and resources, using protocols.</details>
+      <details class="qa"><summary>Q2. What are the components of data communication?</summary>Sender, receiver, message, transmission medium, protocol.</details>
+      <details class="qa"><summary>Q3. What is a node? What is a link?</summary>Node = any device on the network. Link = the connection between two nodes (wired or wireless).</details>
+      <details class="qa"><summary>Q4. What is a protocol?</summary>A set of rules that decides how data is sent, received and understood. Examples: HTTP, TCP, IP.</details>
+      <details class="qa"><summary>Q5. What are the advantages of a computer network?</summary>Communication, resource sharing, data sharing, centralised storage, cost saving, remote access.</details>
+      <details class="qa"><summary>Q6. What are the disadvantages?</summary>Security risks (hackers, viruses spread quickly), setup and maintenance cost, and if a main server or link fails, many users are affected.</details>
+      <details class="qa"><summary>Q7. Network vs Internet?</summary>A network is any group of connected devices. The Internet is a global network of networks.</details>
+      <details class="qa"><summary>Q8. Simplex vs half-duplex vs full-duplex?</summary>One way / both ways one at a time / both ways together: TV / walkie-talkie / phone call.</details>
+
+      <h3>🔁 Follow-up questions interviewers may ask</h3>
+      <details class="qa"><summary>How does data actually travel from your laptop to a server?</summary>It is converted to bits, split into packets, each packet gets an address, packets travel through the medium and routers, and the receiver re-arranges them into the original data.</details>
+      <details class="qa"><summary>Why is data broken into packets?</summary>Small pieces are easier to send, can take different routes, share the network fairly, and if one is lost only that piece is re-sent, not the whole file.</details>
+      <details class="qa"><summary>Is a phone call full-duplex or half-duplex?</summary>Full-duplex. Both people can talk and hear at the same time.</details>
+      <details class="qa"><summary>Give an example of a protocol you use daily.</summary>HTTP/HTTPS, used by the browser to load websites.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake">
+        <ul>
+          <li>Saying "network and Internet are the same". Wrong.</li>
+          <li>Forgetting <b>protocol</b> in the 5 components. It is the most important one.</li>
+          <li>Thinking a network must have the Internet. An office LAN works without it.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Characteristics of effective data communication:</b> <b>Delivery</b> (to the correct receiver), <b>Accuracy</b> (no errors), <b>Timeliness</b> (on time), <b>Jitter</b> (variation in packet arrival time; should be low).</li>
+        <li><b>Network criteria:</b> Performance, Reliability, Security.</li>
+        <li><b>Line configuration:</b> <b>Point-to-point</b> (dedicated link between 2 devices) vs <b>Multipoint</b> (one link shared by many devices).</li>
+      </ul>
+    </section>
+
+    <!-- 11 -->
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more (external visual resources)</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/network-layer/how-does-the-internet-work/" target="_blank" rel="noopener">Cloudflare: How does the Internet work?</a></td><td>Clear diagrams of packets, protocols and routers.</td></tr>
+        <tr><td><a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TeleGeography Submarine Cable Map</a></td><td>Interactive world map of the undersea cables that carry Internet data between countries.</td></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/" target="_blank" rel="noopener">Practical Networking: Packet Traveling</a></td><td>Step-by-step diagrams of how a packet moves between computers. Read the first article now, the rest after the OSI lesson.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Animated+Videos+what+is+a+computer+network" target="_blank" rel="noopener">YouTube search: PowerCert "what is a network"</a></td><td>Short animated explainers. ⚠️ This is a <b>search link</b>; a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <!-- 12 -->
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>Network = nodes + links</b> that share data and resources.</li>
+        <li><b>5 components:</b> Sender, Receiver, Message, Medium, Protocol.</li>
+        <li><b>Protocol = rules of communication.</b> Without it, data can't be understood.</li>
+        <li>Data travels as <b>packets</b> with <b>addresses</b>; lost packets are re-sent.</li>
+        <li><b>Internet = network of networks.</b> Simplex / Half-duplex / Full-duplex = TV / walkie-talkie / phone call.</li>
+      </ol>
+    </section>
+
+    <!-- 13 -->
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> In your own words, what is a computer network? Use the words <i>node</i> and <i>link</i>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A computer network is a group of devices (<b>nodes</b>) connected by wired or wireless connections (<b>links</b>) so they can share data and resources, following common rules called protocols.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Give 3 problems an office of 50 people would face if their computers were <b>not</b> connected.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Any 3: each person needs their own printer (cost); files must be copied by pen drive (slow, error-prone); no shared/central database, so data goes out of sync; no email or chat between employees; no remote access.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You send a photo to a friend on WhatsApp. Identify all 5 components of data communication.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Sender = your phone · Receiver = friend's phone · Message = the photo · Medium = Wi-Fi / mobile network / cables / Internet · Protocol = the rules WhatsApp and the Internet use (e.g. TCP/IP, HTTPS).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Your college has a private network that works only on campus and is <b>not</b> connected to the Internet. Is it still a computer network?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Yes. A network only needs connected devices that can share data. The Internet is just one (huge) network of networks; a network does not need the Internet.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Thinking)</b> Why is a large file broken into small packets before sending?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Small packets are easier to send, can take different paths, let many users share the network fairly, and if one is lost only that packet is re-sent instead of the whole file.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which of these is the set of rules that controls data communication?
+        <div class="opts"><button data-k="a">(a) Medium</button><button data-k="b">(b) Protocol</button><button data-k="c">(c) Message</button><button data-k="d">(d) Node</button></div>
+        <div class="feedback explain">Answer: <b>(b) Protocol</b>. A protocol is the set of rules for communication.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A walkie-talkie works in which mode?
+        <div class="opts"><button data-k="a">(a) Simplex</button><button data-k="b">(b) Half-duplex</button><button data-k="c">(c) Full-duplex</button><button data-k="d">(d) None of these</button></div>
+        <div class="feedback explain">Answer: <b>(b) Half-duplex</b>. Both sides can talk, but only one at a time.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> Which is <b>NOT</b> one of the 5 components of data communication?
+        <div class="opts"><button data-k="a">(a) Sender</button><button data-k="b">(b) Receiver</button><button data-k="c">(c) Router</button><button data-k="d">(d) Transmission medium</button></div>
+        <div class="feedback explain">Answer: <b>(c) Router</b>. A router is a networking device, not one of the 5 basic components.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../../index.html">← Back to all lessons</a> · Next: <b>Lesson 2: Types of Networks</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

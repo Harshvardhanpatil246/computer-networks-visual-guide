@@ -1,0 +1,335 @@
+/*
+ * Step-by-step animation engine.
+ * A "scene" = { id, title, viewBox, build(stage), steps: [{ text, run(stage, animate) }] }
+ * The Player shows one step at a time, like a video you can pause, rewind and skip.
+ */
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs = {}) {
+  const t = el('text', { x, y, 'text-anchor': 'middle', ...attrs }, parent);
+  t.textContent = s;
+  return t;
+}
+
+class Stage {
+  constructor(svg) {
+    this.svg = svg;
+    this.dead = false;
+    this.speed = 1;
+    this.items = {};
+    svg.innerHTML = '';
+    this.L = {};
+    ['areas', 'links', 'nodes', 'tags', 'packets'].forEach(n => (this.L[n] = el('g', {}, svg)));
+  }
+  _reg(id, g, x, y) {
+    g.classList.add('item');
+    this.items[id] = { g, x, y };
+    return g;
+  }
+  _fit(g, padX = 10, padY = 6) {
+    const t = g.querySelector('text');
+    const r = g.querySelector('rect');
+    if (!t || !r) return;
+    const b = t.getBBox();
+    const w = Math.max(b.width + padX * 2, r.dataset.minw ? +r.dataset.minw : 0);
+    const h = b.height + padY * 2;
+    r.setAttribute('x', -w / 2);
+    r.setAttribute('y', -h / 2);
+    r.setAttribute('width', w);
+    r.setAttribute('height', h);
+  }
+  p(ref) {
+    if (Array.isArray(ref)) return ref;
+    const it = this.items[ref];
+    if (!it) throw new Error('Unknown item: ' + ref);
+    return [it.x, it.y];
+  }
+  node(id, x, y, icon, label, o = {}) {
+    const w = o.w || 96, h = o.h || 72;
+    const g = el('g', { transform: `translate(${x},${y})`, class: 'node' }, this.L.nodes);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 16, class: 'node-box' }, g);
+    txt(g, 0, 2, icon, { class: 'node-icon', 'font-size': o.iconSize || 32 });
+    if (label) label.split('\n').forEach((ln, i) => txt(g, 0, h / 2 + 20 + i * 17, ln, { class: 'node-label' }));
+    return this._reg(id, g, x, y);
+  }
+  area(id, x, y, w, h, title, icons) {
+    const g = el('g', { transform: `translate(${x},${y})` }, this.L.areas);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14, class: 'area-box' }, g);
+    txt(g, 0, -h / 2 + 18, title, { class: 'area-title' });
+    txt(g, 0, 14, icons, { 'font-size': 26, class: 'node-icon' });
+    return this._reg(id, g, x, y);
+  }
+  link(id, a, b, o = {}) {
+    const A = this.p(a), B = this.p(b);
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    const ln = el('line', { x1: A[0], y1: A[1], x2: B[0], y2: B[1], class: 'link' + (o.dashed ? ' dashed' : '') }, this.L.links);
+    ln.style.setProperty('--len', len);
+    this.items[id] = { g: ln, x: (A[0] + B[0]) / 2, y: (A[1] + B[1]) / 2 };
+    return ln;
+  }
+  tag(id, x, y, text, cls = '') {
+    const g = el('g', { transform: `translate(${x},${y})`, class: 'tag ' + cls }, this.L.tags);
+    el('rect', { rx: 9, class: 'tag-bg' }, g);
+    txt(g, 0, 1, text, { class: 'tag-text' });
+    this._reg(id, g, x, y);
+    this._fit(g);
+    return g;
+  }
+  packet(id, label, color = '#38bdf8') {
+    const g = el('g', { transform: 'translate(-200,-200)', class: 'packet' }, this.L.packets);
+    const r = el('rect', { rx: 7, fill: color }, g);
+    r.dataset.minw = 40;
+    txt(g, 0, 1, label);
+    this._reg(id, g, -200, -200);
+    this._fit(g, 8, 6);
+    return g;
+  }
+  show(id, on = true) { this.items[id].g.classList.toggle('on', on); }
+  hide(id) { this.show(id, false); }
+  hl(id, on = true) { this.items[id].g.classList.toggle('hl', on); }
+  at(id, ref) {
+    const [x, y] = this.p(ref);
+    const it = this.items[id];
+    it.x = x; it.y = y;
+    it.g.setAttribute('transform', `translate(${x},${y})`);
+  }
+  setText(id, s) {
+    const g = this.items[id].g;
+    g.querySelector('text').textContent = s;
+    this._fit(g, g.classList.contains('packet') ? 8 : 10, 6);
+  }
+  wait(ms, anim) {
+    if (!anim || this.dead) return Promise.resolve();
+    return new Promise(r => setTimeout(r, ms / this.speed));
+  }
+  /* Move an item along a path of points or item ids. */
+  move(id, path, ms, anim) {
+    const pts = path.map(r => this.p(r));
+    if (!anim || this.dead) { this.at(id, pts[pts.length - 1]); return Promise.resolve(); }
+    const segs = [];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      segs.push(d); total += d;
+    }
+    const dur = ms / this.speed;
+    const start = performance.now();
+    return new Promise(res => {
+      const frame = now => {
+        if (this.dead) return res();
+        const t = Math.min(1, (now - start) / dur);
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        let d = e * total, i = 0;
+        while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
+        const f = segs[i] ? d / segs[i] : 1;
+        const a = pts[i], b = pts[i + 1] || a;
+        this.at(id, [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+        if (t < 1) requestAnimationFrame(frame); else res();
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+}
+
+const ALL_PLAYERS = [];
+
+class Player {
+  constructor(root, scene) {
+    this.root = root;
+    this.scene = scene;
+    this.i = 0;
+    this.playing = false;
+    this.speed = 1;
+    this.stepDone = false;
+    this.onEnd = null;
+    root.classList.add('player');
+    root.tabIndex = 0;
+    root.innerHTML = `
+      <div class="stage-wrap"><svg class="stage" viewBox="${scene.viewBox || '0 0 800 420'}" role="img" aria-label="${scene.title}"></svg></div>
+      <div class="caption"><span class="stepno"></span><p class="captext"></p></div>
+      <div class="progress"><div class="bar"></div></div>
+      <div class="controls">
+        <button data-a="restart" title="Start again">⏮</button>
+        <button data-a="prev" title="Previous step (←)">◀ Prev</button>
+        <button data-a="play" class="primary" title="Play / Pause (Space)">▶ Play</button>
+        <button data-a="next" title="Next step (→)">Next ▶</button>
+        <div class="dots"></div>
+        <label class="speed">Speed
+          <select>
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </label>
+      </div>`;
+    this.svg = root.querySelector('svg');
+    this.cap = root.querySelector('.captext');
+    this.stepno = root.querySelector('.stepno');
+    this.bar = root.querySelector('.bar');
+    this.playBtn = root.querySelector('[data-a=play]');
+    this.prevBtn = root.querySelector('[data-a=prev]');
+    this.nextBtn = root.querySelector('[data-a=next]');
+    const dots = root.querySelector('.dots');
+    this.dots = scene.steps.map((_, k) => {
+      const d = document.createElement('span');
+      d.title = 'Step ' + (k + 1);
+      d.onclick = () => { this.pause(); this.go(k); };
+      dots.appendChild(d);
+      return d;
+    });
+    root.querySelector('.controls').addEventListener('click', e => {
+      const a = e.target.closest('button')?.dataset.a;
+      if (a === 'restart') { this.pause(); this.go(0); }
+      if (a === 'prev') { this.pause(); this.go(this.i - 1); }
+      if (a === 'next') { this.pause(); this.go(this.i + 1); }
+      if (a === 'play') this.playing ? this.pause() : this.play();
+    });
+    root.querySelector('select').onchange = e => {
+      this.speed = +e.target.value;
+      if (this.stage) this.stage.speed = this.speed;
+    };
+    root.addEventListener('keydown', e => {
+      if (e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); this.pause(); this.go(this.i + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); this.pause(); this.go(this.i - 1); }
+      if (e.key === ' ') { e.preventDefault(); this.playing ? this.pause() : this.play(); }
+    });
+    ALL_PLAYERS.push(this);
+    this.go(0);
+  }
+  get last() { return this.scene.steps.length - 1; }
+
+  async go(i) {
+    i = Math.max(0, Math.min(this.last, i));
+    this.i = i;
+    clearTimeout(this.timer);
+    if (this.stage) this.stage.dead = true;
+    const st = new Stage(this.svg);
+    st.speed = this.speed;
+    this.stage = st;
+    this.stepDone = false;
+    this.scene.build(st);
+    // Replay earlier steps instantly so the picture is correct, then animate this step.
+    this.svg.classList.add('instant');
+    for (let j = 0; j < i; j++) await this.scene.steps[j].run(st, false);
+    if (st.dead) return;
+    void this.svg.getBoundingClientRect();
+    this.svg.classList.remove('instant');
+    this.updateUI();
+    await new Promise(r => requestAnimationFrame(r));
+    await this.scene.steps[i].run(st, true);
+    if (st.dead) return;
+    this.stepDone = true;
+    if (this.playing) this.scheduleNext();
+  }
+  scheduleNext() {
+    const plain = this.scene.steps[this.i].text.replace(/<[^>]+>/g, '');
+    const dwell = (1600 + plain.length * 38) / this.speed;
+    this.timer = setTimeout(() => {
+      if (!this.playing) return;
+      if (this.i < this.last) this.go(this.i + 1);
+      else {
+        this.playing = false;
+        this.updateUI();
+        if (this.onEnd) { const f = this.onEnd; this.onEnd = null; f(); }
+      }
+    }, dwell);
+  }
+  play() {
+    for (const p of ALL_PLAYERS) if (p !== this) p.pause();
+    this.playing = true;
+    this.updateUI();
+    if (this.i === this.last && this.stepDone) this.go(0);
+    else if (this.stepDone) this.scheduleNext();
+  }
+  pause() {
+    this.playing = false;
+    clearTimeout(this.timer);
+    this.updateUI();
+  }
+  updateUI() {
+    const s = this.scene.steps[this.i];
+    this.cap.innerHTML = s.text;
+    this.stepno.textContent = `Step ${this.i + 1} / ${this.last + 1}`;
+    this.bar.style.width = ((this.i + 1) / (this.last + 1)) * 100 + '%';
+    this.playBtn.textContent = this.playing ? '⏸ Pause' : (this.i === this.last && this.stepDone ? '↻ Replay' : '▶ Play');
+    this.prevBtn.disabled = this.i === 0;
+    this.nextBtn.disabled = this.i === this.last;
+    this.root.classList.toggle('playing', this.playing);
+    this.dots.forEach((d, k) => { d.className = k < this.i ? 'done' : k === this.i ? 'cur' : ''; });
+  }
+  /* Play this scene from the start; resolves when it ends. */
+  playFromStart() {
+    return new Promise(res => {
+      this.onEnd = res;
+      this.playing = true;
+      for (const p of ALL_PLAYERS) if (p !== this) p.pause();
+      this.go(0);
+      this.updateUI();
+    });
+  }
+}
+
+/* Mount all scenes: <div data-scene="id"></div> */
+function mountScenes(scenes) {
+  const map = Object.fromEntries(scenes.map(s => [s.id, s]));
+  document.querySelectorAll('[data-scene]').forEach(div => {
+    const sc = map[div.dataset.scene];
+    if (sc) new Player(div, sc);
+  });
+  // Preview helper: ?step=last shows every scene at its final step
+  if (new URLSearchParams(location.search).get('step') === 'last') ALL_PLAYERS.forEach(p => p.go(p.last));
+  const btn = document.querySelector('.watch-all');
+  if (btn) {
+    let running = false;
+    btn.onclick = async () => {
+      if (running) { running = false; ALL_PLAYERS.forEach(p => p.pause()); btn.textContent = '▶ Watch the full lesson (all scenes, auto-play)'; return; }
+      running = true;
+      btn.textContent = '⏹ Stop full lesson';
+      for (const p of ALL_PLAYERS) {
+        if (!running) break;
+        p.root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await p.playFromStart();
+      }
+      running = false;
+      btn.textContent = '▶ Watch the full lesson (all scenes, auto-play)';
+    };
+  }
+  // Highlight the table-of-contents entry for the section in view
+  const links = [...document.querySelectorAll('.toc a')];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('section.block[id]').forEach(s => obs.observe(s));
+}
+
+/* Quiz helpers */
+function mountQuiz() {
+  document.querySelectorAll('.quiz-q[data-answer]').forEach(q => {
+    const ans = q.dataset.answer;
+    q.querySelectorAll('.opts button').forEach(b => {
+      b.onclick = () => {
+        q.querySelectorAll('.opts button').forEach(x => {
+          x.disabled = true;
+          if (x.dataset.k === ans) x.classList.add('right');
+        });
+        if (b.dataset.k !== ans) b.classList.add('wrong');
+        q.querySelector('.feedback').classList.add('show');
+      };
+    });
+  });
+  document.querySelectorAll('.quiz-q.written').forEach(q => {
+    const ta = q.querySelector('textarea');
+    q.querySelector('.check').onclick = () => {
+      if (ta.value.trim().length < 10) { ta.placeholder = 'Write your answer first (at least one sentence), then check.'; ta.focus(); return; }
+      q.querySelector('.feedback').classList.add('show');
+    };
+  });
+}
