@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 21: Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 21</h4>
+    <a href="#access">1. The multiple-access problem</a>
+    <a href="#ieee">2. IEEE 802: who writes the rules</a>
+    <a href="#ethernet">3. Ethernet (802.3) and its frame</a>
+    <a href="#csmacd">4. CSMA and CSMA/CD</a>
+    <a href="#fullduplex">5. Switched full duplex: no CSMA/CD</a>
+    <a href="#wifi">6. Wi-Fi (802.11) and hidden nodes</a>
+    <a href="#csmaca">7. CSMA/CA and RTS/CTS</a>
+    <a href="#generations">8. Wi-Fi 4, 5, 6, 6E, 7</a>
+    <a href="#differences">9. Comparison tables</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 21: Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA</h1>
+      <p class="oneliner">In one line: <b>Ethernet (IEEE 802.3)</b> is the wired LAN and <b>Wi-Fi (IEEE 802.11)</b> is the wireless LAN. When many devices share one medium they need rules to take turns: classic shared Ethernet used <b>CSMA/CD</b> (listen, send, <b>detect</b> a collision, jam, back off, retry), and Wi-Fi uses <b>CSMA/CA</b> (listen, wait, random backoff, send, get an <b>ACK</b>: <b>avoid</b> collisions). Modern switched, full-duplex Ethernet has no collisions, so it needs neither.</p>
+      <p style="color:var(--muted)">Recap: a bus cable and a hub make one shared medium where frames collide (Lessons 4 and 16); a switch gives every port its own full-duplex link (Lesson 16); frames carry MAC addresses (Lesson 13) and an FCS error check (Lesson 8). This lesson explains how devices take turns on a shared medium, and the CSMA/CD vs CSMA/CA question.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the difference between CSMA/CD and CSMA/CA in Computer Networks?" (<b>Deloitte</b> sample question on placementpreparation.io; also Guru99 Q79, Edureka Q43, lets-code) · "What is the role of the IEEE in computer networking?" (<b>Deloitte</b> sample question; Guru99 Q93) / "What is IEEE?" (Edureka Q28, SoftwareTestingHelp Q49) · "Describe Ethernet" (Guru99 Q77; SoftwareTestingHelp Q51; Edureka Q41) · "Which mechanism does Ethernet use to handle collisions?" and "Which access method does an IEEE 802.11b wireless LAN use?" (computernetworkingnotes) · "Explain half-duplex and full-duplex communication." (Unstop Q33).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="access">
+      <h2>1. The multiple-access problem: many devices, one medium <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="access"></div>
+      <ul>
+        <li><b>Medium</b> = the thing that carries the signal: a cable or the air (Lesson 17). A <b>shared medium</b> is one that many devices use together: an old <b>bus</b> cable (Lesson 4), a <b>hub</b> (Lesson 16), or the radio channel of <b>Wi-Fi</b>.</li>
+        <li>On a shared medium, only <b>one</b> device can send at a time. If two send together, their signals overlap and both frames are destroyed. This is a <b>collision</b>.</li>
+        <li><b>Why rules are needed:</b> without rules, devices would keep colliding and nothing would get through. A <b>multiple access protocol</b> is the set of rules that decides <b>who may send and when</b>.</li>
+        <li>These rules live in the <b>MAC (Media Access Control) sublayer</b>, the lower part of the <b>data link layer</b> (layer 2). That is where the "MAC" in "MAC address" comes from.</li>
+      </ul>
+      <div class="explain"><p><b>Analogy:</b> a group discussion. If two people start talking at once, nobody understands either. Polite people <b>listen first</b> (carrier sense), and if two still start together, both <b>stop and wait a moment</b> before trying again (collision detection + backoff).</p></div>
+    </section>
+
+    <section class="block" id="ieee">
+      <h2>2. IEEE 802: who writes the rules for LANs <span class="pill imp">🟡 Deloitte asks this</span></h2>
+      <p class="sub"><b>Why:</b> a Dell laptop, an Intel network card and a Cisco switch must all speak exactly the same "language" on the cable or in the air. Someone has to write that common rule book.</p>
+      <ul>
+        <li><b>IEEE</b> (pronounced "I triple E") = the <b>Institute of Electrical and Electronics Engineers</b>, a professional organisation that writes <b>standards</b> (official, shared rule books) for electrical and electronic technology.</li>
+        <li>Its <b>IEEE 802</b> committee writes the standards for <b>LANs and MANs</b>. They cover the bottom two OSI layers: <b>physical</b> (cables, radio, signals) and <b>data link</b> (frames, MAC addresses, access rules).</li>
+      </ul>
+      <table>
+        <tr><th>Standard</th><th>What it covers</th><th>Everyday example</th></tr>
+        <tr><td><b>802.3</b></td><td><b>Ethernet</b>: wired LAN</td><td>The cable from your office PC to a switch</td></tr>
+        <tr><td><b>802.11</b></td><td><b>Wi-Fi</b>: wireless LAN</td><td>Your home or college Wi-Fi</td></tr>
+        <tr><td>802.15 🟢</td><td>Wireless PAN (personal area network)</td><td>802.15.1 was based on Bluetooth; 802.15.4 is used by Zigbee</td></tr>
+        <tr><td>802.1Q 🟢</td><td>VLAN tagging (Lesson 16)</td><td>VLAN tags between office switches</td></tr>
+      </table>
+      <div class="explain"><p><b>Who does what (don't mix them up):</b> <b>ISO</b> made the OSI model (Lesson 6); <b>IEEE</b> makes LAN standards (Ethernet, Wi-Fi); the <b>IETF</b> makes internet protocols such as TCP/IP in documents called RFCs (Lesson 5); <b>W3C</b> makes web standards like HTML. The <b>Wi-Fi Alliance</b> is an industry group that tests and certifies 802.11 devices and owns the name "Wi-Fi".</p>
+      <p>🟢 <b>"Why is it called 802?"</b> Some prep sites (Guru99, SoftwareTestingHelp) say "80 = 1980, 2 = February". Wikipedia's IEEE 802 article says the number has no special meaning: it was just the next IEEE project number. Also note their question says "OSI model": 802 is not the OSI model, it is a family of LAN standards for layers 1 and 2.</p></div>
+    </section>
+
+    <section class="block" id="ethernet">
+      <h2>3. Ethernet (IEEE 802.3) and the Ethernet frame <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="ethernet"></div>
+      <ul>
+        <li><b>Ethernet</b> = the most widely used technology for <b>wired LANs</b>, standardised as <b>IEEE 802.3</b>. It defines the cables and signals (layer 1) and the frame format and MAC addresses (layer 2).</li>
+        <li><b>Speeds</b> (measured in bits per second): 10 Mbps (original) → 100 Mbps (Fast Ethernet) → <b>1 Gbps</b> (Gigabit Ethernet, most PCs today) → 10 Gbps and much more (servers, data centres).</li>
+        <li>Early Ethernet was a <b>shared</b> coaxial bus, later hubs; today it is twisted-pair or fibre cables to a <b>switch</b> (Lessons 16, 17).</li>
+      </ul>
+      <h3>The Ethernet frame <span class="pill imp">🟡</span></h3>
+      <pre>
+ ┌──────────┬─────┬──────────┬──────────┬──────┬──────────────────┬─────┐
+ │ Preamble │ SFD │ Dest MAC │  Src MAC │ Type │     Payload      │ FCS │
+ │   7 B    │ 1 B │   6 B    │   6 B    │ 2 B  │   46 – 1500 B    │ 4 B │
+ └──────────┴─────┴──────────┴──────────┴──────┴──────────────────┴─────┘
+ └── sent first, not counted ┘└───────── header 14 B ───┘               └ trailer</pre>
+      <table>
+        <tr><th>Field</th><th>Size</th><th>Job</th></tr>
+        <tr><td>Preamble + SFD</td><td>7 + 1 B</td><td>1010… pattern that syncs the receiver's clock; SFD (Start Frame Delimiter) = "the frame starts now"</td></tr>
+        <tr><td>Destination MAC</td><td>6 B</td><td>Who the frame is for (Lesson 13). Comes first so a switch can read it early</td></tr>
+        <tr><td>Source MAC</td><td>6 B</td><td>Who sent it (a switch learns from this, Lesson 16)</td></tr>
+        <tr><td>Type (EtherType)</td><td>2 B</td><td>Which protocol is inside: <code>0x0800</code> = IPv4, <code>0x86DD</code> = IPv6, <code>0x0806</code> = ARP</td></tr>
+        <tr><td>Payload</td><td>46–1500 B</td><td>The data, usually an IP packet. Padding is added if shorter than 46 B. 1500 B = Ethernet's <b>MTU</b></td></tr>
+        <tr><td>FCS</td><td>4 B</td><td>Frame Check Sequence: a CRC value. If it doesn't match at the receiver, the frame is <b>dropped</b> (detects errors, doesn't fix them)</td></tr>
+      </table>
+      <div class="explain"><p><b>Sizes to remember:</b> not counting the preamble, a frame is <b>minimum 64 bytes</b> (14 + 46 + 4) and <b>maximum 1518 bytes</b> (14 + 1500 + 4), or 1522 with an optional 802.1Q VLAN tag. Why a minimum? See CSMA/CD below.</p></div>
+    </section>
+
+    <section class="block" id="csmacd">
+      <h2>4. CSMA and CSMA/CD: listen, send, detect, back off <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="csmacd"></div>
+      <h3>CSMA: listen before you talk</h3>
+      <ul>
+        <li><b>CSMA</b> = <b>Carrier Sense Multiple Access</b>. "Carrier sense" means: <b>listen to the medium first</b>; send only if it is idle. "Multiple access" means many devices share it.</li>
+        <li>Listening first cuts collisions a lot, but <b>cannot stop them all</b>: a signal takes time to travel (<b>propagation delay</b>), so a far station may still hear "idle" and start sending.</li>
+      </ul>
+      <h3>CSMA/CD = CSMA with Collision Detection (classic Ethernet)</h3>
+      <table>
+        <tr><th>Step</th><th>What the station does</th></tr>
+        <tr><td>1. Sense</td><td>Listen. If the cable is busy, wait until it is idle</td></tr>
+        <tr><td>2. Send + listen</td><td>Send the frame and <b>keep listening while sending</b></td></tr>
+        <tr><td>3. Detect</td><td>If the signal on the cable is not its own → <b>collision</b>. Stop sending at once</td></tr>
+        <tr><td>4. Jam</td><td>Send a short <b>jam signal</b> (32 bits) so every station notices the collision</td></tr>
+        <tr><td>5. Back off</td><td><b>Binary exponential backoff:</b> after the n-th collision, wait K slot times, K chosen at <b>random</b> from 0 to 2<sup>n</sup> − 1 (0–1, then 0–3, 0–7, …; the range stops growing at 0–1023)</td></tr>
+        <tr><td>6. Retry</td><td>Go back to step 1. After <b>16</b> failed attempts, give up and report an error</td></tr>
+      </table>
+      <ul>
+        <li><b>Why random?</b> If both waited the same time, they would collide again. <b>Why doubling?</b> More collisions mean more traffic, so spread the retries wider.</li>
+        <li><b>Where it is used:</b> <b>shared, half-duplex Ethernet</b>: the old coaxial bus and hubs. <b>Half duplex</b> = both directions, but only one at a time (like a walkie-talkie).</li>
+        <li><b>Why a 64-byte minimum frame:</b> the sender must still be sending when news of a collision from the far end comes back, so <b>transmission time ≥ 2 × propagation delay</b>. Classic Ethernet fixed this "slot time" at 512 bit times = 64 bytes.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="fullduplex">
+      <h2>5. Switched, full-duplex Ethernet: no collisions, no CSMA/CD <span class="pill imp">🟡 Say this precisely</span></h2>
+      <div data-scene="fullduplex"></div>
+      <ul>
+        <li>Today every device has its <b>own cable</b> to its own <b>switch port</b> (Lesson 16). Twisted-pair cables have <b>separate wire pairs</b> for sending and receiving.</li>
+        <li>So the link is <b>full duplex</b>: send and receive <b>at the same time</b> (like a phone call). Nothing is shared, so <b>collisions cannot happen</b>. Each switch port is its own collision domain.</li>
+        <li>If two frames go to the same port at once, the switch <b>buffers</b> (queues) one of them. That is waiting, not a collision.</li>
+        <li><b>Result:</b> on full-duplex links <b>CSMA/CD is not used</b>. It is kept in the standard only for <b>half-duplex</b> operation (hubs, old links) and backward compatibility. <b>10 Gigabit Ethernet and faster define only full-duplex links</b>, so they have no CSMA/CD at all.</li>
+      </ul>
+      <div class="mistake"><p>⚠️ Don't say "Ethernet uses CSMA/CD" and stop there. Say: "<b>Classic shared</b> (half-duplex) Ethernet used CSMA/CD; <b>modern switched full-duplex</b> Ethernet doesn't need it."</p></div>
+    </section>
+
+    <section class="block" id="wifi">
+      <h2>6. Wi-Fi (IEEE 802.11): why it can't detect collisions, and hidden nodes <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="wifi"></div>
+      <ul>
+        <li><b>Wi-Fi</b> = the <b>wireless LAN</b>, based on the <b>IEEE 802.11</b> standards. Laptops and phones talk by radio to an <b>access point</b> (AP, Lesson 16), using the 2.4, 5 or 6 GHz bands (Lesson 17). All devices on one channel <b>share the air</b>, and only one can send at a time (half duplex).</li>
+        <li><b>Why no collision detection?</b>
+          <ol>
+            <li>A radio's own signal is <b>far stronger</b> than anything it receives from others, so it <b>cannot hear a collision while it is sending</b>.</li>
+            <li>The <b>hidden node problem</b> (below): the collision can happen at the access point, where the sender can't hear it at all.</li>
+          </ol></li>
+        <li><b>Hidden node (hidden terminal) problem:</b> laptops A and C can both reach the access point but <b>cannot hear each other</b> (too far apart, or a wall between them). Both sense "idle", both send, and the frames <b>collide at the AP</b>. Neither knows.</li>
+        <li><b>So Wi-Fi avoids collisions</b> (CSMA/CA) and uses an <b>ACK</b> for every frame: no ACK = the frame was lost, send again.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="csmaca">
+      <h2>7. CSMA/CA: sense, wait, random backoff, send, ACK (and RTS/CTS) <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="csmaca"></div>
+      <table>
+        <tr><th>Step</th><th>What the Wi-Fi device does</th></tr>
+        <tr><td>1. Sense</td><td>Listen to the channel. If busy, wait</td></tr>
+        <tr><td>2. Wait DIFS</td><td>When it becomes idle, wait a fixed short gap: <b>DIFS</b> (DCF Inter-Frame Space)</td></tr>
+        <tr><td>3. Random backoff</td><td>Pick a <b>random</b> number of slots and count down <b>only while the channel is idle</b>. If it gets busy, <b>freeze</b> the counter (resume later: fair)</td></tr>
+        <tr><td>4. Send</td><td>At zero, send the whole frame (no listening for collisions while sending)</td></tr>
+        <tr><td>5. ACK</td><td>The receiver waits a shorter gap, <b>SIFS</b> (Short Inter-Frame Space), and sends an <b>ACK</b></td></tr>
+        <tr><td>6. No ACK?</td><td>Assume a collision; <b>double the backoff range</b> and retry</td></tr>
+      </table>
+      <p><b>Why "avoidance":</b> the random wait after every busy period spreads devices out <b>before</b> they send, so collisions are less likely. It does not remove them completely; ACKs catch the rest. (DCF = Distributed Coordination Function, the name of this basic 802.11 method.)</p>
+      <h3>Optional RTS/CTS <span class="pill aware">🟢 Awareness</span></h3>
+      <div data-scene="rtscts"></div>
+      <ul>
+        <li><b>RTS (Request To Send):</b> a tiny frame from the sender: "I want to send, for this long".</li>
+        <li><b>CTS (Clear To Send):</b> the access point's reply. <b>Everyone in the AP's range hears it, including hidden nodes</b>, so they stay quiet for that time. Then DATA → ACK.</li>
+        <li>It costs extra time, so it is <b>optional</b>: often off, or used only for big frames (above a size threshold) or when hidden nodes cause trouble.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="generations">
+      <h2>8. Wi-Fi generation names: Wi-Fi 4, 5, 6, 6E, 7 <span class="pill aware">🟢 Awareness</span></h2>
+      <p class="sub">In October 2018 the Wi-Fi Alliance gave simple generation numbers to the IEEE standard names, so buyers could compare routers easily.</p>
+      <table>
+        <tr><th>Name</th><th>IEEE standard</th><th>Bands</th><th>Note</th></tr>
+        <tr><td>Wi-Fi 4</td><td>802.11n</td><td>2.4 + 5 GHz</td><td>Named retroactively in 2018</td></tr>
+        <tr><td>Wi-Fi 5</td><td>802.11ac</td><td>5 GHz</td><td>Named retroactively in 2018</td></tr>
+        <tr><td><b>Wi-Fi 6</b></td><td><b>802.11ax</b></td><td>2.4 + 5 GHz</td><td>Announced with the new naming (2018)</td></tr>
+        <tr><td>Wi-Fi 6E</td><td>802.11ax</td><td>adds <b>6 GHz</b></td><td>Wi-Fi 6 extended into the 6 GHz band</td></tr>
+        <tr><td>Wi-Fi 7</td><td>802.11be</td><td>2.4 + 5 + 6 GHz</td><td>Wi-Fi CERTIFIED 7 launched January 2024</td></tr>
+      </table>
+      <p style="color:var(--muted)">Older 802.11a/b/g were not given numbers. 802.11b and g use 2.4 GHz; 802.11a uses 5 GHz. Don't confuse "Wi-Fi 5" (a generation) with "5 GHz" (a band). All these generations still use CSMA/CA.</p>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>9. Comparison tables <span class="pill must">🔴 Most asked</span></h2>
+      <h3>CSMA/CD vs CSMA/CA <span class="pill must">🔴 The Deloitte question</span></h3>
+      <table>
+        <tr><th>Feature</th><th>CSMA/CD</th><th>CSMA/CA</th></tr>
+        <tr><td>Full form</td><td>Carrier Sense Multiple Access with <b>Collision Detection</b></td><td>Carrier Sense Multiple Access with <b>Collision Avoidance</b></td></tr>
+        <tr><td>Main idea</td><td>Detect a collision <b>after</b> it happens and recover fast</td><td>Try to <b>prevent</b> collisions <b>before</b> they happen</td></tr>
+        <tr><td>Used in</td><td><b>Wired</b> Ethernet, IEEE <b>802.3</b> (shared / half duplex)</td><td><b>Wireless</b> LAN, IEEE <b>802.11</b> (Wi-Fi)</td></tr>
+        <tr><td>Listens while sending?</td><td><b>Yes</b>, that is how it detects collisions</td><td><b>No</b> (a radio can't)</td></tr>
+        <tr><td>On a collision</td><td>Stop, send a <b>jam signal</b>, binary exponential backoff, retry</td><td>Sender doesn't see it; <b>no ACK</b> → back off (bigger range), retry</td></tr>
+        <tr><td>Before sending</td><td>Send as soon as the medium is idle</td><td>Wait <b>DIFS + random backoff</b> even when idle; optional <b>RTS/CTS</b></td></tr>
+        <tr><td>Acknowledgement</td><td>No link-layer ACK</td><td><b>ACK for every frame</b></td></tr>
+        <tr><td>Hidden node problem</td><td>Not an issue on a cable</td><td>Exists; RTS/CTS helps</td></tr>
+        <tr><td>Today</td><td>Mostly historical: switched <b>full-duplex</b> Ethernet doesn't use it</td><td>Used in <b>every</b> Wi-Fi network</td></tr>
+      </table>
+      <h3>Ethernet vs Wi-Fi <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Ethernet</th><th>Wi-Fi</th></tr>
+        <tr><td>IEEE standard</td><td>802.3</td><td>802.11</td></tr>
+        <tr><td>Medium</td><td>Cable (twisted pair, fibre)</td><td>Radio waves (2.4 / 5 / 6 GHz)</td></tr>
+        <tr><td>Duplex</td><td>Full duplex to a switch</td><td>Half duplex: one sender at a time on a channel</td></tr>
+        <tr><td>Access method</td><td>CSMA/CD only on old shared links; none needed when switched</td><td>CSMA/CA</td></tr>
+        <tr><td>Link-layer ACK</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Strengths</td><td>Stable speed, low delay, more secure</td><td>Mobility, no cables, easy to add devices</td></tr>
+      </table>
+      <h3>Half duplex vs full duplex <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th></th><th>Half duplex</th><th>Full duplex</th></tr>
+        <tr><td>Meaning</td><td>Both directions, one at a time (walkie-talkie)</td><td>Both directions at the same time (phone call)</td></tr>
+        <tr><td>Collision domain</td><td>Shared: collisions possible</td><td>Private: no collisions</td></tr>
+        <tr><td>Access rule</td><td>CSMA/CD (Ethernet hub) / CSMA/CA (Wi-Fi)</td><td>None needed</td></tr>
+        <tr><td>Example</td><td>PCs on a hub; Wi-Fi</td><td>PC ↔ switch port</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"CSMA/CD and CSMA/CA are access methods that let many devices share one medium. Both listen before sending. CSMA/CD, used by classic wired Ethernet, keeps listening while sending; if it detects a collision it stops, sends a jam signal and retries after a random backoff. CSMA/CA, used by Wi-Fi, can't detect collisions, so it tries to avoid them with a random backoff before sending, and it relies on an ACK to confirm delivery."</p>
+      <h3>🗣️ 30-second answer: "CSMA/CD vs CSMA/CA?"</h3>
+      <p class="say">"Both are carrier sense multiple access methods: listen first, send only if the medium is idle. CSMA/CD means collision detection. It's from IEEE 802.3 Ethernet. A station listens while it sends; if it detects a collision, it stops, sends a jam signal, and waits a random time using binary exponential backoff before retrying. CSMA/CA means collision avoidance, used in 802.11 Wi-Fi. A radio can't hear a collision while transmitting, and hidden nodes make it worse, so a station waits a fixed gap plus a random backoff before sending, and the receiver sends back an ACK. No ACK means retry. It can optionally use RTS/CTS to reserve the channel. One important point: modern switched Ethernet is full duplex, so it has no collisions and doesn't use CSMA/CD any more."</p>
+      <h3>🗣️ 20-second answer: "What is the role of the IEEE?"</h3>
+      <p class="say">"The IEEE is a professional body that writes technical standards. In networking, its 802 committee defines LAN standards at the physical and data link layers, so equipment from different vendors works together. The best-known ones are 802.3 for Ethernet, 802.11 for Wi-Fi and 802.15 for wireless personal area networks."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the role of the IEEE in networking? (6 lists, incl. Deloitte)</summary>It writes standards; its 802 committee defines LAN/MAN standards for layers 1–2 so devices interoperate: 802.3 Ethernet, 802.11 Wi-Fi, 802.15 wireless PAN, 802.1Q VLANs.</details>
+      <details class="qa"><summary>Q2. Difference between CSMA/CD and CSMA/CA? (4 lists, incl. Deloitte)</summary>CD = detect collisions after they happen (wired 802.3, listens while sending, jam + binary exponential backoff, no ACK). CA = avoid collisions before they happen (wireless 802.11, DIFS + random backoff, ACK per frame, optional RTS/CTS).</details>
+      <details class="qa"><summary>Q3. What is Ethernet? (3 lists)</summary>The standard wired LAN technology, IEEE 802.3; layers 1–2; frames with MAC addresses and FCS; 100 Mbps / 1 Gbps / 10 Gbps+; today switched and full duplex.</details>
+      <details class="qa"><summary>Q4. Why is it called 802.xx? (2 lists)</summary>The IEEE 802 family of LAN standards (not the OSI model). Popular answer: Feb 1980; Wikipedia: just the next project number.</details>
+      <details class="qa"><summary>Q5. Which mechanism does Ethernet use to handle collisions? / Which access method does 802.11 use?</summary>Ethernet (shared, half duplex): CSMA/CD. 802.11 Wi-Fi: CSMA/CA.</details>
+      <details class="qa"><summary>Q6. Half duplex vs full duplex?</summary>Half: both ways, one at a time; shared, collisions, CSMA/CD. Full: both ways at once; switched link, no collisions, no CSMA/CD.</details>
+      <details class="qa"><summary>Q7. What is the hidden node problem?</summary>Two stations reach the AP but can't hear each other, so both send and collide at the AP. RTS/CTS helps.</details>
+      <details class="qa"><summary>Q8. Minimum and maximum Ethernet frame size, and why a minimum?</summary>64 and 1518 bytes (without preamble). Transmission time must be ≥ 2 × propagation delay so the sender is still sending when a collision is detected.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Does your office switched Ethernet use CSMA/CD?</summary>No. Full-duplex links have no collisions. CSMA/CD is only for half duplex (hubs).</details>
+      <details class="qa"><summary>Why can't Wi-Fi use collision detection?</summary>A radio's own signal drowns out others, so it can't hear a collision while sending; and hidden nodes collide at the AP where the sender can't hear.</details>
+      <details class="qa"><summary>What is the jam signal?</summary>A 32-bit signal sent after detecting a collision so all stations notice it.</details>
+      <details class="qa"><summary>What is binary exponential backoff?</summary>After the n-th collision wait K slots, K random in 0…2<sup>n</sup>−1 (max 1023); give up after 16 tries.</details>
+      <details class="qa"><summary>Are RTS/CTS always used?</summary>No, optional: extra overhead, used for big frames or hidden-node trouble.</details>
+      <details class="qa"><summary>What are Wi-Fi 6 and Wi-Fi 7?</summary>Wi-Fi 6 = 802.11ax (6E adds 6 GHz); Wi-Fi 7 = 802.11be.</details>
+      <details class="qa"><summary>Does CSMA/CA remove all collisions?</summary>No, it makes them less likely; ACKs and retries handle the rest.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying "all Ethernet uses CSMA/CD today". Modern switched <b>full-duplex</b> Ethernet doesn't; 10 Gbps+ Ethernet doesn't even support half duplex.</li>
+        <li>Saying "Wi-Fi uses CSMA/CD" or "Wi-Fi is wireless Ethernet, 802.3". Wi-Fi is <b>802.11</b> and uses <b>CSMA/CA</b>.</li>
+        <li>Saying "CSMA/CA has no collisions". It only makes them less likely.</li>
+        <li>Thinking CSMA/CA is just "RTS/CTS". RTS/CTS is an <b>optional</b> add-on; the core is DIFS + random backoff + ACK.</li>
+        <li>Mixing up the payload range (46–1500 B) with the frame size (64–1518 B).</li>
+        <li>Saying the FCS corrects errors. It only <b>detects</b> them; the frame is dropped.</li>
+        <li>Thinking "Wi-Fi 5" means 5 GHz.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <h3>ALOHA (the first random-access protocol)</h3>
+      <ul>
+        <li><b>ALOHA</b> was built at the <b>University of Hawaii</b> (operational in 1971) to link the islands by radio. Rule: <b>send whenever you have data</b>; if no acknowledgement comes, wait a random time and resend. No carrier sense.</li>
+        <li><b>Pure ALOHA:</b> send at any time. Vulnerable period = <b>2T</b> (T = frame time). Throughput S = G·e<sup>−2G</sup>, maximum <b>1/(2e) ≈ 18.4%</b> at G = 0.5.</li>
+        <li><b>Slotted ALOHA:</b> time is cut into slots of one frame time; send only at the start of a slot. Vulnerable period = <b>T</b>. S = G·e<sup>−G</sup>, maximum <b>1/e ≈ 36.8%</b> at G = 1 (double pure ALOHA).</li>
+        <li>G = average number of frames that stations try to send per frame time (offered load); S = successful frames per frame time.</li>
+      </ul>
+      <h3>CSMA/CD numericals</h3>
+      <ul>
+        <li><b>Condition:</b> transmission time ≥ 2 × propagation delay → <b>L<sub>min</sub> = 2 × B × d / v</b> (B = bandwidth, d = cable length, v = signal speed).</li>
+        <li><b>GATE IT 2005 Q71:</b> 1 Gbps, 1 km, v = 2×10<sup>8</sup> m/s → T<sub>p</sub> = 5 µs → L<sub>min</sub> = 2 × 5 µs × 10<sup>9</sup> = <b>10000 bits</b>.</li>
+        <li>Classic 10 Mbps Ethernet: slot time = 512 bit times = <b>51.2 µs</b> → 64 bytes.</li>
+        <li>For a fixed minimum frame, if bandwidth goes up 10×, the maximum cable length goes down about 10×.</li>
+        <li>Backoff after the n-th collision: K ∈ {0, …, 2<sup>n</sup> − 1}, capped at 1023 (n ≥ 10); abort after 16 attempts.</li>
+        <li>🟢 Persistence types (MCQ names): <b>1-persistent</b> (send as soon as idle; classic Ethernet), <b>non-persistent</b> (if busy, wait a random time before sensing again), <b>p-persistent</b> (if idle, send with probability p; used with slotted channels).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.tkn.tu-berlin.de/teaching/rn/animations/csma/" target="_blank" rel="noopener">TU Berlin: interactive CSMA/CA animation</a></td><td>Stations A, B, C and an access point with backoff counters, RTS/CTS/DATA/ACK frames, and a <b>"hidden terminal"</b> mode you can switch on. Click a station to make it send. Best way to see sections 6–7 in action.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Carrier-sense_multiple_access_with_collision_detection" target="_blank" rel="noopener">Wikipedia: CSMA/CD</a></td><td>The procedure step by step, the jam signal, and a clear note that modern switched Ethernet no longer needs CSMA/CD.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=CSMA%2FCD+vs+CSMA%2FCA+animation" target="_blank" rel="noopener">YouTube search: "CSMA/CD vs CSMA/CA animation"</a></td><td>Animated comparisons of the two methods. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=hidden+node+problem+RTS+CTS+explained" target="_blank" rel="noopener">YouTube search: "hidden node problem RTS CTS"</a></td><td>Diagrams of the hidden terminal problem and the RTS/CTS fix. ⚠️ <b>Search link</b>.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=pure+aloha+vs+slotted+aloha+efficiency" target="_blank" rel="noopener">YouTube search: "pure ALOHA vs slotted ALOHA efficiency"</a></td><td>For GATE: the 18.4% and 36.8% derivations. ⚠️ <b>Search link</b>.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Shared medium → collisions → rules needed</b> (multiple access, MAC sublayer of layer 2).</li>
+        <li><b>IEEE 802</b> writes LAN standards: <b>802.3 = Ethernet</b>, <b>802.11 = Wi-Fi</b>, 802.15 = wireless PAN.</li>
+        <li><b>Ethernet frame:</b> preamble+SFD · dest MAC · src MAC · type · payload 46–1500 · FCS. Frame <b>64–1518 B</b>.</li>
+        <li><b>CSMA/CD</b> (wired, shared, half duplex): listen → send while listening → detect → jam → binary exponential backoff → retry. Not used on switched full-duplex links.</li>
+        <li><b>CSMA/CA</b> (Wi-Fi): sense → DIFS → random backoff (freeze when busy) → send → ACK; optional RTS/CTS for hidden nodes. Wi-Fi 6 = 802.11ax, Wi-Fi 7 = 802.11be.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is CSMA/CD? Explain its steps, including what happens after a collision.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Carrier Sense Multiple Access with Collision Detection, used by classic shared (half-duplex) Ethernet. Listen; if idle, send and keep listening. If a collision is detected, stop, send a jam signal, then wait a random number of slot times (binary exponential backoff: 0…2<sup>n</sup>−1 after the n-th collision) and try again; give up after 16 attempts.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does Wi-Fi use CSMA/CA instead of CSMA/CD?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A radio's own transmission is much stronger than signals from others, so it cannot detect a collision while sending. Also, with hidden nodes the collision happens at the access point, where the sender can't hear it. So Wi-Fi avoids collisions (DIFS + random backoff, optional RTS/CTS) and uses ACKs to confirm delivery.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Your company's PCs are all connected to switches with Ethernet cables. A colleague says "our network uses CSMA/CD for every frame". Is this right? Explain.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">No. Each PC has its own full-duplex link to a switch port, with separate wire pairs for each direction, so there is no shared medium and no collisions. CSMA/CD is used only in half duplex (hubs, old shared cables). If two frames go to the same port, the switch buffers one; that is queuing, not a collision.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Concept)</b> Explain the hidden node problem with an example, and how RTS/CTS helps.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Laptops A and C, at opposite ends of a house, can both reach the access point in the middle but can't hear each other. Both sense the channel as idle, both send, and the frames collide at the AP; neither knows. With RTS/CTS, A first sends a small RTS; the AP's CTS reply is heard by everyone in its range, including C, so C stays quiet while A sends.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Give five differences between CSMA/CD and CSMA/CA.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) Detection after a collision vs avoidance before it. 2) Wired Ethernet 802.3 vs wireless 802.11. 3) Listens while sending vs cannot. 4) Jam signal + backoff on collision vs no ACK → backoff and retry. 5) No link-layer ACK vs ACK for every frame. 6) Sends as soon as idle vs DIFS + random backoff, optional RTS/CTS. 7) Mostly historical vs used in all Wi-Fi.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which access method is used by IEEE 802.11 wireless LANs?
+        <div class="opts"><button data-k="a">(a) CSMA/CD</button><button data-k="b">(b) CSMA/CA</button><button data-k="c">(c) Token passing</button><button data-k="d">(d) Pure ALOHA</button></div>
+        <div class="feedback explain">Answer: <b>(b) CSMA/CA</b>. CSMA/CD belongs to classic wired Ethernet (802.3).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> The minimum size of an Ethernet frame (not counting the preamble) is:
+        <div class="opts"><button data-k="a">(a) 46 bytes</button><button data-k="b">(b) 32 bytes</button><button data-k="c">(c) 64 bytes</button><button data-k="d">(d) 1500 bytes</button></div>
+        <div class="feedback explain">Answer: <b>(c) 64 bytes</b> = 14 header + 46 payload + 4 FCS. 46 is the minimum payload; 1500 is the maximum payload (MTU).</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> The maximum throughput of slotted ALOHA is about:
+        <div class="opts"><button data-k="a">(a) 36.8%</button><button data-k="b">(b) 18.4%</button><button data-k="c">(c) 50%</button><button data-k="d">(d) 100%</button></div>
+        <div class="feedback explain">Answer: <b>(a) 36.8%</b> (1/e at G = 1). Pure ALOHA is 18.4% (1/2e at G = 0.5).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../20-flow-control-sliding-window/">← Lesson 20</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../22-routing-basics/"><b>Lesson 22: Routing basics, Static vs Dynamic →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

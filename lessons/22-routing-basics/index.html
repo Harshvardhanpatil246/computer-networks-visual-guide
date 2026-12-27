@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 22: Routing Basics, Static vs Dynamic Routing | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 22</h4>
+    <a href="#routing">1. What is routing? Why do we need it?</a>
+    <a href="#table">2. The routing table</a>
+    <a href="#lpm">3. Longest prefix match</a>
+    <a href="#default">4. The default route 0.0.0.0/0</a>
+    <a href="#commands">5. See a routing table yourself</a>
+    <a href="#static">6. Static routing</a>
+    <a href="#dynamic">7. Dynamic routing</a>
+    <a href="#metric">8. Metric and administrative distance</a>
+    <a href="#comparison">9. Static vs dynamic: the table</a>
+    <a href="#planes">10. Routing vs forwarding</a>
+    <a href="#types">11. IGP vs EGP, distance vector vs link state</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (61)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 4 · Network Layer (Routing)</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 22: Routing Basics, Static vs Dynamic Routing</h1>
+      <p class="oneliner">In one line: <b>routing</b> is how routers choose the path a packet takes between networks. Each router looks up the packet's destination IP in its <b>routing table</b>, picks the <b>most specific matching route</b> (longest prefix match), or the <b>default route</b> if nothing else matches, and sends the packet to the <b>next hop</b>. Routes are either typed in by an admin (<b>static</b>) or learned automatically from other routers (<b>dynamic</b>).</p>
+      <p style="color:var(--muted)">Recap: a router joins different networks and forwards packets by IP address (Lessons 6–8 and 16). A device sends any packet for another network to its default gateway (Lesson 11). This lesson opens the router and shows <b>how it decides where each packet goes</b>, and where its routes come from.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is routing?" (PrepInsta fresher Q18) · "How does routing work in a network?" (Unstop Q41) · "What is a routing table?" (Unstop Q68) · "What is a Default Gateway, and How do you Read a Routing Table?" (Tecmint Q11) · "How does dynamic routing differ from static routing?" (Unstop Q70) · "Explain the difference between interior and exterior gateway protocols." (Unstop Q69) · "Explain EGP" (Guru99 Q118) · "What are routers?" / "What is a router?" (Guru99 Q6, SoftwareTestingHelp Q4, Edureka Q7, GUVI Q16, PrepInsta TCS section Q8). Lists also ask about <b>RIP, OSPF and BGP</b> by name (Guru99, Unstop, GUVI, Edureka, IndiaBIX); those are Lesson 23. The IBPS SO (IT Officer) syllabus lists "routing protocols (RIP, OSPF, BGP)" (Bankersadda).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 61 questions</a>
+    </div>
+
+    <section class="block" id="routing">
+      <h2>1. What is routing, and why do we need it? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="routing"></div>
+      <p class="sub"><b>Why:</b> the internet is not one network. It is millions of networks joined by <b>routers</b>. Your laptop and a server are usually on different networks with many routers in between, and there are often <b>several possible paths</b>. Someone has to decide which way each packet goes, and change the path when a link breaks. That job is <b>routing</b>.</p>
+      <ul>
+        <li><b>Routing</b> = the process of choosing the path a packet takes from the source network to the destination network. It is a <b>network layer (layer 3)</b> job and uses <b>IP addresses</b>.</li>
+        <li><b>Route</b> = one path to a destination network. <b>Router</b> = the device that does routing (Lesson 16).</li>
+        <li><b>Hop</b> = one step from one router to the next. <b>Next hop</b> = the neighbour router a packet is handed to next.</li>
+        <li><b>Hop by hop:</b> no router knows the full path. Each router only decides the <b>next hop</b>, using its own routing table. The next router decides again. The packet's <b>destination IP address stays the same</b> all the way (only the MAC addresses change at every hop, Lessons 8 and 13).</li>
+      </ul>
+      <div class="explain"><p><b>Example:</b> Google Maps plans your whole trip. Routers are more like a person at each junction who only tells you "take the next turn left". Each junction knows just the next step, but you still reach the destination.</p></div>
+    </section>
+
+    <section class="block" id="table">
+      <h2>2. The routing table: what a router looks up <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="table"></div>
+      <p class="sub">A <b>routing table</b> is a list of routes stored in a router (and in every computer). Each row says: <b>"to reach this network, send the packet to this next hop, out of this interface"</b>.</p>
+      <table>
+        <tr><th>Destination (network / prefix)</th><th>Next hop (gateway)</th><th>Interface</th><th>Metric</th><th>Where the route came from</th></tr>
+        <tr><td>192.168.1.0/24</td><td>Directly connected</td><td>eth0</td><td>0</td><td>The router's own interface is on this network</td></tr>
+        <tr><td>10.0.0.0/8</td><td>172.16.0.2 (Router 2)</td><td>eth1</td><td>2</td><td>Learned, or typed in</td></tr>
+        <tr><td>10.1.0.0/16</td><td>172.16.1.2 (Router 3)</td><td>eth2</td><td>1</td><td>Learned, or typed in</td></tr>
+        <tr><td>0.0.0.0/0 (default)</td><td>203.0.113.1 (ISP)</td><td>eth3</td><td>1</td><td>The default route</td></tr>
+      </table>
+      <ul>
+        <li><b>Destination:</b> a network address plus its <b>prefix length</b> (the /n from Lesson 11). It says how many bits of the packet's address must match.</li>
+        <li><b>Next hop:</b> the IP address of the neighbour router. "Directly connected" means the destination is on the router's own network, so it delivers the packet itself.</li>
+        <li><b>Interface:</b> the port the packet leaves from.</li>
+        <li><b>Metric:</b> the "cost" of a route. When a routing protocol knows several paths to the <b>same</b> network, the <b>lower metric</b> wins (section 8).</li>
+      </ul>
+      <h3>How a router fills its table: three sources <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Source</th><th>How it gets there</th><th>Cisco code in <code>show ip route</code></th></tr>
+        <tr><td><b>Directly connected</b></td><td>Automatic: when an interface gets an IP address and is up</td><td>C</td></tr>
+        <tr><td><b>Static route</b></td><td>An admin types it in (section 6)</td><td>S (S* = static default route)</td></tr>
+        <tr><td><b>Dynamic route</b></td><td>Learned from other routers by a routing protocol (section 7)</td><td>R = RIP, O = OSPF, B = BGP</td></tr>
+      </table>
+      <h3>The lookup, step by step</h3>
+      <pre>
+ Packet arrives → read DESTINATION IP
+   → compare it with every row (using each row's prefix length)
+   → one match?        use it
+   → several matches?  use the LONGEST prefix (most specific)   ← section 3
+   → no match?         use the DEFAULT route 0.0.0.0/0          ← section 4
+   → no default route? DROP the packet (send ICMP "destination unreachable")
+   → send it to the next hop, out of that interface</pre>
+    </section>
+
+    <section class="block" id="lpm">
+      <h2>3. Longest prefix match: the most specific route wins <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="lpm"></div>
+      <p>Sometimes <b>more than one row matches</b> a destination. The router then uses the row with the <b>longest prefix</b> (the biggest /n), because it describes the destination <b>most precisely</b>. This rule is called <b>longest prefix match</b> (LPM).</p>
+      <pre>
+ Destination 10.1.5.9
+   10.0.0.0/8    → first 8 bits must match   (10.x.x.x)    ✔ match
+   10.1.0.0/16   → first 16 bits must match  (10.1.x.x)    ✔ match  ← LONGER, wins
+   0.0.0.0/0     → 0 bits must match         (everything)  ✔ match, but shortest
+   → send to the next hop of 10.1.0.0/16 (Router 3)</pre>
+      <ul>
+        <li>The longest match is chosen <b>first</b>. The metric and the administrative distance only compare routes for the <b>same</b> prefix.</li>
+        <li>RFC 1812 (requirements for IPv4 routers) says routers "must use the most specific matching route (the longest matching network prefix)".</li>
+        <li><b>How to check a match quickly:</b> for /8, /16 and /24, compare the first 1, 2 or 3 numbers. For other prefixes, AND the address with the mask (Lesson 11) and compare with the row's network address.</li>
+      </ul>
+      <div class="explain"><p><b>Postal example:</b> one rule says "all letters for Maharashtra → Mumbai hub"; another says "all letters for Pune → Pune van". A letter for Pune matches both, and the more specific rule wins.</p></div>
+    </section>
+
+    <section class="block" id="default">
+      <h2>4. The default route (0.0.0.0/0) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="default"></div>
+      <ul>
+        <li>The <b>default route</b> is the route used when <b>no other route matches</b>. In IPv4 it is written <b>0.0.0.0/0</b> (in IPv6, <b>::/0</b>).</li>
+        <li>Its prefix length is 0, so <b>zero bits</b> need to match: it matches <b>every</b> address. It is also the <b>shortest</b> possible match, so it is only used as the last choice.</li>
+        <li>Cisco calls it the <b>gateway of last resort</b>.</li>
+        <li><b>Why it matters:</b> no router can store a route to every network on the internet. A home or office router keeps routes only for its own networks, plus <b>one default route to the ISP</b>.</li>
+        <li><b>Default route vs default gateway:</b> on your laptop, the default route's next hop <b>is</b> the default gateway (your home router, e.g. 192.168.1.1). Gateway = the router; default route = the table entry that points to it.</li>
+        <li>Without a matching route and without a default route, the packet is <b>dropped</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="commands">
+      <h2>5. See a routing table yourself <span class="pill imp">🟡 Practical</span></h2>
+      <p class="sub">Every computer has a routing table, not just routers. It decides "same network, or send to the gateway?" (Lesson 11).</p>
+      <table>
+        <tr><th>System</th><th>Command</th></tr>
+        <tr><td>Windows</td><td><code>route print</code> or <code>netstat -r</code></td></tr>
+        <tr><td>Linux</td><td><code>ip route</code> (older: <code>route -n</code>, <code>netstat -rn</code>)</td></tr>
+        <tr><td>macOS</td><td><code>netstat -rn</code></td></tr>
+        <tr><td>Cisco router</td><td><code>show ip route</code></td></tr>
+      </table>
+      <pre>
+$ ip route                       (a Linux laptop on home Wi-Fi)
+default via 192.168.1.1 dev wlan0 proto dhcp metric 600
+192.168.1.0/24 dev wlan0 proto kernel scope link src 192.168.1.23 metric 600</pre>
+      <ul>
+        <li><b>Line 1</b> is the default route (0.0.0.0/0): everything else goes to <b>192.168.1.1</b>, the home router (learned from DHCP).</li>
+        <li><b>Line 2</b> is the directly connected home network: those addresses are reached directly on <code>wlan0</code>.</li>
+        <li>In <code>route print</code> on Windows, the default route shows as Network Destination <b>0.0.0.0</b>, Netmask <b>0.0.0.0</b>.</li>
+        <li>To see the <b>routers along a path</b>, use <code>tracert</code> / <code>traceroute</code> (Lesson 24).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="static">
+      <h2>6. Static routing: routes typed in by hand <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="static"></div>
+      <p><b>Static routing</b> = an administrator <b>manually</b> adds each route. The router does not exchange routing information with other routers; it just follows what was typed. It is also called <b>non-adaptive</b> routing.</p>
+      <pre>
+Cisco router:  ip route 10.2.0.0 255.255.0.0 172.16.0.2      (network, mask, next hop)
+               ip route 0.0.0.0 0.0.0.0 203.0.113.1          (a static DEFAULT route)
+Windows PC:    route add 10.41.0.0 mask 255.255.0.0 10.27.0.1</pre>
+      <table>
+        <tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr>
+        <tr><td>Simple for a small network; fully predictable</td><td><b>Does not adapt</b>: if a link fails, the admin must change routes by hand</td></tr>
+        <tr><td>No routing-protocol traffic: <b>no extra bandwidth</b></td><td>Hard to manage in large networks: many routes on many routers</td></tr>
+        <tr><td><b>Low CPU and memory</b> use on the router</td><td>Easy to make mistakes (a wrong route can cause a loop or a black hole)</td></tr>
+        <tr><td><b>More secure</b>: routes are not advertised to other routers</td><td>Every new network means more manual work</td></tr>
+      </table>
+      <p><b>When it is used:</b> small networks; a <b>stub network</b> (a network with only one way out, like a branch office or a home); the <b>default route to the ISP</b>; and a few fixed routes in labs. A single-exit network usually needs only one static default route.</p>
+      <p><span class="pill aware">🟢</span> <b>Floating static route</b> (asked as Unstop Q61): a static route given a <b>higher administrative distance</b> than the main route, so it stays unused and only "floats" into the table as a <b>backup</b> when the main route disappears.</p>
+    </section>
+
+    <section class="block" id="dynamic">
+      <h2>7. Dynamic routing: routers learn routes automatically <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="dynamic"></div>
+      <p><b>Dynamic routing</b> = routers run a <b>routing protocol</b> (a set of rules for sharing routing information), talk to their neighbours, <b>learn</b> which networks exist and <b>choose the best path</b> automatically. When a link fails, they share new information and <b>recalculate</b> routes. It is also called <b>adaptive</b> routing.</p>
+      <ul>
+        <li><b>Convergence</b> = the state when all routers have learned the new, correct routes after a change. Faster convergence = less downtime.</li>
+        <li>Examples of routing protocols: <b>RIP</b>, <b>OSPF</b>, <b>EIGRP</b> (Cisco) and <b>BGP</b>. Each one is explained in <b>Lesson 23</b>.</li>
+      </ul>
+      <table>
+        <tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr>
+        <tr><td><b>Adapts automatically</b> to failures and changes; can use backup paths</td><td>Uses <b>bandwidth</b> for routing updates</td></tr>
+        <tr><td><b>Scales</b> to large networks; less manual work as routers are added</td><td>Uses more router <b>CPU and memory</b></td></tr>
+        <tr><td>Finds the best path using a metric</td><td>More <b>complex</b> to set up and troubleshoot</td></tr>
+        <tr><td></td><td><b>Less secure</b>: routes are shared, so updates should be authenticated</td></tr>
+      </table>
+      <p><b>When it is used:</b> large networks with many routers, networks that change often, and networks with <b>redundant (backup) links</b>. The internet itself uses dynamic routing (BGP between providers).</p>
+      <div class="explain"><p><b>Many networks use both:</b> dynamic routing inside the company, plus a static default route towards the ISP.</p></div>
+    </section>
+
+    <section class="block" id="metric">
+      <h2>8. Metric and administrative distance <span class="pill imp">🟡</span></h2>
+      <ul>
+        <li><b>Metric</b> = a number a routing protocol uses to compare <b>several paths to the same network</b>. <b>Lower is better.</b> Different protocols measure it differently: RIP counts <b>hops</b> (routers on the way); OSPF uses a <b>cost</b> based on link bandwidth.</li>
+        <li><span class="pill aware">🟢</span> <b>Administrative distance (AD)</b> = how much a router <b>trusts</b> a source of routes. It is used when <b>two different sources</b> (for example a static route and OSPF) give a route to the <b>same prefix</b>. <b>Lower AD wins.</b> AD is a Cisco term; it is local to the router and is not sent to other routers.</li>
+      </ul>
+      <table>
+        <tr><th>Route source</th><th>Cisco default AD</th></tr>
+        <tr><td>Directly connected</td><td>0</td></tr>
+        <tr><td>Static route</td><td>1</td></tr>
+        <tr><td>eBGP (external BGP)</td><td>20</td></tr>
+        <tr><td>OSPF</td><td>110</td></tr>
+        <tr><td>RIP</td><td>120</td></tr>
+        <tr><td>iBGP (internal BGP)</td><td>200</td></tr>
+      </table>
+      <div class="explain"><p><b>Order of choice:</b> 1) longest prefix match → 2) for the same prefix from different sources, lowest administrative distance → 3) within one protocol, lowest metric. <b>Metric vs AD in one line:</b> metric compares paths <b>inside one protocol</b>; AD compares <b>different protocols / sources</b>.</p></div>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>9. Static vs dynamic routing: the comparison table <span class="pill must">🔴 Most asked</span></h2>
+      <table>
+        <tr><th>Feature</th><th>Static routing</th><th>Dynamic routing</th></tr>
+        <tr><td>How routes are created</td><td><b>Manually</b>, typed by an admin</td><td><b>Automatically</b>, learned through a routing protocol</td></tr>
+        <tr><td>Reaction to a link failure</td><td>Does not adapt; the admin must fix it</td><td>Adapts by itself (after convergence)</td></tr>
+        <tr><td>Also called</td><td>Non-adaptive routing</td><td>Adaptive routing</td></tr>
+        <tr><td>Best for</td><td>Small, stable networks; stub networks; the default route to an ISP</td><td>Large, changing networks with many routers and backup links</td></tr>
+        <tr><td>Admin effort</td><td>Low for a few routes, very high for a big network</td><td>More setup at first, little work afterwards</td></tr>
+        <tr><td>Bandwidth used</td><td>None for updates</td><td>Some, for routing updates</td></tr>
+        <tr><td>Router CPU / memory</td><td>Very low</td><td>Higher (algorithms, extra tables)</td></tr>
+        <tr><td>Security</td><td>More secure: nothing is advertised</td><td>Less secure: routes are shared (use authentication)</td></tr>
+        <tr><td>Control / predictability</td><td>Full control; path never changes by itself</td><td>The protocol picks the path; it can change</td></tr>
+        <tr><td>Algorithm</td><td>None</td><td>Distance vector, link state, path vector</td></tr>
+        <tr><td>Cisco default AD</td><td>1</td><td>e.g. OSPF 110, RIP 120</td></tr>
+        <tr><td>Examples</td><td><code>ip route …</code> on Cisco, <code>route add</code> on Windows</td><td>RIP, OSPF, EIGRP, BGP</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "Static routing is manual: the admin types the routes, so it is simple, secure and uses no bandwidth, but it can't react to failures. Dynamic routing is automatic: routers share information using protocols like RIP or OSPF, so it adapts to failures and scales, but it costs bandwidth, CPU and complexity."</p></div>
+    </section>
+
+    <section class="block" id="planes">
+      <h2>10. Routing vs forwarding (control plane vs data plane) <span class="pill imp">🟡</span></h2>
+      <div data-scene="planes"></div>
+      <table>
+        <tr><th></th><th>Routing</th><th>Forwarding</th></tr>
+        <tr><td>Question it answers</td><td>"Which paths exist, and which is best?"</td><td>"This packet: which interface does it leave from?"</td></tr>
+        <tr><td>Scope</td><td>Network-wide: routers exchange information</td><td>Local: one router, one packet</td></tr>
+        <tr><td>Output</td><td><b>Builds</b> the routing table</td><td><b>Uses</b> the table for every packet</td></tr>
+        <tr><td>Part of the router</td><td><b>Control plane</b> (software, runs in the background)</td><td><b>Data plane</b> (very fast, often in hardware)</td></tr>
+        <tr><td>Analogy</td><td>Planning the trip on a map</td><td>Taking the right turn at each junction</td></tr>
+      </table>
+      <p><span class="pill aware">🟢</span> In <b>SDN</b> (software-defined networking), the control plane is moved to a central controller, and routers keep only the data plane.</p>
+    </section>
+
+    <section class="block" id="types">
+      <h2>11. Kinds of routing protocols: IGP vs EGP, distance vector vs link state <span class="pill imp">🟡 Concept only</span></h2>
+      <p><b>Autonomous system (AS)</b> = a group of networks run by <b>one organisation</b> with one routing policy, for example one ISP or one large company. The internet is a network of autonomous systems.</p>
+      <table>
+        <tr><th></th><th>IGP (Interior Gateway Protocol)</th><th>EGP (Exterior Gateway Protocol)</th></tr>
+        <tr><td>Routes</td><td><b>Inside</b> one autonomous system</td><td><b>Between</b> autonomous systems</td></tr>
+        <tr><td>Goal</td><td>Fast, best path inside the organisation</td><td>Reachability and policy between organisations</td></tr>
+        <tr><td>Examples</td><td>RIP, OSPF, EIGRP, IS-IS</td><td><b>BGP</b> (the protocol that runs the internet between ISPs)</td></tr>
+      </table>
+      <p><span class="pill aware">🟢</span> "EGP" is also the name of an old, specific protocol (Exterior Gateway Protocol) that BGP replaced. Today "an EGP" in practice means BGP.</p>
+      <table>
+        <tr><th></th><th>Distance vector</th><th>Link state</th></tr>
+        <tr><td>Idea</td><td>Each router tells its <b>neighbours</b> its distance to every network ("routing by rumour")</td><td>Each router learns the <b>full map</b> of the network and calculates the best paths itself</td></tr>
+        <tr><td>Knows</td><td>Only distance + next hop for each network</td><td>The whole topology</td></tr>
+        <tr><td>Algorithm 🎯</td><td>Bellman-Ford</td><td>Dijkstra (shortest path first)</td></tr>
+        <tr><td>Convergence</td><td>Slower; can form loops (count to infinity)</td><td>Faster</td></tr>
+        <tr><td>Resources</td><td>Less CPU and memory</td><td>More CPU and memory</td></tr>
+        <tr><td>Example</td><td><b>RIP</b></td><td><b>OSPF</b> (and IS-IS)</td></tr>
+      </table>
+      <p><span class="pill aware">🟢</span> BGP is a <b>path vector</b> protocol (it shares the list of autonomous systems a route passes through). EIGRP is called an advanced distance vector (or "hybrid") protocol. Details in Lesson 23.</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example and where software engineers meet routing</h2>
+      <table>
+        <tr><th>Where</th><th>What routing looks like there</th></tr>
+        <tr><td><b>Your home</b></td><td>The Wi-Fi router has its home network (directly connected) and <b>one default route to the ISP</b>. Your laptop has a default route to the Wi-Fi router.</td></tr>
+        <tr><td><b>A small shop or branch</b></td><td>One router, one internet link → a <b>static default route</b> is enough.</td></tr>
+        <tr><td><b>A large company</b></td><td>Many routers and backup links → <b>dynamic routing</b> inside (often OSPF), static default route or BGP towards the ISPs.</td></tr>
+        <tr><td><b>The internet</b></td><td>ISPs and big networks (each an autonomous system) exchange routes with <b>BGP</b>.</td></tr>
+        <tr><td><b>Cloud (AWS VPC)</b></td><td>Every subnet has a <b>route table</b>: a "local" route for the VPC's own range, and <b>0.0.0.0/0 → internet gateway</b> for public subnets. A wrong or missing route = "my server can't reach the internet".</td></tr>
+        <tr><td><b>VPN on your laptop</b></td><td>A VPN client adds routes to your routing table, so company addresses go through the VPN and the rest goes out normally (called split tunnelling).</td></tr>
+      </table>
+      <div class="explain"><p><b>Debugging tip:</b> "server can't reach the internet" → check <code>ip route</code>: is there a <b>default route</b>, and is its gateway reachable? (Tecmint's troubleshooting question Q20 uses exactly this check.)</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Routing is the process of choosing the path for packets from one network to another. Each router looks up the destination IP address in its routing table, picks the most specific matching route, or the default route if nothing else matches, and forwards the packet to the next hop. Routes can be static, typed in by an admin, or dynamic, learned automatically with routing protocols like RIP, OSPF and BGP."</p>
+      <h3>🗣️ 30-second answer: "Static vs dynamic routing?"</h3>
+      <p class="say">"In static routing, the network admin manually configures each route on the router. It's simple, secure, predictable and uses no bandwidth or CPU for updates, but it doesn't adapt: if a link fails, someone has to change the routes by hand. So it's used in small or stub networks, and for the default route to the ISP. In dynamic routing, routers run a routing protocol like RIP or OSPF, share information with their neighbours and learn the best paths automatically. When a link fails, they reroute by themselves. It scales to large networks, but it uses bandwidth, CPU and memory, and is more complex. Most real networks use both."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is a router? What is routing? How does routing work?</summary>A router is a layer 3 device that connects different networks. Routing is choosing the path a packet takes between networks. Each router reads the destination IP, looks it up in its routing table (longest prefix match, else the default route) and forwards the packet to the next hop; the next router repeats this until the destination network is reached.</details>
+      <details class="qa"><summary>Q2. What is a default gateway? How is it related to the default route?</summary>The default gateway is the router a device sends packets to when the destination is outside its own network. On the device, the default route (0.0.0.0/0) is the routing-table entry whose next hop is that gateway.</details>
+      <details class="qa"><summary>Q3. What is a routing table? How do you read one?</summary>A list of routes. Each row has a destination network/prefix, a next hop (or "directly connected"), an outgoing interface and a metric. Read it by finding the rows that match the destination, choosing the longest prefix, and following its next hop; 0.0.0.0/0 is the default. Commands: <code>route print</code>, <code>ip route</code>, <code>netstat -r</code>.</details>
+      <details class="qa"><summary>Q4. What is the difference between static and dynamic routing?</summary>Static: manual, no updates, simple, secure, low resource use, does not adapt to failures, for small/stub networks and default routes. Dynamic: automatic via routing protocols, adapts and scales, uses bandwidth/CPU/memory, more complex, for large networks. (See section 9.)</details>
+      <details class="qa"><summary>Q5. What is the difference between interior and exterior gateway protocols?</summary>IGPs route inside one autonomous system (RIP, OSPF, EIGRP, IS-IS). EGPs route between autonomous systems; BGP is the EGP used on the internet.</details>
+      <details class="qa"><summary>Q6. What is longest prefix match?</summary>When several routes match a destination, the router uses the one with the longest prefix (most matching bits), because it is the most specific. Example: for 10.1.5.9, 10.1.0.0/16 beats 10.0.0.0/8.</details>
+      <details class="qa"><summary>Q7. What is a default route? Why is it needed?</summary>0.0.0.0/0 (::/0 in IPv6): the route used when no other route matches. It keeps routing tables small, because routers don't need routes for every network; edge routers point it at the ISP.</details>
+      <details class="qa"><summary>Q8. Name some routing protocols.</summary>RIP (distance vector, hop count), OSPF (link state), EIGRP (Cisco, advanced distance vector) and BGP (path vector, between autonomous systems). Details in Lesson 23.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>What happens if no route matches and there is no default route?</summary>The router drops the packet and can send an ICMP "destination unreachable" message to the sender.</details>
+      <details class="qa"><summary>When would you prefer static routing over dynamic?</summary>Small or stable networks, a stub network with one exit, the default route to an ISP, when you want full control and security, or on low-power devices.</details>
+      <details class="qa"><summary>Can a network use both?</summary>Yes, and most do: dynamic routing inside, a static default route to the ISP. If both offer the same prefix, administrative distance decides (static AD 1 beats OSPF 110 by default).</details>
+      <details class="qa"><summary>Metric vs administrative distance?</summary>Metric compares paths within one routing protocol (hop count, cost). AD compares routes to the same prefix from different sources (connected 0, static 1, OSPF 110, RIP 120). Lower wins in both.</details>
+      <details class="qa"><summary>Routing vs forwarding?</summary>Routing (control plane) builds the routing table using protocols and static routes. Forwarding (data plane) moves each packet to the right interface using that table.</details>
+      <details class="qa"><summary>Does a computer have a routing table, or only routers?</summary>Every IP device has one. Your laptop usually has a directly connected route for its own network and a default route to the default gateway.</details>
+      <details class="qa"><summary>What is convergence?</summary>The time after a network change until all routers agree on correct routes again. Faster convergence means shorter outages.</details>
+      <details class="qa"><summary>What is a floating static route? 🟢</summary>A backup static route with a higher administrative distance than the main route; it is used only when the main route disappears.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying the router picks the route with the <b>lowest metric</b> first. It picks the <b>longest prefix</b> first; metric only compares routes to the <b>same</b> prefix.</li>
+        <li>Saying a router knows the <b>full path</b>. It only knows the <b>next hop</b>.</li>
+        <li>Thinking the default route is used "first" or "always". It is the <b>last</b> choice (the shortest match).</li>
+        <li>Mixing up <b>default gateway</b> (the router) and <b>default route</b> (the table entry 0.0.0.0/0 that points to it).</li>
+        <li>Calling static routing "insecure because it is old". It is usually described as <b>more</b> secure, because it shares nothing.</li>
+        <li>Calling OSPF or RIP an "exterior" protocol. They are IGPs; <b>BGP</b> is the exterior one.</li>
+        <li>Mixing <b>metric</b> and <b>administrative distance</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Forwarding-table numericals (very common in GATE):</b> you get rows of (network, mask or /n, interface) and some destination addresses. For each address: AND it with each row's mask, keep the rows whose result equals the network address, choose the <b>longest</b> mask; if none, use the default. Example: rows 128.96.170.0/23 → if0, 128.96.170.0/24 → if1; destination 128.96.170.5 matches both → <b>/24 wins → if1</b>; 128.96.171.5 matches only the /23 → <b>if0</b>.</li>
+        <li><b>Distance vector (Bellman-Ford):</b> each router keeps a vector of distances; on receiving neighbours' vectors it updates D<sub>x</sub>(y) = min over neighbours v of { c(x,v) + D<sub>v</sub>(y) }. Problems: slow convergence and <b>count-to-infinity</b>; fixes include split horizon, poison reverse, hold-down timers. <b>RIP</b>: metric = hop count, max <b>15</b>, <b>16 = infinity</b> (unreachable), updates every 30 s.</li>
+        <li><b>Link state (Dijkstra):</b> each router <b>floods</b> link-state advertisements to all routers, builds the full graph and runs Dijkstra's shortest path first. <b>OSPF</b> is link state.</li>
+        <li><b>Transport of routing protocols:</b> RIP uses <b>UDP port 520</b>; OSPF runs directly over IP (<b>protocol number 89</b>); BGP uses <b>TCP port 179</b>.</li>
+        <li><b>Classic MCQs:</b> "routing works at which layer?" → network layer · "static routing is also called?" → non-adaptive · "which is an exterior gateway protocol?" → BGP · "default route in CIDR?" → 0.0.0.0/0 · "when a network has a single exit point, ____ routing is used" → default routing (IncludeHelp).</li>
+        <li><b>Cisco administrative distances</b> (bank / IT officer MCQs): connected 0, static 1, eBGP 20, EIGRP (internal) 90, OSPF 110, IS-IS 115, RIP 120, iBGP 200, unknown 255 (never used).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=AzXys5kxpAM" target="_blank" rel="noopener">Practical Networking: What Routers do (Lesson 5a)</a></td><td>How a router builds and uses its routing table: directly connected, static and dynamic routes, with clear diagrams. Link taken from Practical Networking's own course page.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=Ep-x_6kggKA" target="_blank" rel="noopener">Practical Networking: What Routers do (Lesson 5b)</a></td><td>The second part: following a packet through routers. Same course page.</td></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/host-to-host-through-a-router/" target="_blank" rel="noopener">Practical Networking: Host to Host through a Router</a></td><td>A diagram-based article: how a routing table is filled (directly connected, static route, dynamic routing) and how a packet crosses a router.</td></tr>
+        <tr><td><a href="https://www.professormesser.com/professor-messer-archives/n10-007/static-and-dynamic-routing-3/" target="_blank" rel="noopener">Professor Messer: Static and Dynamic Routing</a></td><td>A short video lesson with notes on routing tables, static routes, dynamic routing and default routes, with pros and cons.</td></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/longestprefix.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: Longest Prefix Matching</a></td><td>Auto-generated practice problems: which interface does this address go to? Good for GATE drills. (Found by search; the site did not load during our check, so try again later if it is down.)</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=static+vs+dynamic+routing+explained" target="_blank" rel="noopener">YouTube search: "static vs dynamic routing explained"</a></td><td>Many short explanations. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>Routing</b> = choosing the path between networks, hop by hop. Each router only decides the <b>next hop</b> from its <b>routing table</b> (destination/prefix, next hop, interface, metric).</li>
+        <li><b>Lookup rule:</b> longest prefix match first → default route 0.0.0.0/0 if nothing matches → drop if there is no default.</li>
+        <li><b>Static</b> = typed by an admin: simple, secure, no bandwidth, but no automatic recovery. Small/stub networks, default route to ISP.</li>
+        <li><b>Dynamic</b> = learned by routing protocols (RIP, OSPF, EIGRP, BGP): adapts and scales, but uses bandwidth/CPU and is complex.</li>
+        <li><b>IGP</b> inside one AS (RIP, OSPF) · <b>EGP</b> between ASes (BGP). <b>Distance vector</b> = tell neighbours distances (RIP) · <b>link state</b> = full map + Dijkstra (OSPF). Routing builds the table (control plane); forwarding uses it (data plane).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 61 interview, routing-table, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is routing? What does each row of a routing table contain?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Routing is choosing the path a packet takes from one network to another; each router decides the next hop from its routing table. Each row has a destination network with its prefix length (or mask), the next hop (neighbour router's IP, or "directly connected"), the outgoing interface, and a metric (cost).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why do routers need a default route? What happens to a packet if nothing matches and there is no default route?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">No router can store routes to every network in the world. The default route 0.0.0.0/0 matches every address and is used when nothing more specific matches, usually pointing to the ISP, so tables stay small. Without a match and without a default route, the router drops the packet (and can send an ICMP destination unreachable message).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Read the table)</b> A router has: 10.0.0.0/8 → Router A · 10.20.0.0/16 → Router B · 10.20.30.0/24 → Router C · 0.0.0.0/0 → ISP. Where does it send packets for (a) 10.20.30.7 (b) 10.20.99.1 (c) 10.5.5.5 (d) 172.16.0.1?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Router C: it matches /8, /16 and /24, and /24 is the longest. (b) Router B: it matches /8 and /16 (10.20), but not the /24 (third number is 99). (c) Router A: only the /8 matches. (d) ISP: nothing specific matches, so the default route is used.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give four differences between static and dynamic routing, and say when you would use each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Static: manual; does not adapt to failures; no bandwidth for updates and low CPU; more secure; easy for small networks but hard to scale. Dynamic: automatic via routing protocols; adapts to failures; uses bandwidth, CPU and memory; less secure (needs authentication); scales well. Use static for small/stub networks and the default route to an ISP; dynamic for large networks with many routers and backup links.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Scenario)</b> (a) A small shop has one router and one internet connection. (b) A company has 40 branch offices, each with two links to the head office. Static or dynamic routing for each? Why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Static: there is only one way out, so a single static default route to the ISP is enough; it is simple and uses no resources. (b) Dynamic (for example OSPF): many routers and redundant links; routes must switch to the second link automatically when one fails, and typing hundreds of routes by hand would be error-prone.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which route does a router use when no other route matches the destination?
+        <div class="opts"><button data-k="a">(a) A host route /32</button><button data-k="b">(b) The default route 0.0.0.0/0</button><button data-k="c">(c) The directly connected route</button><button data-k="d">(d) The route with the lowest metric</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. 0.0.0.0/0 matches everything but is the shortest match, so it is the last choice.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A router has 192.168.0.0/16 → Router A and 192.168.10.0/24 → Router B. A packet for 192.168.10.5 is sent to:
+        <div class="opts"><button data-k="a">(a) Nowhere, it is dropped</button><button data-k="b">(b) Router A</button><button data-k="c">(c) Router B</button><button data-k="d">(d) Both routers</button></div>
+        <div class="feedback explain">Answer: <b>(c) Router B</b>. Both rows match; the /24 is the longest prefix.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which is a disadvantage of static routing?
+        <div class="opts"><button data-k="a">(a) It uses a lot of bandwidth for updates</button><button data-k="b">(b) It needs a routing protocol</button><button data-k="c">(c) It is less secure than dynamic routing</button><button data-k="d">(d) It does not adapt to link failures automatically</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. The admin must change routes by hand. (a), (b) and (c) describe dynamic routing.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../21-ethernet-wifi-csma/">← Lesson 21</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 23: RIP, OSPF, BGP (overview)</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

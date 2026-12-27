@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 20: Flow Control: Stop-and-Wait, Sliding Window (Go-Back-N, Selective Repeat) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 20</h4>
+    <a href="#why">1. Why flow control?</a>
+    <a href="#arq">2. Flow control vs error control (ARQ)</a>
+    <a href="#stopwait">3. Stop-and-Wait</a>
+    <a href="#window">4. The sliding window idea</a>
+    <a href="#gbn">5. Go-Back-N</a>
+    <a href="#sr">6. Selective Repeat</a>
+    <a href="#differences">7. Comparison table</a>
+    <a href="#tcp">8. TCP's receive window + piggybacking</a>
+    <a href="#congestion">9. Flow vs congestion control</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner (formulas)</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS</span><span class="pill gate">🎯 GATE favourite</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 20: Flow Control: Stop-and-Wait, Sliding Window (Go-Back-N, Selective Repeat)</h1>
+      <p class="oneliner">In one line: <b>flow control</b> stops a <b>fast sender</b> from flooding a <b>slow receiver</b>. <b>Stop-and-Wait</b> sends one frame and waits for its acknowledgement; a <b>sliding window</b> lets several frames be "in flight" at once. When a frame is lost, <b>Go-Back-N</b> resends it <i>and every frame after it</i>, while <b>Selective Repeat</b> resends <i>only the lost frame</i>.</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 5 named <b>timing</b> (how fast to send) as one of the three parts of a protocol, and showed a fast sender losing data. Lesson 6 put <b>error detection</b> in the <b>Data Link layer</b> (layer 2), named its LLC sublayer as the part doing <b>flow and error control</b>, and listed <b>flow control</b> as a TCP job in the Transport layer. Lesson 19 showed how a receiver <b>detects</b> a damaged frame (CRC, checksum); this lesson shows how the frame is <b>sent again</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: <b>low for company technical interviews, high for GATE and MCQs.</b> We opened nine popular fresher lists (Guru99, Unstop, Simplilearn, GUVI, underratedcoder, SoftwareTestingHelp, Tecmint, PrepInsta, Masai School). None asks about Go-Back-N or Selective Repeat; only <b>piggybacking</b> (Simplilearn, SoftwareTestingHelp) and <b>flow control vs congestion control</b> (Masai School) appear. IndiaBIX's networking list has a run of short definitions (flow control, error control, ARQ, Stop-and-Wait, sequence numbers, sliding window, piggybacking), and GeeksforGeeks' interview list asks to <b>compare Stop-and-Wait, Go-Back-N and Selective Repeat</b>. In <b>GATE</b>, sliding-window numericals (efficiency, window size, sequence-number bits) come up again and again. So: learn the <b>ideas and the comparison</b> for interviews; practise the <b>formulas</b> only if you are taking GATE or a govt exam.</div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is Flow Control?" (IndiaBIX Q64) · "What is Piggy Backing?" (IndiaBIX Q72) / "Explain piggybacking." (Simplilearn) / "Define Piggybacking?" (SoftwareTestingHelp Q35) · "What is the difference between flow control and congestion control?" (Masai School Q20; GeeksforGeeks Q69) · "What is Sliding Window?" (IndiaBIX Q71) · "What is the TCP Sliding Window? How Does It Improve Throughput?" (GeeksforGeeks Q67) · "What is Stop-and-Wait Protocol?" (IndiaBIX Q67) · "Compare Stop-and-Wait, Go-Back-N, and Selective Repeat protocols." (GeeksforGeeks Q18) · "What is Error Control?" / "What Automatic Repeat Request (ARQ)?" (IndiaBIX Q65, Q66) · "Why must the Selective Repeat window size be at most half the sequence number space?" (GeeksforGeeks Q19).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why flow control? Fast sender, slow receiver <span class="pill imp">🟡 Know the definition</span></h2>
+      <p class="sub"><b>Why:</b> every receiver stores arriving data in a <b>buffer</b> (a small area of memory) until its application reads it. If the sender is faster than the receiver (a big server sending to a cheap phone, or a busy app that reads slowly), the buffer fills up and new frames are <b>dropped</b>. They were sent for nothing and must be sent again. <b>Flow control</b> prevents this.</p>
+      <div data-scene="overflow"></div>
+      <div class="explain">
+        <p><b>Definition:</b> <b>Flow control</b> is a set of rules that limits how much data a sender may send before it must wait for permission (an acknowledgement) from the receiver, so the <b>receiver's buffer never overflows</b>. The <b>receiver</b> is in control: it tells the sender "send more" or "wait".</p>
+        <p><b>Where it happens:</b> at the <b>Data Link layer</b> (layer 2), between two directly connected devices (one hop), and at the <b>Transport layer</b> in <b>TCP</b>, between the two end computers (end to end). The ideas are the same at both layers.</p>
+        <p><b>Real life:</b> pouring water from a big jug into a narrow bottle. Pour too fast and it spills; you watch the bottle and slow down. The receiver's feedback is the "watching".</p>
+      </div>
+    </section>
+
+    <section class="block" id="arq">
+      <h2>2. Flow control vs error control (ARQ) <span class="pill aware">🟢 Know the words</span></h2>
+      <p class="sub">The same protocols do <b>two jobs</b> at once, so the words are easy to mix up.</p>
+      <table>
+        <tr><th></th><th>Flow control</th><th>Error control</th></tr>
+        <tr><td>Problem it solves</td><td>Sender <b>too fast</b> for the receiver</td><td>Frames <b>lost or damaged</b> on the way (noise)</td></tr>
+        <tr><td>Question it answers</td><td>"How much may I send now?"</td><td>"Which frames must I send again?"</td></tr>
+        <tr><td>Tools</td><td>Window size, "wait / send more" feedback</td><td>Error detection (CRC, Lesson 19) + acknowledgements + timers + retransmission</td></tr>
+      </table>
+      <ul>
+        <li><b>Acknowledgement (ACK):</b> a short reply from the receiver meaning "I got it".</li>
+        <li><b>Timeout:</b> the sender starts a timer when it sends a frame. If no ACK comes before the timer runs out, it assumes the frame was lost.</li>
+        <li><b>Retransmission:</b> sending the saved copy of a frame again.</li>
+        <li><b>ARQ (Automatic Repeat reQuest):</b> the name for error control by "detect the error, then send the frame again automatically", using ACKs, timeouts and retransmission. The three ARQ methods are <b>Stop-and-Wait ARQ, Go-Back-N ARQ and Selective Repeat ARQ</b>. They do flow control at the same time, which is why textbooks teach them together.</li>
+        <li><span class="pill aware">🟢</span> <b>Sequence numbers:</b> each frame carries a number so the receiver can tell frames apart, put them in order, and spot <b>duplicates</b> (copies sent again by mistake). The numbers wrap around (… 6, 7, 0, 1 …), so a small field is enough.</li>
+        <li><span class="pill aware">🟢</span> <b>NAK (negative acknowledgement):</b> some protocols let the receiver say "frame 2 was bad, send it again" straight away, instead of waiting for a timeout. Optional detail.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="stopwait">
+      <h2>3. Stop-and-Wait: one frame at a time <span class="pill imp">🟡</span></h2>
+      <p class="sub">The simplest method: send <b>one</b> frame, then <b>stop and wait</b> for its ACK before sending the next.</p>
+      <div data-scene="stopwait"></div>
+      <ol>
+        <li>Sender sends frame 0, <b>keeps a copy</b>, and starts a <b>timer</b>.</li>
+        <li>Receiver checks the frame (Lesson 19). If it is good, it sends an <b>ACK</b>.</li>
+        <li>ACK arrives → sender sends the next frame. <b>Frame lost or damaged</b> → no ACK → <b>timeout</b> → sender sends the copy again.</li>
+        <li><b>ACK lost</b> → sender times out and resends a frame the receiver already has. Because frames are numbered <b>0, 1, 0, 1 …</b> (a 1-bit sequence number), the receiver sees the repeated number, <b>discards the duplicate</b>, and ACKs it again.</li>
+      </ol>
+      <div class="explain">
+        <p><b>The big weakness: waiting wastes the link.</b> Two times decide everything:</p>
+        <ul>
+          <li><b>Transmission time</b> (T<sub>t</sub>): time to push all the frame's bits onto the wire = frame size ÷ bandwidth.</li>
+          <li><b>Propagation time</b> (T<sub>p</sub>): time for one bit to travel the distance = distance ÷ signal speed.</li>
+        </ul>
+        <p>The sender is busy for only T<sub>t</sub>, then idle for a round trip (2 × T<sub>p</sub>) while the frame goes and the ACK comes back. On a <b>short, slow</b> link (a LAN cable) the wait is tiny and Stop-and-Wait is fine. On a <b>long or very fast</b> link (satellite, 1 Gbps across a country), the sender is idle almost all the time. Example: a 1000-bit frame on a 1 Mbps link over 2000 km is sent in 1 ms but needs 20 ms for the round trip, so the link is busy only <b>1 ms out of 21 ms ≈ 4.8%</b> (worked out in section 11).</p>
+        <p style="color:var(--muted)">Note on numbering: in the animation, "ack 0" means "frame 0 received". Some textbooks (for example Forouzan) number the ACK with the <b>next frame expected</b>, so they write "ACK 1" after frame 0. The idea is the same; follow your textbook's convention in exams.</p>
+      </div>
+    </section>
+
+    <section class="block" id="window">
+      <h2>4. The sliding window idea <span class="pill imp">🟡 Know the idea</span></h2>
+      <p class="sub">Fix the waiting: let the sender send <b>several frames</b> before it needs an ACK. Sending new frames while earlier ones are still travelling is called <b>pipelining</b>.</p>
+      <div data-scene="slide"></div>
+      <ul>
+        <li><b>Window</b> = the range of sequence numbers the sender is allowed to send without waiting. A window of size <b>N</b> means up to N unacknowledged frames can be in flight.</li>
+        <li>When the ACK for the oldest frame arrives, the window <b>slides forward</b>, and a new frame enters it and can be sent. That's the "sliding".</li>
+        <li><b>Stop-and-Wait = a sliding window of size 1.</b></li>
+        <li>The window does flow control too: the receiver can keep the window small (or shrink it) when it is busy.</li>
+        <li><b>Best window size</b> (keeps the link 100% busy): enough frames to cover one transmission plus a full round trip, about <b>1 + 2a</b> frames, where <b>a = T<sub>p</sub> / T<sub>t</sub></b> (section 11).</li>
+        <li>The receiver also has a window: the frame numbers it is ready to accept. Its size is what separates the two methods below.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="gbn">
+      <h2>5. Go-Back-N (GBN) <span class="pill imp">🟡</span></h2>
+      <p class="sub">The sender may have up to <b>N</b> frames in flight. The receiver has a window of <b>1</b>: it accepts frames <b>only in order</b>.</p>
+      <div data-scene="gbn"></div>
+      <ul>
+        <li><b>Receiver:</b> accepts only the next expected frame. Anything out of order is <b>discarded</b>, even if it arrived safely. No buffer for out-of-order frames is needed.</li>
+        <li><b>Cumulative ACK:</b> "ACK 1" means "I have everything up to and including frame 1". One ACK can confirm many frames.</li>
+        <li><b>On a loss:</b> the sender's timer for the oldest unacknowledged frame runs out, and it <b>goes back</b>: it resends that frame <b>and all frames after it</b> (here 2, 3, 4, 5). That is where the name comes from.</li>
+        <li><b>Pros:</b> simple receiver, simple ACKs. <b>Cons:</b> wastes bandwidth on noisy links, because good frames are sent again.</li>
+        <li>🎯 With <b>k-bit</b> sequence numbers, the sender window must be <b>at most 2<sup>k</sup> − 1</b> (for example, 7 when k = 3).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="sr">
+      <h2>6. Selective Repeat (SR) <span class="pill imp">🟡</span></h2>
+      <p class="sub">The sender and the receiver both have a window of <b>N</b>. The receiver <b>accepts frames out of order</b> and keeps them in a buffer.</p>
+      <div data-scene="sr"></div>
+      <ul>
+        <li><b>Receiver:</b> buffers good out-of-order frames, and hands data to the layer above only <b>in order</b> once the gap is filled.</li>
+        <li><b>Individual ACKs:</b> each frame is acknowledged separately. Each frame has its own timer.</li>
+        <li><b>On a loss:</b> only the <b>lost frame</b> is resent (here, just frame 2).</li>
+        <li><b>Pros:</b> least wasted bandwidth; best on noisy or long links. <b>Cons:</b> receiver needs buffer space and sorting logic; more complex sender (a timer per frame).</li>
+        <li>🎯 With k-bit sequence numbers, each window must be <b>at most 2<sup>k−1</sup></b> (half the number space; 4 when k = 3). Why: if the window were bigger and all ACKs were lost, the sender's resent old frame 0 would look like a <b>new</b> frame 0 to the receiver, and wrong data would be accepted.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>7. Comparison: Stop-and-Wait vs Go-Back-N vs Selective Repeat <span class="pill must">🔴 The one table to remember</span></h2>
+      <table>
+        <tr><th></th><th>Stop-and-Wait</th><th>Go-Back-N</th><th>Selective Repeat</th></tr>
+        <tr><td>Frames in flight</td><td>1</td><td>Up to N</td><td>Up to N</td></tr>
+        <tr><td>Sender window</td><td>1</td><td>N (≤ 2<sup>k</sup> − 1)</td><td>N (≤ 2<sup>k−1</sup>)</td></tr>
+        <tr><td>Receiver window</td><td>1</td><td><b>1</b></td><td><b>N</b> (same as sender)</td></tr>
+        <tr><td>Out-of-order frames</td><td>n/a</td><td><b>Discarded</b></td><td><b>Buffered</b></td></tr>
+        <tr><td>ACK type</td><td>One per frame</td><td><b>Cumulative</b></td><td><b>Individual</b></td></tr>
+        <tr><td>On a loss, resend</td><td>That frame</td><td>That frame <b>+ all after it</b></td><td><b>Only that frame</b></td></tr>
+        <tr><td>Minimum sequence numbers</td><td>2 (0 and 1)</td><td>N + 1</td><td>2N</td></tr>
+        <tr><td>Efficiency (no errors)</td><td>1 / (1 + 2a)</td><td>N / (1 + 2a), max 100%</td><td>N / (1 + 2a), max 100%</td></tr>
+        <tr><td>Bandwidth wasted on errors</td><td>Link idle while waiting</td><td>High (good frames resent)</td><td>Lowest</td></tr>
+        <tr><td>Complexity</td><td>Lowest</td><td>Medium</td><td>Highest (buffer, sorting, a timer per frame)</td></tr>
+      </table>
+      <div class="explain"><p><b>Memory trick:</b> Go-Back-N = "go back and redo everything from the mistake". Selective Repeat = "repeat only the selected (lost) frame". Stop-and-Wait = both windows are 1.</p></div>
+    </section>
+
+    <section class="block" id="tcp">
+      <h2>8. TCP's receive window (rwnd) and piggybacking <span class="pill imp">🟡 Piggybacking is asked</span></h2>
+      <p class="sub">TCP (Transport layer) uses the same sliding-window idea end to end. Full details come in Lesson 28; here is the part that links to this lesson.</p>
+      <div data-scene="rwnd"></div>
+      <ul>
+        <li><b>Receive window (rwnd):</b> in every TCP segment it sends, the receiver writes how much <b>free space</b> is left in its receive buffer (the 16-bit <b>Window</b> field in the TCP header). The sender never has more unacknowledged data in flight than this.</li>
+        <li>App reads slowly → buffer fills → rwnd shrinks. <b>rwnd = 0</b> → the sender pauses and only sends small <b>probe</b> segments now and then to learn when space opens up.</li>
+        <li>TCP counts <b>bytes</b>, not frames, and its window size <b>changes</b> all the time. The data-link protocols above usually use a fixed window of frames.</li>
+        <li><span class="pill aware">🟢</span> Is TCP Go-Back-N or Selective Repeat? <b>A mix.</b> Its ACKs are cumulative, like Go-Back-N, but receivers normally keep out-of-order segments, and with the SACK option the sender resends only what is missing, like Selective Repeat.</li>
+      </ul>
+      <div class="explain">
+        <p><b>Piggybacking</b> <span class="pill imp">🟡 most-seen question of this lesson</span>: in two-way communication, the receiver does not send a separate ACK frame. It waits briefly and <b>attaches the ACK (and window size) to its own outgoing data frame</b>, like a child riding on someone's back.</p>
+        <ul>
+          <li><b>Advantage:</b> fewer frames, better use of bandwidth.</li>
+          <li><b>Disadvantage:</b> more complex; if the receiver waits too long for data to carry the ACK, the sender may time out and resend needlessly. So protocols wait only a short time, then send a plain ACK.</li>
+          <li><b>Example:</b> in a TCP connection where both sides are sending data, almost every data segment also carries an ACK number and a window size.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="congestion">
+      <h2>9. Flow control vs congestion control <span class="pill imp">🟡 Asked in interview lists</span></h2>
+      <table>
+        <tr><th></th><th>Flow control</th><th>Congestion control</th></tr>
+        <tr><td>Protects</td><td>The <b>receiver</b> (its buffer)</td><td>The <b>network</b> (routers and links in between)</td></tr>
+        <tr><td>Problem</td><td>Sender faster than the receiver</td><td>Too much traffic from many senders; router queues overflow</td></tr>
+        <tr><td>Who signals</td><td>The receiver, directly (rwnd, ACKs)</td><td>The sender <b>infers</b> it from losses and delays</td></tr>
+        <tr><td>Scope</td><td>One sender ↔ one receiver (link or end to end)</td><td>Whole network, many connections</td></tr>
+        <tr><td>In TCP</td><td>Receive window (<b>rwnd</b>)</td><td>Congestion window (<b>cwnd</b>): slow start, AIMD (Lesson 28)</td></tr>
+      </table>
+      <p>TCP sends at most <b>min(rwnd, cwnd)</b> unacknowledged bytes, so whichever limit is smaller wins. <b>Analogy:</b> flow control = the restaurant kitchen telling the waiter "slow down, I can't cook faster"; congestion control = the waiter slowing down because the roads are jammed.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Flow control is a mechanism that stops a fast sender from overwhelming a slow receiver. The receiver controls how much data the sender may send before waiting for an acknowledgement, so the receiver's buffer does not overflow. It is done at the data link layer and in TCP at the transport layer."</p>
+      <h3>🗣️ 30-second answer: "Explain Stop-and-Wait and sliding window protocols"</h3>
+      <p class="say">"In Stop-and-Wait, the sender sends one frame and waits for its acknowledgement. If the ack doesn't arrive before a timeout, it resends the frame, and 0/1 sequence numbers catch duplicates. It's simple but wastes the link on long or fast connections. A sliding window lets the sender keep several unacknowledged frames in flight, up to the window size, and the window slides forward as acks arrive. There are two versions. In Go-Back-N the receiver accepts frames only in order and uses cumulative acks, so a loss makes the sender resend that frame and everything after it. In Selective Repeat the receiver buffers out-of-order frames and acks each one, so only the lost frame is resent; it saves bandwidth but needs more buffer and logic. TCP uses a sliding window with a receive window for flow control."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ranked by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is piggybacking? Advantages and disadvantages? <small>(IndiaBIX, Simplilearn, SoftwareTestingHelp, igmguru)</small></summary>In two-way communication, the receiver attaches its acknowledgement to its own outgoing data frame instead of sending a separate ACK. Advantage: better use of bandwidth (fewer frames). Disadvantage: more complexity, and if the ACK is delayed too long waiting for data, the sender may time out and resend.</details>
+      <details class="qa"><summary>Q2. What is flow control? Why is it needed? <small>(IndiaBIX Q64 + IndiaBIX MCQ)</small></summary>A set of procedures that limits how much data the sender can send before waiting for an acknowledgement, so a fast sender doesn't overflow a slow receiver's buffer. Without it, frames are dropped and must be resent.</details>
+      <details class="qa"><summary>Q3. Flow control vs congestion control? <small>(Masai School Q20, GeeksforGeeks Q69)</small></summary>Flow control protects the receiver (end to end or per link; TCP uses rwnd, signalled by the receiver). Congestion control protects the network from overload (TCP uses cwnd, inferred from losses/delays). TCP sends min(rwnd, cwnd).</details>
+      <details class="qa"><summary>Q4. What is a sliding window? How does it improve throughput? <small>(IndiaBIX Q71, GeeksforGeeks Q67)</small></summary>A window is the range of sequence numbers the sender may send without waiting for an ACK. Several frames are in flight at once, and the window slides forward as ACKs arrive. The link stays busy instead of idling after every frame, so throughput is much higher than Stop-and-Wait (up to N times).</details>
+      <details class="qa"><summary>Q5. What is Stop-and-Wait (ARQ)? <small>(IndiaBIX Q67, Q68)</small></summary>The sender sends one frame, keeps a copy, starts a timer and waits for its ACK before the next. On timeout it resends the copy. 1-bit sequence numbers (0/1) let the receiver discard duplicates. Simple, but inefficient when the round trip is long compared with the frame's transmission time.</details>
+      <details class="qa"><summary>Q6. Compare Stop-and-Wait, Go-Back-N and Selective Repeat. <small>(GeeksforGeeks Q18)</small></summary>Windows: 1/1, N/1, N/N (sender/receiver). On loss: resend that frame / that frame and all after / only that frame. ACKs: per frame / cumulative / individual. Go-Back-N discards out-of-order frames; Selective Repeat buffers them. Complexity rises from left to right; wasted bandwidth falls.</details>
+      <details class="qa"><summary>Q7. What is error control? What is ARQ? <small>(IndiaBIX Q65, Q66)</small></summary>Error control = detecting lost or damaged frames and getting them resent. ARQ (Automatic Repeat reQuest) does this with error detection, ACKs, timeouts and retransmission. Types: Stop-and-Wait, Go-Back-N, Selective Repeat.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why are sequence numbers needed? <small>(IndiaBIX Q69)</small></summary>To tell frames apart: detect duplicates (after a lost ACK), put frames in order, and say which frame an ACK refers to.</details>
+      <details class="qa"><summary>Why must the Selective Repeat window be at most half the sequence space? <small>(GeeksforGeeks Q19)</small></summary>If it were larger and every ACK of a window was lost, the receiver's window would already have moved onto the same numbers, so it would accept the sender's resent old frames as new ones. With window ≤ 2<sup>k−1</sup> the old and new windows never overlap.</details>
+      <details class="qa"><summary>When is Go-Back-N better than Selective Repeat?</summary>When errors are rare and the receiver should be simple or has little memory: no buffer or sorting needed. On noisy or long links, Selective Repeat wastes less bandwidth.</details>
+      <details class="qa"><summary>What is pipelining? <small>(IndiaBIX Q70)</small></summary>Sending new frames before earlier ones are acknowledged, so several are in flight at once. Sliding-window protocols are pipelined; Stop-and-Wait is not.</details>
+      <details class="qa"><summary>What happens when TCP's receive window becomes 0?</summary>The sender stops sending data and sends small probe segments from time to time; when the receiver frees space it advertises a bigger window and sending resumes.</details>
+      <details class="qa"><summary>Does UDP do flow control?</summary>No. UDP has no ACKs, windows or retransmission. If the application needs it, the application must do it itself.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Mixing up <b>flow control</b> (protect the receiver) and <b>congestion control</b> (protect the network).</li>
+        <li>Saying Go-Back-N resends the <b>whole window from the start</b>. It resends from the <b>lost frame onwards</b>.</li>
+        <li>Saying the Go-Back-N receiver buffers out-of-order frames. It <b>discards</b> them; Selective Repeat buffers.</li>
+        <li>Thinking Selective Repeat resends "selected frames chosen by the sender". It resends only the frames that were <b>lost or damaged</b>.</li>
+        <li>Thinking a lost ACK means lost data. The data arrived; the duplicate is caught by the <b>sequence number</b>.</li>
+        <li>Forgetting that Stop-and-Wait is a sliding window of size 1.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner: the formulas <span class="pill gate">🎯 Read once (practise if taking GATE)</span></h2>
+      <table>
+        <tr><th>Quantity</th><th>Formula</th><th>Meaning</th></tr>
+        <tr><td>Transmission time</td><td><b>T<sub>t</sub> = L / B</b></td><td>L = frame size (bits), B = bandwidth (bits per second)</td></tr>
+        <tr><td>Propagation time</td><td><b>T<sub>p</sub> = d / v</b></td><td>d = distance, v = signal speed (about 2 × 10<sup>8</sup> m/s in cable/fibre)</td></tr>
+        <tr><td>Ratio a</td><td><b>a = T<sub>p</sub> / T<sub>t</sub></b></td><td>How many frame-times one trip takes</td></tr>
+        <tr><td>Stop-and-Wait efficiency</td><td><b>η = T<sub>t</sub> / (T<sub>t</sub> + 2T<sub>p</sub>) = 1 / (1 + 2a)</b></td><td>Ignoring ACK size and processing time</td></tr>
+        <tr><td>Sliding window efficiency</td><td><b>η = N / (1 + 2a)</b>, capped at 1</td><td>Same for Go-Back-N and Selective Repeat when there are no errors</td></tr>
+        <tr><td>Window for 100% use</td><td><b>N ≥ 1 + 2a</b></td><td>Enough frames to cover one frame time + one round trip</td></tr>
+        <tr><td>Throughput</td><td><b>η × B</b></td><td>Useful bits per second</td></tr>
+        <tr><td>Go-Back-N window (k-bit seq. no.)</td><td><b>W<sub>s</sub> ≤ 2<sup>k</sup> − 1</b>, W<sub>r</sub> = 1</td><td>k = 3 → 7</td></tr>
+        <tr><td>Selective Repeat window</td><td><b>W<sub>s</sub> = W<sub>r</sub> ≤ 2<sup>k−1</sup></b> (in general W<sub>s</sub> + W<sub>r</sub> ≤ 2<sup>k</sup>)</td><td>k = 3 → 4</td></tr>
+      </table>
+      <div class="explain">
+        <p><b>Worked example 1 (checked by script).</b> 1000-bit frames, 1 Mbps link, 2000 km, signal speed 2 × 10<sup>8</sup> m/s.</p>
+        <ul>
+          <li>T<sub>t</sub> = 1000 / 10<sup>6</sup> = <b>1 ms</b>; T<sub>p</sub> = 2 × 10<sup>6</sup> m / 2 × 10<sup>8</sup> m/s = <b>10 ms</b>; a = <b>10</b>.</li>
+          <li>Stop-and-Wait: η = 1 / (1 + 20) = 1/21 ≈ <b>4.76%</b> → throughput ≈ 47.6 kbps of 1 Mbps.</li>
+          <li>Window for 100%: N = 1 + 2a = <b>21</b>. Bits needed: Go-Back-N needs 2<sup>k</sup> − 1 ≥ 21 → <b>k = 5</b>; Selective Repeat needs 2<sup>k−1</sup> ≥ 21 → <b>k = 6</b>.</li>
+          <li>With N = 7: η = 7/21 ≈ <b>33.3%</b>.</li>
+        </ul>
+        <p><b>Worked example 2 (GATE CSE 2014 Set 1, checked).</b> Selective Repeat, 1 KB frames, 1.5 Mbps, one-way latency 50 ms, target utilisation 60%. T<sub>t</sub> = 8192 / 1.5 × 10<sup>6</sup> ≈ 5.46 ms. N × 5.46 / (5.46 + 100) ≥ 0.6 → N ≥ 11.59 → <b>N = 12</b>. Selective Repeat needs 2N = 24 sequence numbers → <b>5 bits</b> (official answer 5).</p>
+        <p><b>Worked example 3 (Stop-and-Wait, minimum frame size).</b> 64 kbps link, 20 ms one-way propagation, want at least 50% efficiency: 1/(1 + 2a) ≥ 0.5 → T<sub>t</sub> ≥ 2T<sub>p</sub> = 40 ms → L ≥ 40 ms × 64 kbps = <b>2560 bits = 320 bytes</b>.</p>
+        <p style="color:var(--muted)">Exam tips: check whether a question gives <b>one-way</b> or <b>round-trip</b> delay; whether 1 KB means 1000 or 1024 bytes; and whether ACK transmission time or processing time should be added (the full formula is T<sub>t</sub> / (T<sub>t</sub> + 2T<sub>p</sub> + T<sub>proc</sub> + T<sub>t(ack)</sub>)). Sources for these formulas: University of Michigan EECS 489 lecture "Flow Control and ARQ" (utilisation formula) and York University EECS 3213 "ARQ" slides (window limits 2<sup>m</sup> − 1 and W<sub>s</sub> + W<sub>r</sub> = 2<sup>m</sup>).</p>
+      </div>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.tkn.tu-berlin.de/teaching/rn/animations/gbn_sr/" target="_blank" rel="noopener">TU Berlin: Selective Repeat / Go Back N (interactive)</a></td><td>A browser animation from TU Berlin's "Computer Networks: An Animated Approach". Switch between Go-Back-N and Selective Repeat, set the window size, delay and timeout, and click on packets to lose them. Shows exactly what sections 5 and 6 explain.</td></tr>
+        <tr><td><a href="https://en.wikipedia.org/wiki/Sliding_window_protocol" target="_blank" rel="noopener">Wikipedia: Sliding window protocol</a></td><td>Text reference: window sizes, sequence numbers, and how TCP reports its receive window in a 16-bit field.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=stop+and+wait+protocol+neso+academy" target="_blank" rel="noopener">YouTube search: Neso Academy "Stop and Wait protocol"</a></td><td>Board-style explanations of Stop-and-Wait and ARQ. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=go+back+n+vs+selective+repeat+animation" target="_blank" rel="noopener">YouTube search: "Go-Back-N vs Selective Repeat animation"</a></td><td>Animated timelines of both protocols. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Flow control</b> = receiver limits how much the sender sends, so its buffer doesn't overflow. Data Link layer + TCP.</li>
+        <li><b>Error control (ARQ)</b> = ACK + timeout + retransmission. Sequence numbers catch duplicates.</li>
+        <li><b>Stop-and-Wait</b>: 1 frame, wait for ACK, 0/1 numbers. Simple but idle on long/fast links: η = 1/(1 + 2a).</li>
+        <li><b>Sliding window</b>: N frames in flight; window slides as ACKs arrive. <b>Go-Back-N</b>: receiver window 1, cumulative ACK, resend lost + all after, W ≤ 2<sup>k</sup> − 1. <b>Selective Repeat</b>: receiver buffers, individual ACKs, resend only lost, W ≤ 2<sup>k−1</sup>.</li>
+        <li><b>TCP</b>: receive window (rwnd) for flow control; <b>piggybacking</b> = ACK rides on data; flow control ≠ congestion control (cwnd, Lesson 28).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ, true/false and GATE questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is flow control, and at which layers is it done?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A mechanism by which the receiver limits how much data the sender may send before waiting for an acknowledgement, so a fast sender doesn't overflow a slow receiver's buffer. Done at the Data Link layer (between neighbours) and at the Transport layer in TCP (end to end, using the receive window).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why is Stop-and-Wait inefficient on a satellite link but fine on a short LAN cable?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">After each frame the sender waits a full round trip for the ACK. On a satellite link the propagation time is huge compared with the time to send a frame, so the link is idle almost all the time (efficiency 1/(1+2a) is tiny). On a short LAN cable the round trip is tiny, so almost no time is wasted.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> A sender using a window of 4 sends frames 0, 1, 2, 3, 4, 5. Frame 2 is lost; the rest arrive. Which frames are resent with Go-Back-N, and which with Selective Repeat? What does each receiver do with frames 3, 4, 5?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Go-Back-N: the receiver discards 3, 4, 5 (out of order) and keeps sending a cumulative ACK for 1; after the timeout the sender resends 2, 3, 4, 5. Selective Repeat: the receiver buffers 3, 4, 5 and ACKs each; only frame 2 is resent; then the receiver delivers 2–5 in order.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Flow control vs congestion control: what does each protect, and how does TCP do each?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Flow control protects the receiver's buffer; TCP uses the receive window (rwnd) advertised by the receiver. Congestion control protects the network (routers/links) from overload; TCP uses the congestion window (cwnd), adjusted by the sender from losses and delays. TCP sends at most min(rwnd, cwnd).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Concept)</b> What is piggybacking? Give one advantage and one disadvantage.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">In two-way communication, the receiver attaches its ACK to its own outgoing data frame instead of sending a separate ACK. Advantage: saves bandwidth (fewer frames). Disadvantage: more complex, and if the ACK waits too long for data the sender may time out and resend.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In Go-Back-N, when frame 2 is lost and frames 3–5 have also been sent, the sender retransmits:
+        <div class="opts"><button data-k="a">(a) Only frame 2</button><button data-k="b">(b) Frames 2, 3, 4 and 5</button><button data-k="c">(c) Frames 0 to 5</button><button data-k="d">(d) Nothing; the receiver repairs it</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Go-Back-N resends the lost frame and every frame after it. (a) is Selective Repeat.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> With a 3-bit sequence number, the maximum sender window in Selective Repeat is:
+        <div class="opts"><button data-k="a">(a) 8</button><button data-k="b">(b) 7</button><button data-k="c">(c) 4</button><button data-k="d">(d) 1</button></div>
+        <div class="feedback explain">Answer: <b>(c) 4</b> = 2<sup>3−1</sup>. Go-Back-N would allow 7 = 2<sup>3</sup> − 1.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> The main purpose of flow control is to:
+        <div class="opts"><button data-k="a">(a) Let the receiver govern how much data the sender sends</button><button data-k="b">(b) Find the best route through the network</button><button data-k="c">(c) Encrypt the data</button><button data-k="d">(d) Detect bit errors with a CRC</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>, so the receiver's buffer does not overflow. (b) is routing, (d) is error detection.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../19-framing-error-detection/">← Lesson 19</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../21-ethernet-wifi-csma/"><b>Lesson 21: Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

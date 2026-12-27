@@ -66,15 +66,15 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 |---|---|---|---|
 | 16 | Networking Devices (Hub, Switch, Router, Bridge, Gateway, Modem, Access Point) | 🔴 | ✅ Lesson ready |
 | 17 | Transmission Media (wired vs wireless) | 🟢 | ✅ Lesson ready |
-| 18 | Switching (Circuit vs Packet) | 🟡 | ⬜ |
-| 19 | Data Link Layer basics: framing, error detection (parity, CRC) | 🟢 (🎯) | ⬜ |
-| 20 | Flow control: Stop-and-Wait, Sliding Window | 🟢 (🎯) | ⬜ |
-| 21 | Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA | 🟢 (🎯) | ⬜ |
+| 18 | Switching (Circuit vs Packet) | 🟡 | ✅ Lesson ready |
+| 19 | Data Link Layer basics: framing, error detection (parity, CRC) | 🟢 (🎯) | ✅ Lesson ready |
+| 20 | Flow control: Stop-and-Wait, Sliding Window | 🟢 (🎯) | ✅ Lesson ready |
+| 21 | Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA | 🟢 (🎯) | ✅ Lesson ready |
 
 ### Module 4: Network Layer (Routing)
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 22 | Routing basics, static vs dynamic routing | 🟡 | ⬜ |
+| 22 | Routing basics, static vs dynamic routing | 🟡 | ✅ Lesson ready |
 | 23 | Routing protocols: RIP, OSPF, BGP (overview) | 🟢 (🎯) | ⬜ |
 | 24 | ICMP, ping, traceroute | 🟡 | ⬜ |
 

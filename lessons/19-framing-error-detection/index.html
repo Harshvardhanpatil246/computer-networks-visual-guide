@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 19: Framing &amp; Error Detection (Parity, Checksum, CRC) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 19</h4>
+    <a href="#framing">1. Framing: why frames need edges</a>
+    <a href="#stuffing">2. Byte stuffing &amp; bit stuffing</a>
+    <a href="#errors">3. Errors; detection vs correction</a>
+    <a href="#parity">4. Parity check (VRC, 2D parity)</a>
+    <a href="#checksum">5. Checksum (Internet checksum)</a>
+    <a href="#crc">6. CRC (cyclic redundancy check)</a>
+    <a href="#hamming">7. Hamming code (awareness)</a>
+    <a href="#compare">8. Comparison &amp; where used</a>
+    <a href="#interview">9. Interview preparation</a>
+    <a href="#gate">10. GATE / Govt corner</a>
+    <a href="#watch">11. Watch more</a>
+    <a href="#revision">12. Quick revision</a>
+    <a href="#practice">13. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill aware">🟢 AWARENESS</span><span class="pill gate">🎯 GATE numericals</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 19: Framing &amp; Error Detection (Parity, Checksum, CRC)</h1>
+      <p class="oneliner">In one line: the data link layer cuts the bit stream into <b>frames</b> and marks where each one starts and ends (<b>framing</b>: flags with <b>byte stuffing</b> or <b>bit stuffing</b>). It adds a few <b>extra check bits</b> so the receiver can tell if noise changed any bit (<b>error detection</b>: <b>parity, checksum, CRC</b>). Damaged frames are thrown away and sent again. Codes like <b>Hamming</b> can even <b>fix</b> a bad bit.</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 6 said the <b>Data Link layer</b> (layer 2) does framing, MAC addressing and error detection. Lesson 8 showed the Ethernet frame ending with a 4-byte <b>FCS</b>; here you learn that it is a <b>CRC-32</b>. Lesson 17 showed how <b>noise</b> and interference on a medium can damage a signal: this lesson is how the receiver notices.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: <b>low for company technical interviews</b>. Guru99, Unstop, Simplilearn, GUVI, SoftwareTestingHelp and underratedcoder had <b>no</b> question on parity, checksum, CRC or stuffing (Guru99 only has three short Hamming-code questions). The questions do appear in <b>definition lists</b>: IndiaBIX has a whole run (Q42–Q66: types of errors, error detection methods, VRC, LRC, CRC, checksum steps, detection vs correction, framing, bit stuffing), Masai School asks "How are transmission errors detected?", and PrepInsta's Infosys section asks "What is the use of the Data Link Layer?". It is <b>heavier in MCQ rounds and GATE</b>: CRC, bit-stuffing and Hamming-code numericals appear in GATE CSE papers (2014, 2017, 2021, 2026). For interviews, learn the <b>three detection methods in one line each</b>, <b>detection vs correction</b>, and <b>bit stuffing</b>. Do the calculations only for GATE/MCQs.</div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is Error Detection? What are its methods?" (IndiaBIX Q43) · "How are transmission errors detected?" (Masai School Q31) · "What is CRC?" (IndiaBIX Q47) · "What is Checksum?" and "List the steps involved in creating the checksum." (IndiaBIX Q48, Q49) · "Compare Error Detection and Error Correction" (IndiaBIX Q51) · "What is VRC?" / "What is LRC?" (IndiaBIX Q45, Q46) · "What is Bit Stuffing?" / "Define Character Stuffing?" / "What is Framing?" (IndiaBIX Q63, Q62, Q60) · "What are the types of errors?" (IndiaBIX Q42) · "What is a Hamming code?" (Guru99 Q123) · "What is the use of the Data Link Layer?" (PrepInsta, Infosys section).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="framing">
+      <h2>1. Framing: where does a frame start and end? <span class="pill imp">🟡 Know the idea</span></h2>
+      <p class="sub"><b>Why:</b> the physical layer (Lesson 17) only moves <b>bits</b>: one long stream of 0s and 1s. The data link layer must group them into <b>frames</b>: chunks with a header (addresses), the data, and a trailer (an error check). But in a plain stream, the receiver cannot see where one frame ends and the next begins. Solving that is <b>framing</b>.</p>
+      <div data-scene="framing"></div>
+      <table>
+        <tr><th>Method</th><th>How the boundary is marked</th><th>Weak point / where used</th></tr>
+        <tr><td><b>Fixed-size framing</b></td><td>Every frame has the same size, so the size itself is the boundary</td><td>No markers needed. Example: ATM cells (53 bytes)</td></tr>
+        <tr><td><b>Character (byte) count</b></td><td>A header field says how many bytes the frame has</td><td>If the count is corrupted, the receiver loses its place for every later frame. Rarely used alone</td></tr>
+        <tr><td><b>Flag byte + byte stuffing</b></td><td>A special <b>flag byte</b> at both ends; an <b>escape (ESC)</b> byte protects look-alike bytes in the data</td><td>PPP on serial links (flag 0x7E, escape 0x7D) <span class="pill aware">🟢</span></td></tr>
+        <tr><td><b>Flag bits + bit stuffing</b></td><td>The flag <b>01111110</b> at both ends; a 0 is stuffed after five 1s in the data</td><td>HDLC <span class="pill aware">🟢</span></td></tr>
+      </table>
+      <p><b>Ethernet</b> <span class="pill aware">🟢</span> does not use stuffing. It starts each frame with a 7-byte <b>preamble</b> (alternating 1s and 0s so the receiver's clock can lock on) and a 1-byte <b>Start Frame Delimiter</b>, and ends with the 4-byte <b>FCS</b>. The physical layer detects where the transmission stops, and frames are separated by a small gap.</p>
+    </section>
+
+    <section class="block" id="stuffing">
+      <h2>2. Byte stuffing and bit stuffing <span class="pill imp">🟡 Bit stuffing is the favourite</span></h2>
+      <p class="sub"><b>The problem:</b> if a frame is marked by a special pattern (the flag), what happens when the <b>data itself</b> contains that pattern? The receiver would think the frame had ended. Stuffing adds something extra to the data so the flag can never appear inside it.</p>
+      <div data-scene="bitstuff"></div>
+      <div class="explain">
+        <p><b>Bit stuffing</b> (bit-oriented, HDLC). Flag = <code>01111110</code>: a 0, six 1s, a 0.</p>
+        <ul>
+          <li><b>Sender:</b> after <b>five consecutive 1s</b> in the data, always insert a <b>0</b> (even if the next bit is already 0).</li>
+          <li><b>Receiver:</b> after five 1s, look at the next bit. <b>0</b> → it was stuffed, delete it. <b>1</b> → this is a flag (end of frame).</li>
+          <li>Example (checked with a script): data <code>01111110</code> → sent <code>011111<b>0</b>10</code>. Data <code>0111111111100</code> → sent <code>011111<b>0</b>11111<b>0</b>00</code>.</li>
+        </ul>
+        <p><b>Byte (character) stuffing</b> (byte-oriented, PPP). The flag is a special byte. Before any <b>FLAG</b> or <b>ESC</b> byte inside the data, the sender puts an <b>ESC</b> byte. The receiver deletes each ESC and keeps the next byte as data. Example: <code>A FLAG B ESC C</code> → sent <code>A <b>ESC</b> FLAG B <b>ESC</b> ESC C</code>.</p>
+      </div>
+      <table>
+        <tr><th></th><th>Byte stuffing</th><th>Bit stuffing</th></tr>
+        <tr><td>Unit</td><td>Whole bytes (characters)</td><td>Single bits</td></tr>
+        <tr><td>Flag</td><td>A special byte (PPP: 0x7E)</td><td>01111110 (also 0x7E, as bits)</td></tr>
+        <tr><td>What is added</td><td>An ESC byte before FLAG/ESC bytes in the data</td><td>A 0 after every five 1s</td></tr>
+        <tr><td>Used by</td><td>PPP (serial / dial-up links)</td><td>HDLC</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="errors">
+      <h2>3. Types of errors; detection vs correction <span class="pill imp">🟡 Detection vs correction is asked</span></h2>
+      <p class="sub"><b>Why errors happen:</b> noise, interference and attenuation (Lesson 17) can make the receiver read a 0 as a 1 or a 1 as a 0. The data link layer cannot stop that, but it can <b>notice</b> it.</p>
+      <div data-scene="errors"></div>
+      <ul>
+        <li><b>Single-bit error:</b> only one bit of the data unit changes.</li>
+        <li><b>Burst error:</b> two or more bits change. <b>Burst length</b> = from the first wrong bit to the last wrong bit (bits in between may be fine). Bursts are <b>more common</b>, because a noise spike usually lasts longer than one bit.</li>
+        <li><b>Redundancy:</b> to catch errors, the sender adds <b>extra bits calculated from the data</b>. The receiver recalculates them; a mismatch means damage.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Error detection</th><th>Error correction</th></tr>
+        <tr><td>Receiver learns</td><td><b>That</b> an error happened</td><td>That it happened <b>and which bit</b></td></tr>
+        <tr><td>Then</td><td>Discard the frame; it is <b>sent again</b> (ARQ: Automatic Repeat reQuest)</td><td><b>Fix it</b> at the receiver; no resend (FEC: Forward Error Correction)</td></tr>
+        <tr><td>Extra bits</td><td>Few (1 parity bit, 16-bit checksum, 32-bit CRC)</td><td>Many more</td></tr>
+        <tr><td>Examples</td><td>Parity, checksum, <b>CRC</b></td><td><b>Hamming code</b>, Reed–Solomon (🟢)</td></tr>
+        <tr><td>Used where</td><td>Most network links (Ethernet, Wi-Fi, TCP/IP)</td><td>Where a resend is slow or impossible: ECC memory, satellite and deep-space links, broadcasts</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="parity">
+      <h2>4. Parity check (VRC) and two-dimensional parity (LRC) <span class="pill imp">🟡</span></h2>
+      <div data-scene="parity"></div>
+      <ul>
+        <li><b>Simple parity (VRC):</b> add <b>one bit</b> so that the total number of 1s is <b>even</b> (even parity) or <b>odd</b> (odd parity). Example: data <code>1011011</code> has five 1s → even parity bit <code>1</code> → sent <code>10110111</code>.</li>
+        <li>It detects <b>any odd number</b> of flipped bits (1, 3, 5…), so all single-bit errors. It <b>misses any even number</b> (2, 4…). It can <b>never correct</b>: it doesn't know which bit flipped.</li>
+        <li><b>Two-dimensional parity:</b> arrange data in rows; add a parity bit for every <b>row</b> and every <b>column</b> (the extra row of column parities is the <b>LRC</b>, longitudinal redundancy check). Detects all 1-, 2- and 3-bit errors (misses some 4-bit "rectangle" errors). A single flipped bit fails one row and one column, so it can be <b>located and corrected</b>.</li>
+        <li>Where you meet parity: old serial (UART) links, and the idea behind RAID parity and ECC memory.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="checksum">
+      <h2>5. Checksum (the Internet checksum) <span class="pill imp">🟡 Know who uses it</span></h2>
+      <div data-scene="checksum"></div>
+      <div class="explain">
+        <p><b>Steps (sender):</b> 1) split the data into equal words (<b>16-bit</b> words in the Internet checksum); 2) add them with <b>one's complement</b> addition: a carry out of the left end <b>wraps around</b> and is added at the right; 3) <b>complement</b> (flip) the sum. That is the checksum.</p>
+        <p><b>Receiver:</b> add all words <b>plus</b> the checksum the same way. All 1s → complement is 0 → accept. Anything else → discard.</p>
+        <p><b>Worked example</b> (8-bit words to keep it short, checked with a script): <code>10110011 + 01101010 = 1 00011101</code> → wrap the carry → <code>00011110</code> → flip → checksum <code>11100001</code>. Receiver: <code>10110011 + 01101010 + 11100001 = 11111111</code> → flip → <code>00000000</code> ✔.</p>
+      </div>
+      <ul>
+        <li><b>Used by:</b> the <b>IPv4 header</b> (header only), <b>TCP</b>, <b>UDP</b>, <b>ICMP</b>. The <b>IPv6</b> header has <b>no checksum</b> (link layers and TCP/UDP already check), and in IPv6 the UDP checksum is mandatory. Routers recompute the IPv4 checksum at every hop because the TTL field changes.</li>
+        <li><b>Strength:</b> simple and fast in software, but weaker than CRC: for example, it cannot notice two words that swapped places (addition gives the same sum).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="crc">
+      <h2>6. CRC: cyclic redundancy check <span class="pill imp">🟡 Most asked method · 🎯 GATE numericals</span></h2>
+      <p class="sub"><b>Idea:</b> treat the data as one long binary number and divide it by a fixed bit pattern, the <b>generator</b> (also written as a polynomial: <code>1011</code> = x³ + x + 1). The <b>remainder</b> is sent with the data. Division uses <b>modulo-2</b> arithmetic: plain <b>XOR</b>, with no carries or borrows (0⊕0 = 0, 1⊕1 = 0, 1⊕0 = 1).</p>
+      <div data-scene="crc"></div>
+      <pre style="background:var(--bg2);padding:12px;border-radius:10px;overflow:auto">Data 1101, generator 1011 (degree 3) → append 3 zeros → divide 1101000 by 1011
+
+        1101000
+  XOR   1011              ← leading bit is 1: XOR the generator
+        ----
+         1100             ← bring down the next bit
+  XOR    1011
+         ----
+          1110
+  XOR     1011
+          ----
+           1010
+  XOR      1011
+           ----
+            001           ← remainder (3 bits = degree of generator)
+
+Sent:      1101 001       (data + remainder)
+Receiver:  1101001 ÷ 1011 → remainder 000  → accept ✔
+Bit flip:  1111001 ÷ 1011 → remainder 110  → discard ✖      (all checked with a script)</pre>
+      <ul>
+        <li><b>Rules to remember:</b> generator of degree <i>r</i> (r + 1 bits) → append <b>r zeros</b> → the remainder (CRC) is <b>r bits</b>. Receiver: remainder <b>0</b> = accept.</li>
+        <li><b>Why it's strong:</b> a CRC with an r-bit remainder (and a well-chosen generator) catches all single-bit errors, all odd numbers of errors when (x + 1) is a factor of the generator, and <b>all burst errors of length ≤ r</b>. It is cheap in hardware (shift registers in the network card).</li>
+        <li><b>Where used:</b> <b>Ethernet FCS = CRC-32</b> (4 bytes, covers the addresses, type, data and padding; a bad frame is dropped; Lesson 8). Wi-Fi frames also end with a CRC-32 FCS. Also ZIP and PNG files.</li>
+        <li><b>CRC only detects.</b> The frame is dropped, and recovery is left to a resend.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="hamming">
+      <h2>7. Hamming code: error correction <span class="pill aware">🟢 Awareness</span> <span class="pill gate">🎯 formula</span></h2>
+      <div data-scene="hamming"></div>
+      <ul>
+        <li>Invented by <b>Richard Hamming</b> (Bell Labs, 1950). Parity bits go at positions that are <b>powers of 2</b> (1, 2, 4, 8…); data bits fill the rest. Each parity bit checks a different group of positions.</li>
+        <li>At the receiver, the <b>positions of the failing parity bits add up to the position of the wrong bit</b>, which is then flipped back. So it <b>corrects any single-bit error</b> (or detects 2-bit errors). With one extra overall parity bit (<b>SECDED</b>) it corrects 1 and detects 2 at the same time.</li>
+        <li><b>Number of parity bits</b> 🎯: the smallest <b>r</b> with <b>2<sup>r</sup> ≥ m + r + 1</b> (m = data bits). m = 4 → r = 3 (7-bit code, "Hamming(7,4)"); m = 7 → r = 4; m = 8 → r = 4 (12-bit code).</li>
+        <li><b>Used in:</b> <b>ECC memory</b> (server RAM), and where resending is costly. Normal network links don't use it; they use CRC + resend.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>8. Comparison and where each is used <span class="pill must">🔴 MCQ favourite</span></h2>
+      <table>
+        <tr><th>Method</th><th>Extra bits</th><th>Detects</th><th>Corrects?</th><th>Used in</th></tr>
+        <tr><td><b>Simple parity (VRC)</b></td><td>1 per data unit</td><td>Odd numbers of bit errors only</td><td>No</td><td>Old serial links, memory parity</td></tr>
+        <tr><td><b>2D parity (LRC + VRC)</b></td><td>1 per row + 1 per column</td><td>All 1-, 2-, 3-bit errors; most others</td><td>Single-bit, yes</td><td>Textbook method; idea used in RAID</td></tr>
+        <tr><td><b>Checksum</b></td><td>16 bits (Internet)</td><td>Most errors; misses swapped words</td><td>No</td><td><b>IPv4 header, TCP, UDP, ICMP</b></td></tr>
+        <tr><td><b>CRC</b></td><td>r bits (Ethernet: 32)</td><td>All bursts ≤ r bits, and much more: the <b>strongest</b> of these</td><td>No</td><td><b>Ethernet, Wi-Fi (FCS)</b>, ZIP, PNG</td></tr>
+        <tr><td><b>Hamming code</b></td><td>r with 2<sup>r</sup> ≥ m + r + 1</td><td>2-bit errors</td><td><b>Single-bit, yes</b></td><td>ECC memory</td></tr>
+      </table>
+      <div class="explain"><p><b>Software engineer's angle:</b> when you download a file, it is checked several times. Every Ethernet or Wi-Fi hop checks the <b>CRC</b> (link by link). TCP checks its <b>checksum</b> at your computer (end to end). Many download sites also show a <b>SHA-256 hash</b> so you can confirm the whole file, a stronger check made for files, not for network links. Layers, again: each one checks its own part.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>9. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Error detection means adding a few redundant bits to the data, so the receiver can tell if any bit changed on the way. The common methods are the parity check, the checksum, and the CRC, the cyclic redundancy check. Ethernet uses a 32-bit CRC in every frame, and IP, TCP and UDP use a 16-bit checksum. If an error is detected, the data is discarded and sent again."</p>
+      <h3>🗣️ 30-second answer: "How are transmission errors detected?"</h3>
+      <p class="say">"The sender calculates some extra bits from the data and sends them along; the receiver calculates them again and compares. A parity bit makes the number of ones even or odd: it's cheap but it catches only an odd number of bit errors. A checksum adds the data words with one's complement addition and sends the complement of the sum; IP, TCP and UDP use it. CRC divides the data by a fixed generator using XOR division and sends the remainder; the receiver must get remainder zero. CRC is the strongest, and Ethernet uses CRC-32 in the FCS field. These only detect errors; correcting them needs codes like Hamming code."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often they appeared in the sources; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is error detection? What are its methods?</summary>Adding redundant bits so the receiver can tell if data was damaged. Methods: parity (VRC), two-dimensional parity (LRC), checksum, CRC. Ethernet/Wi-Fi use CRC-32; IPv4 header, TCP and UDP use a 16-bit checksum.</details>
+      <details class="qa"><summary>Q2. What is CRC? How does it work?</summary>Cyclic Redundancy Check. Append r zeros (r = degree of the generator), divide by the generator with modulo-2 (XOR) division, append the r-bit remainder. Receiver divides the whole frame: remainder 0 = OK. Strongest of the common methods; Ethernet's FCS is CRC-32.</details>
+      <details class="qa"><summary>Q3. What is a checksum? What are the steps to create it?</summary>Split data into 16-bit words, add with one's complement arithmetic (carry wraps around), complement the sum. Receiver adds everything incl. the checksum: all 1s → OK. Used by IPv4 header, TCP, UDP, ICMP.</details>
+      <details class="qa"><summary>Q4. Error detection vs error correction?</summary>Detection: only knows that an error happened → discard and resend (ARQ). Correction: also knows which bit → fixes it, no resend (FEC). Correction needs more redundant bits; networks mostly detect and resend.</details>
+      <details class="qa"><summary>Q5. What is parity (VRC)? What can it not detect?</summary>One extra bit makes the count of 1s even (or odd). Detects any odd number of bit errors; misses any even number (e.g. 2 flips). Cannot correct.</details>
+      <details class="qa"><summary>Q6. What is bit stuffing?</summary>Flag = 01111110. Sender inserts a 0 after every five consecutive 1s in the data so the flag never appears inside; the receiver removes it. Used by HDLC.</details>
+      <details class="qa"><summary>Q7. What is framing? What is character (byte) stuffing?</summary>Framing = splitting the bit stream into frames and marking their boundaries. Byte stuffing = put an escape byte before any flag/escape byte in the data (PPP).</details>
+      <details class="qa"><summary>Q8. What are the types of errors?</summary>Single-bit (one bit changed) and burst (two or more bits changed; length = first to last wrong bit).</details>
+      <details class="qa"><summary>Q9. What is a Hamming code?</summary>An error-correcting code: parity bits at positions 1, 2, 4, 8…; failing checks add up to the wrong bit's position, so a single-bit error is fixed. Used in ECC memory.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Which is stronger, checksum or CRC? Why does Ethernet use CRC?</summary>CRC: catches all bursts up to its length and errors a sum misses (like swapped words), and it is cheap in hardware. The checksum is simpler and fast in software.</details>
+      <details class="qa"><summary>Ethernet already has a CRC. Why does TCP have a checksum too?</summary>The CRC is checked and rebuilt on every link, so it protects one hop. TCP's checksum is checked only at the destination, so it catches damage anywhere along the path (for example inside a router's memory): end to end.</details>
+      <details class="qa"><summary>Does IPv6 have a header checksum?</summary>No. It was removed: links have a CRC, TCP/UDP have checksums, and routers save work.</details>
+      <details class="qa"><summary>Why stuff after five 1s?</summary>The flag has six 1s in a row. After stuffing, six 1s can only mean a flag.</details>
+      <details class="qa"><summary>When is error correction (FEC) better than resending?</summary>When a resend is slow or impossible: deep-space and satellite links, live broadcasts, memory chips.</details>
+      <details class="qa"><summary>What happens to an Ethernet frame whose FCS does not match?</summary>The network card drops it. Ethernet does not resend it; a higher layer such as TCP notices the missing data and retransmits.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying parity can detect all errors. It misses <b>every even number</b> of flipped bits.</li>
+        <li>Saying CRC or checksum <b>corrects</b> errors. They only <b>detect</b>; the data is sent again.</li>
+        <li>Calling bit stuffing an error detection method. It is for <b>framing</b>.</li>
+        <li>Stuffing a <b>1</b>, or stuffing after <b>six</b> 1s. It is a <b>0 after five 1s</b>.</li>
+        <li>Saying TCP uses CRC or Ethernet uses a checksum. <b>Ethernet = CRC-32</b>; <b>IP/TCP/UDP = 16-bit checksum</b>.</li>
+        <li>In CRC: appending as many zeros as the generator's length. Append <b>degree</b> = length − 1 zeros.</li>
+        <li>Doing CRC division with normal subtraction. Use <b>XOR</b>: no borrows, no carries.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>10. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>CRC numericals</b> (GATE CSE 2017, 2021 and 2026 each had one). Recipe: generator degree r → append r zeros → XOR-divide → remainder (r bits) → transmit data + remainder. GATE CSE 2017: message <code>01011011</code>, generator x³ + x + 1 → transmitted <code>01011011101</code> (checked).</li>
+        <li><b>Bit stuffing reverse</b> (GATE CSE 2014): flag 01111110, output after stuffing <code>01111100101</code> → remove the 0 after five 1s → input <code>0111110101</code> (checked).</li>
+        <li><b>Hamming:</b> parity bits r = smallest r with <b>2<sup>r</sup> ≥ m + r + 1</b>. m = 4 → 3; m = 7 → 4; m = 8 → 4 (12-bit codeword, the case used in GATE CSE 2021); m = 11 → 4; m = 12 → 5.</li>
+        <li><b>Hamming distance</b> (number of positions where two codewords differ). To <b>detect d</b> errors: minimum distance <b>d + 1</b>. To <b>correct t</b> errors: <b>2t + 1</b>. Hamming(7,4) has minimum distance 3: corrects 1 or detects 2.</li>
+        <li><b>CRC properties:</b> detects all single-bit errors if the generator has at least two terms (and the x⁰ term is 1); all odd numbers of errors if (x + 1) is a factor; all bursts of length ≤ r (degree). CRC-32 generator = 33 bits; CRC-8 divisor = 9 bits.</li>
+        <li><b>Checksum:</b> the receiver's sum (with checksum) is all 1s, i.e. "negative zero" in one's complement; its complement is 0. 4-bit example: 7, 11, 12, 0, 6 → sum 36 → wrap → 6 → checksum 9 (checked).</li>
+        <li><b>Burst length</b> counts from the first to the last corrupted bit, even if bits in between are correct.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>11. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=X8jsijhllIA" target="_blank" rel="noopener">3Blue1Brown: "But what are Hamming codes? The origin of error correction"</a></td><td>About 20 minutes, beautifully animated: how a few parity checks on chosen groups of bits pinpoint the one bit that flipped. Best visual explanation of section 7.</td></tr>
+        <tr><td><a href="https://eater.net/crc" target="_blank" rel="noopener">Ben Eater: error detection video series</a></td><td>A page of five videos: parity checking, checksums and Hamming distance, how CRCs work, and a hardware CRC build. Long (20–50 min each) and deep; optional.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=izG7qT0EpBw" target="_blank" rel="noopener">Ben Eater: "How do CRCs work?"</a></td><td>Polynomial division worked step by step and why CRC catches burst errors. Watch the first part for the division idea.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=MgkhrBSjhag" target="_blank" rel="noopener">Ben Eater: "Error detection: Parity checking"</a></td><td>Parity bits on real hardware, and the two-flip case that parity misses.</td></tr>
+        <tr><td><a href="https://www.ece.unb.ca/tervo/ee4253/crc.shtml" target="_blank" rel="noopener">UNB EE4253: Error Detection with the CRC</a></td><td>Text page with a fully worked CRC division (message 110010, generator 1101 → remainder 100), the zero-remainder check, and a single-bit-error example. Good practice after section 6.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=bit+stuffing+byte+stuffing+framing+data+link+layer" target="_blank" rel="noopener">YouTube search: "bit stuffing byte stuffing framing"</a></td><td>Short explainers of framing and stuffing. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>12. Quick revision</h2>
+      <ol>
+        <li><b>Framing</b> = mark where each frame starts/ends. Methods: fixed size, character count (fragile), <b>byte stuffing</b> (flag + ESC, PPP), <b>bit stuffing</b> (flag 01111110, <b>0 after five 1s</b>, HDLC). Ethernet: preamble + SFD.</li>
+        <li><b>Errors:</b> single-bit vs <b>burst</b> (more common). <b>Detection</b> → discard + resend (ARQ). <b>Correction</b> → fix at receiver (FEC), needs more bits.</li>
+        <li><b>Parity:</b> 1 bit, even/odd; detects <b>odd</b> numbers of errors only; 2D parity can fix one bit.</li>
+        <li><b>Checksum:</b> 16-bit one's complement sum, complemented; receiver gets all 1s. <b>IPv4 header, TCP, UDP, ICMP</b>; not in the IPv6 header.</li>
+        <li><b>CRC:</b> append r zeros, XOR-divide by the generator, send the r-bit remainder; receiver remainder 0 = OK. <b>Ethernet FCS = CRC-32</b>. <b>Hamming:</b> corrects 1 bit; 2<sup>r</sup> ≥ m + r + 1.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>13. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ, GATE and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is framing? Name the methods used to mark frame boundaries.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Framing is the data link layer's job of dividing the bit stream into frames and marking where each starts and ends. Methods: fixed-size frames, character (byte) count, flag byte with byte stuffing, flag bits (01111110) with bit stuffing.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why / How)</b> Why is bit stuffing needed? Apply it to the data 01111110 (flag = 01111110).
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">If the data contains the flag pattern, the receiver would think the frame ended. So the sender inserts a 0 after every five consecutive 1s, and the receiver removes it. 01111110 → 011111<b>0</b>10.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (How)</b> Find the CRC for data 1101 with generator 1011. What does the receiver do?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Append 3 zeros: 1101000. XOR-divide by 1011 → remainder 001. Send 1101001. The receiver divides 1101001 by 1011: remainder 000 → accept. A non-zero remainder means an error → discard.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You download a file over Ethernet. Which error check runs at the data link layer, which at the transport layer, and why have both?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Data link: CRC-32 in the Ethernet FCS, checked on every link (hop by hop). Transport: the TCP 16-bit checksum, checked only at your computer (end to end). The CRC protects each link; the checksum catches damage anywhere on the path, such as inside a router.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Error detection vs error correction: what does the receiver do in each? Give one method and one use of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Detection: the receiver only knows an error happened, discards the data and it is resent (ARQ). Method: CRC; used in Ethernet. Correction: the receiver finds which bit is wrong and fixes it, no resend (FEC). Method: Hamming code; used in ECC memory and deep-space links. Correction needs more redundant bits.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A single (simple) parity bit can detect:
+        <div class="opts"><button data-k="a">(a) All errors</button><button data-k="b">(b) Only an odd number of bit errors</button><button data-k="c">(c) Only an even number of bit errors</button><button data-k="d">(d) Only burst errors</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Two flips (or any even number) leave the parity unchanged.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> The FCS field at the end of an Ethernet frame is a:
+        <div class="opts"><button data-k="a">(a) 16-bit checksum</button><button data-k="b">(b) Parity bit</button><button data-k="c">(c) CRC-32</button><button data-k="d">(d) Hamming code</button></div>
+        <div class="feedback explain">Answer: <b>(c) CRC-32</b>, 4 bytes. The 16-bit checksum belongs to IP/TCP/UDP.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> How many Hamming parity bits are needed for 4 data bits?
+        <div class="opts"><button data-k="a">(a) 2</button><button data-k="b">(b) 3</button><button data-k="c">(c) 4</button><button data-k="d">(d) 5</button></div>
+        <div class="feedback explain">Answer: <b>(b) 3</b>. 2<sup>3</sup> = 8 ≥ 4 + 3 + 1 = 8. That is Hamming(7,4).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../18-circuit-packet-switching/">← Lesson 18</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../20-flow-control-sliding-window/"><b>Lesson 20: Flow Control: Stop-and-Wait, Sliding Window →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

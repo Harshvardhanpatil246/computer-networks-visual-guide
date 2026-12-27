@@ -28,13 +28,13 @@ const MODULES = [
   { title: 'Module 3: Devices, Physical & Data Link', lessons: [
     [16, 'Networking Devices (Hub, Switch, Router…)', 'must', 'lessons/16-networking-devices/'],
     [17, 'Transmission Media', 'aware', 'lessons/17-transmission-media/'],
-    [18, 'Circuit vs Packet Switching', 'imp'],
-    [19, 'Framing & Error Detection (Parity, CRC)', 'gate'],
-    [20, 'Flow Control: Stop-and-Wait, Sliding Window', 'gate'],
-    [21, 'Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA', 'gate'],
+    [18, 'Circuit vs Packet Switching', 'imp', 'lessons/18-circuit-packet-switching/'],
+    [19, 'Framing & Error Detection (Parity, CRC)', 'gate', 'lessons/19-framing-error-detection/'],
+    [20, 'Flow Control: Stop-and-Wait, Sliding Window', 'gate', 'lessons/20-flow-control-sliding-window/'],
+    [21, 'Ethernet, Wi-Fi, CSMA/CD vs CSMA/CA', 'gate', 'lessons/21-ethernet-wifi-csma/'],
   ]},
   { title: 'Module 4: Network Layer (Routing)', lessons: [
-    [22, 'Routing basics, Static vs Dynamic', 'imp'],
+    [22, 'Routing basics, Static vs Dynamic', 'imp', 'lessons/22-routing-basics/'],
     [23, 'RIP, OSPF, BGP (overview)', 'gate'],
     [24, 'ICMP, ping, traceroute', 'imp'],
   ]},

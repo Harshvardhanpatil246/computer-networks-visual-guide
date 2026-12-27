@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 18: Circuit Switching vs Packet Switching | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 18</h4>
+    <a href="#switching">1. What is switching?</a>
+    <a href="#circuit">2. Circuit switching</a>
+    <a href="#packet">3. Packet switching</a>
+    <a href="#storeforward">4. Store-and-forward</a>
+    <a href="#whyinternet">5. Why the Internet uses packet switching</a>
+    <a href="#vcdatagram">6. Datagram vs virtual circuit</a>
+    <a href="#message">7. Message switching</a>
+    <a href="#comparison">8. Comparison table</a>
+    <a href="#example">9. Real-world: landline vs WhatsApp call</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (61)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 3 · Devices, Physical &amp; Data Link</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 18: Circuit Switching vs Packet Switching</h1>
+      <p class="oneliner">In one line: <b>circuit switching</b> reserves a <b>dedicated path</b> for the whole conversation before any data flows (the classic telephone network), while <b>packet switching</b> cuts data into <b>packets</b> that <b>share</b> the links and are forwarded hop by hop with no reservation (the Internet).</p>
+      <p style="color:var(--muted)">Connects to earlier lessons: Lesson 1 showed that data travels in small <b>packets</b>. Lessons 6–8 and 16 showed that <b>routers</b> read the destination IP address and forward each packet to the next hop. That forwarding <b>is</b> packet switching. This lesson explains why the Internet works this way, and how it differs from a phone call.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: <b>medium</b>. Of the 15 interview lists we opened, only a few ask it (PrepInsta, PlacementPreparation, an older SlideShare list). The big fresher lists (GUVI, Unstop, Guru99, SoftwareTestingHelp, Simplilearn, Tecmint, underratedcoder, Masai, Edureka) do <b>not</b> have a switching question. But it <b>is</b> a regular <b>MCQ</b> topic (Sanfoundry-style sets) and a <b>GATE numerical</b> topic (store-and-forward delay). Learn the <b>comparison table</b> and the <b>"why does the Internet use packet switching?"</b> answer perfectly. Skip deep telephone-network detail.</div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the difference between Circuit Switching and Packet Switching?" (PrepInsta CN interview questions, FAQ section) · "What is Packet Switching?" (PrepInsta, <b>Infosys</b> frequently asked questions, Q7; also PlacementPreparation Q18) · "What is switching?" / "What are the switching methods?" (SlideShare "Computer Network Interview Questions with Answers", Q16 and Q38) · "What is virtual channel?" (other name: virtual circuit; IndiaBIX Q113) · MCQs: "A local telephone network is an example of a ___ network", "Most packet switches use this principle", "Resources are reserved for the whole session in ___" (Sanfoundry-style MCQ set).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 61 questions</a>
+    </div>
+
+    <section class="block" id="switching">
+      <h2>1. What is switching? <span class="pill imp">🟡</span></h2>
+      <p class="sub"><b>Why:</b> we cannot run a cable from every device to every other device (with n devices you would need n(n−1)/2 cables, Lesson 4's full mesh). So each device connects to a nearby <b>switch</b>, and switches are joined to each other. The links in the middle are then <b>shared</b> by many users.</p>
+      <div data-scene="switching"></div>
+      <ul>
+        <li><b>Switch</b> (here, in the general sense) = a box in the middle of the network that receives data on one link and sends it out on another. Telephone <b>exchanges</b> and Internet <b>routers</b> are both switches in this sense.</li>
+        <li><b>Switching</b> = the way data is passed from link to link, through these switches, from the sender to the receiver.</li>
+        <li><b>Three methods</b> appear in textbooks and MCQs: <b>circuit switching</b>, <b>packet switching</b> and <b>message switching</b>. Only the first two matter today.</li>
+      </ul>
+      <div class="explain"><p><b>Don't confuse:</b> this "switching" is a <b>method</b> of moving data across a network. The <b>layer 2 switch</b> from Lesson 16 is a specific <b>device</b> inside a LAN. (A router is actually the packet switch of the Internet.)</p></div>
+    </section>
+
+    <section class="block" id="circuit">
+      <h2>2. Circuit switching: a dedicated path for the whole call <span class="pill imp">🟡 Core</span></h2>
+      <div data-scene="circuit"></div>
+      <p><b>What:</b> before any data is sent, the network sets up a <b>dedicated path</b> (a <b>circuit</b>) from sender to receiver and <b>reserves</b> a fixed share of capacity on every link of that path. The circuit belongs to this one conversation until it ends.</p>
+      <table>
+        <tr><th>Phase</th><th>What happens</th></tr>
+        <tr><td><b>1. Setup</b> (connection establishment)</td><td>The caller dials. Every exchange on the way reserves a channel on the next link. When the receiver answers, the end-to-end path exists.</td></tr>
+        <tr><td><b>2. Data transfer</b></td><td>Data (voice) flows as a continuous stream on the same path, in order, with a small and <b>constant</b> delay.</td></tr>
+        <tr><td><b>3. Teardown</b> (connection release)</td><td>When one side hangs up, the reserved channels are freed for other calls.</td></tr>
+      </table>
+      <ul>
+        <li><b>Good:</b> guaranteed bandwidth (a "guaranteed constant rate"), no queuing, data arrives in order, delay is constant. Ideal for live voice.</li>
+        <li><b>Bad:</b> the capacity is <b>wasted when the line is silent</b> (nobody else can use it). Setup takes time before the first word. If no channel is free, the new call is <b>blocked</b> ("all lines busy"). If a link on the path fails, the call drops.</li>
+        <li><b>Example:</b> the classic telephone network, called the <b>PSTN</b> (Public Switched Telephone Network). Also leased lines.</li>
+        <li><span class="pill gate">🎯</span> A link is shared between circuits by <b>FDM</b> (each call gets a frequency band) or <b>TDM</b> (each call gets a repeating time slot). A classic digital voice channel is <b>64 kbps</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="packet">
+      <h2>3. Packet switching: packets share the links <span class="pill imp">🟡 Core</span></h2>
+      <div data-scene="packet"></div>
+      <p><b>What:</b> data is cut into small <b>packets</b>. Each packet has a <b>header</b> (destination address, source address, sequence number) and a <b>payload</b> (a piece of the data). There is <b>no setup and no reservation</b>. Each packet is sent on its way at once, and every router forwards it to the next hop.</p>
+      <ul>
+        <li><b>Store-and-forward:</b> a router receives the whole packet, stores it, then forwards it (section 4).</li>
+        <li><b>Links are shared</b> by everyone's packets and used only when there is data. This is called <b>statistical multiplexing</b> (link capacity given on demand, not reserved).</li>
+        <li><b>Queues:</b> when packets arrive faster than a link can send them, they wait in the router's <b>buffer</b>. So delay <b>varies</b> with traffic. If the buffer is full, packets are <b>dropped</b> (lost).</li>
+        <li><b>Different paths, out of order:</b> in the Internet each packet is routed on its own, so packets can take different paths and arrive out of order. The receiver puts them back in order using the sequence numbers (TCP does this, Lesson 26).</li>
+        <li><b>Example:</b> the <b>Internet</b>: web pages, email, WhatsApp messages, video calls.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="storeforward">
+      <h2>4. Store-and-forward, and why packets are small <span class="pill imp">🟡</span> <span class="pill gate">🎯 numericals</span></h2>
+      <div data-scene="storeforward"></div>
+      <ul>
+        <li><b>Store-and-forward:</b> a packet switch must receive the <b>entire packet</b> before it starts sending it on the next link. It can then check the packet for errors and decide where it goes.</li>
+        <li><b>Transmission time</b> = the time to push all the bits of a packet onto a link = <b>packet size ÷ link rate</b> (L/R). Example: a 1,500-byte packet (12,000 bits) on a 10 Mbps link takes 1.2 ms.</li>
+        <li>Because of store-and-forward, <b>one packet pays the transmission time on every link</b>. Over 3 links: 3 × L/R.</li>
+        <li><b>Many packets are pipelined:</b> while packet 1 is on link 2, packet 2 is already on link 1. So 3 packets over 3 links take (3 + 3 − 1) = 5 blocks, not 9. This is why big data is cut into <b>small packets</b>: it finishes sooner.</li>
+        <li>Lesson 16 also used the words "store-and-forward" for a switch that receives a whole <b>frame</b> before forwarding it. Same idea, different device.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="whyinternet">
+      <h2>5. Why does the Internet use packet switching? <span class="pill imp">🟡 Core</span></h2>
+      <div data-scene="whyinternet"></div>
+      <ol>
+        <li><b>Data is bursty.</b> You click, a page loads in a burst, then you read for a long time. A reserved circuit would sit <b>empty</b> most of the time. Packets use the link only when there is data.</li>
+        <li><b>More users on the same links.</b> Textbook example (Kurose &amp; Ross): a 1 Mbps link; each user needs 100 kbps when active and is active 10% of the time. Circuit switching: only <b>10 users</b>. Packet switching: about <b>35 users</b>, and the chance that more than 10 are active at the same moment is only about <b>0.0004</b> (0.04%).</li>
+        <li><b>Robust.</b> If a link or router fails, routers send the following packets another way. A circuit through the failed link would drop.</li>
+        <li><b>No setup delay</b> before the first data, and it is <b>cheaper</b>, because the expensive links are shared.</li>
+      </ol>
+      <div class="explain"><p><b>The price:</b> delay is <b>not guaranteed</b> (it varies, which is called <b>jitter</b>), and packets can be <b>lost</b> or arrive <b>out of order</b> when the network is congested. The Internet handles this at the ends: TCP resends lost data and fixes the order (Lesson 26); voice and video apps use small buffers. Lesson 40 covers latency and jitter.</p></div>
+    </section>
+
+    <section class="block" id="vcdatagram">
+      <h2>6. Datagram vs virtual circuit (two kinds of packet switching) <span class="pill imp">🟡 Follow-up</span> <span class="pill gate">🎯</span></h2>
+      <div data-scene="vcdatagram"></div>
+      <table>
+        <tr><th></th><th>Datagram</th><th>Virtual circuit (VC)</th></tr>
+        <tr><td>Setup before data?</td><td>No</td><td>Yes: setup, data transfer, teardown</td></tr>
+        <tr><td>Each packet carries</td><td>The full destination address</td><td>A short <b>VC number</b> (label)</td></tr>
+        <tr><td>Path</td><td>Each packet routed on its own; may differ</td><td>All packets follow the <b>same</b> path chosen at setup</td></tr>
+        <tr><td>Order</td><td>May arrive out of order</td><td>Arrive in order</td></tr>
+        <tr><td>State in routers</td><td>None per connection (only a forwarding table)</td><td>Each router keeps a table entry for each VC</td></tr>
+        <tr><td>If a router fails</td><td>Packets are routed around it</td><td>The VCs through it break and must be set up again</td></tr>
+        <tr><td>Examples</td><td><b>The Internet (IP)</b></td><td>X.25, Frame Relay, ATM</td></tr>
+      </table>
+      <ul>
+        <li><b>Virtual circuit ≠ circuit switching.</b> A VC fixes the <b>path</b>, but the links are still shared and packets can still queue. A VC <b>may</b> reserve resources, but it does not have to.</li>
+        <li><b>Common trap:</b> TCP is <b>connection-oriented</b>, but it is not a virtual circuit in the network. The connection exists only in the two end hosts; the routers in the middle forward TCP's segments as ordinary IP datagrams.</li>
+        <li>IndiaBIX: "virtual channel" is another name for virtual circuit.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="message">
+      <h2>7. Message switching <span class="pill aware">🟢 Awareness (MCQs)</span></h2>
+      <ul>
+        <li><b>What:</b> the <b>whole message</b> is sent as one unit (not split into packets). Each switch <b>stores the entire message</b>, then forwards it to the next switch: store-and-forward with whole messages. No dedicated path.</li>
+        <li><b>Problems:</b> switches need a lot of storage, and a big message waits at every hop, so the delay is large. Not suitable for live voice or interactive use.</li>
+        <li><b>History:</b> used by old telegraph relay networks before packet switching. Packet switching replaced it. Email's store-and-forward delivery between mail servers is a similar idea.</li>
+        <li>MCQ line to remember: "which switching sends the whole message at once, stored at each node?" → <b>message switching</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>8. Comparison table: circuit vs packet switching <span class="pill imp">🟡 Learn this table</span></h2>
+      <table>
+        <tr><th></th><th>Circuit switching</th><th>Packet switching</th></tr>
+        <tr><td>Path</td><td>Dedicated path, set up <b>before</b> data flows</td><td>No dedicated path; each packet forwarded hop by hop</td></tr>
+        <tr><td>Phases</td><td>Setup → data transfer → teardown</td><td>Just send (datagram); no setup</td></tr>
+        <tr><td>Resources</td><td><b>Reserved</b> for the whole call</td><td><b>Shared</b>, given on demand</td></tr>
+        <tr><td>Use of capacity</td><td>Wasted when idle (silence)</td><td>Efficient: idle capacity used by others</td></tr>
+        <tr><td>Delay</td><td>Setup delay first, then small and <b>constant</b></td><td>No setup; <b>variable</b> (queuing)</td></tr>
+        <tr><td>Store-and-forward?</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Order</td><td>Always in order (one path)</td><td>Datagram: may be out of order</td></tr>
+        <tr><td>When busy</td><td>New calls <b>blocked</b> ("busy")</td><td>Packets queue, delay grows, some are dropped</td></tr>
+        <tr><td>Failure of a link</td><td>Call drops</td><td>Packets rerouted</td></tr>
+        <tr><td>Headers</td><td>Not needed on the data (path already fixed)</td><td>Every packet carries a header (overhead)</td></tr>
+        <tr><td>Best for</td><td>Constant-rate, real-time voice</td><td>Bursty data</td></tr>
+        <tr><td>Example</td><td>Classic telephone network (PSTN)</td><td>The Internet</td></tr>
+      </table>
+      <div class="explain"><p><b>One-line memory trick:</b> circuit = "reserve the road first, then drive"; packet = "everyone shares the road, each car finds its own way".</p></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>9. Real-world example: a landline call vs a WhatsApp call</h2>
+      <table>
+        <tr><th></th><th>Classic landline call</th><th>WhatsApp / Google Meet call</th></tr>
+        <tr><td>Switching</td><td>Circuit switching (PSTN)</td><td>Packet switching: your voice becomes IP packets (VoIP, voice over IP)</td></tr>
+        <tr><td>Before talking</td><td>Dial → path set up → ring</td><td>The app signals the other side, but no path is reserved in the network</td></tr>
+        <tr><td>During silence</td><td>The circuit stays reserved</td><td>Few or no packets are sent; the links carry other people's data</td></tr>
+        <tr><td>Bad network</td><td>Clear line or "all lines busy"</td><td>Voice may break up or lag (lost or late packets)</td></tr>
+      </table>
+      <ul>
+        <li><b>Mobile networks:</b> in <b>2G (GSM)</b>, voice calls used circuit switching; mobile data (GPRS) added packet switching. <b>4G LTE</b> was designed as an <b>all-IP</b>, packet-switched network with no circuit-switched part, so 4G voice is carried as packets: this is <b>VoLTE</b> (Voice over LTE). Sources: Raj Jain's VoLTE overview (Washington University), Wikipedia "GPRS".</li>
+        <li><b>Landlines are moving to IP too:</b> for example, the UK is switching off its analogue telephone network (PSTN) at the end of January 2027 and moving landline calls to voice over IP (BT, Ofcom). In exams and interviews, "telephone network" still means the classic circuit-switched example.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Circuit switching sets up a dedicated path between the two ends before communication and reserves its bandwidth for the whole session, like a telephone call. Packet switching breaks data into packets that carry their own headers and are forwarded independently over shared links using store-and-forward, like the Internet."</p>
+      <h3>🗣️ 30-second answer: "Circuit switching vs packet switching?"</h3>
+      <p class="say">"In circuit switching, the network first sets up a dedicated path and reserves capacity on every link, then data flows, and finally the circuit is torn down. Delay is constant and bandwidth is guaranteed, which suits voice, but the capacity is wasted during silence and new calls can be blocked. The old telephone network works like this. In packet switching, data is cut into packets with headers. There is no reservation; routers store and forward each packet over shared links. It uses bandwidth efficiently and survives link failures, but delay varies and packets can be lost or reordered. The Internet uses packet switching because data traffic is bursty, so sharing links serves many more users."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(in order of how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between circuit switching and packet switching?</summary>Circuit: dedicated path set up first, resources reserved for the whole session, constant delay, no store-and-forward, wasted when idle, calls can be blocked (telephone network). Packet: data split into packets with headers, no reservation, links shared, store-and-forward, variable delay, packets may be lost or reordered, efficient for bursty data (Internet).</details>
+      <details class="qa"><summary>Q2. What is packet switching?</summary>A method where data is divided into small packets, each with a header (source, destination, sequence number). Packets are sent independently over shared links; each router stores and forwards them, they may take different paths, and the receiver reassembles them in order. The Internet uses it.</details>
+      <details class="qa"><summary>Q3. What is switching? What are the switching methods?</summary>Switching is how data is passed from link to link through intermediate switches (exchanges, routers) from sender to receiver, because we cannot connect every pair of devices directly. Methods: circuit switching, packet switching (datagram or virtual circuit) and message switching (old).</details>
+      <details class="qa"><summary>Q4. What is circuit switching? Give an example.</summary>A dedicated end-to-end path is set up before communication and its capacity is reserved until the call ends. Three phases: setup, data transfer, teardown. Example: the classic telephone network (PSTN).</details>
+      <details class="qa"><summary>Q5. Why does the Internet use packet switching and not circuit switching?</summary>Data traffic is bursty, so reserved circuits would sit idle; sharing links lets many more users use the same capacity (statistical multiplexing). It also has no setup delay, is cheaper, and survives failures because packets can be rerouted.</details>
+      <details class="qa"><summary>Q6. What is store-and-forward?</summary>A switch or router receives the whole packet, stores it (and can check it), then forwards it on the next link. Packet switching and message switching use it; circuit switching does not.</details>
+      <details class="qa"><summary>Q7. What is the difference between datagram and virtual circuit switching?</summary>Datagram: no setup, full address in each packet, each packet routed independently, may arrive out of order, no per-connection state (IP). Virtual circuit: setup first, short VC number in each packet, all packets on the same path, in order, routers keep state (X.25, Frame Relay, ATM).</details>
+      <details class="qa"><summary>Q8. What is message switching?</summary>The whole message is sent as one unit and stored completely at each intermediate node before being forwarded. No dedicated path; large storage and delay; replaced by packet switching.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Which is better for voice? Then why do WhatsApp calls work?</summary>Circuit switching gives constant delay, so it is naturally good for voice. But today's networks are fast enough that voice works well as packets (VoIP), with small buffers to smooth out delay changes. 4G VoLTE also carries voice as packets.</details>
+      <details class="qa"><summary>Is TCP circuit switching because it is connection-oriented?</summary>No. TCP's connection exists only in the two end hosts. The network underneath (IP) is datagram packet switching; routers keep no TCP state and reserve nothing.</details>
+      <details class="qa"><summary>What happens in packet switching when a router's buffer is full?</summary>Newly arriving packets are dropped (packet loss). TCP detects the loss and resends.</details>
+      <details class="qa"><summary>Why are packets kept small?</summary>Pipelining: with store-and-forward, small packets let several links work at the same time, so the data finishes sooner; a lost packet is also cheaper to resend.</details>
+      <details class="qa"><summary>Is a virtual circuit the same as circuit switching?</summary>No. A VC fixes the path, but links are still shared by packets; it may or may not reserve bandwidth.</details>
+      <details class="qa"><summary>What does a router do in packet switching?</summary>It is the packet switch: it receives each packet, reads the destination IP address, looks up its forwarding table and sends it on the next link (Lesson 16).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying the Internet is a virtual-circuit network because TCP is connection-oriented. IP is <b>datagram</b>.</li>
+        <li>Saying a virtual circuit "reserves a dedicated physical path". It fixes the path; the links are still shared.</li>
+        <li>Saying packet switching "always delivers packets in order". Datagram packets can arrive out of order.</li>
+        <li>Saying circuit switching is "connectionless". It is the opposite: a connection (circuit) is set up first.</li>
+        <li>Mixing up switching (a method) with the layer 2 switch (a device).</li>
+        <li>Saying circuit switching uses store-and-forward. It does not; packet and message switching do.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Transmission delay</b> = L / R (packet size ÷ link rate). <b>Propagation delay</b> = d / v (link length ÷ signal speed). (Full delay lesson: Lesson 40.)</li>
+        <li><b>Packet switching, 1 packet, N links</b> (store-and-forward; ignore queuing and processing): total = N × L/R + N × d/v.</li>
+        <li><b>P packets, N links</b> (pipelined): total transmission = (N + P − 1) × L/R, plus N × d/v propagation.</li>
+        <li><b>Circuit switching:</b> total = setup time + (message size ÷ circuit rate) + propagation. No per-hop store-and-forward.</li>
+        <li><b>Message switching:</b> the whole message M is stored at every hop: N × M/R.</li>
+        <li><b>Worked example (own numbers):</b> a 10<sup>6</sup>-bit file over 3 links of 1 Mbps, ignoring propagation. Circuit with 0.5 s setup: 0.5 + 1 = <b>1.5 s</b>. Sent as one message: 3 × 1 = <b>3 s</b>. Sent as 1,000 packets of 1,000 bits: (3 + 1000 − 1) × 1 ms = <b>1.002 s</b>.</li>
+        <li><b>GATE CS 2012:</b> 10<sup>6</sup>-bit file, 2 routers (3 links), each link 100 km at 10<sup>8</sup> m/s and 1 Mbps, 1,000 packets of 1,000 bits. Total = (3 + 999) × 1 ms + 3 × 1 ms = <b>1005 ms</b>.</li>
+        <li><b>GATE CS 2014 (Set 2):</b> 1,000-byte file, 100-byte header per packet, 3 links of 10<sup>6</sup> bytes/s. One packet: 3 × 1.1 ms = 3.3 ms. 10 packets (200 B each): (3 + 9) × 0.2 = 2.4 ms. 20 packets (150 B each): (3 + 19) × 0.15 = 3.3 ms. So <b>T1 = T3 &gt; T2</b>: smaller packets help only until header overhead wins.</li>
+        <li>MCQ facts: telephone network → circuit switched · "most packet switches use" → store and forward · "resources reserved for the session" → circuit switching · "resources allocated on demand" → packet switching · circuit switching gives a "guaranteed constant rate".</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/network-layer/what-is-a-packet/" target="_blank" rel="noopener">Cloudflare: What is a packet?</a></td><td>A short, simple article: how data is split into packets, what the header holds, and why the Internet is a packet-switching network.</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/ps_versus_cs.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive exercise: packet switching vs circuit switching</a></td><td>Generates a fresh "how many users can share this link?" problem each time, with the solution. Same idea as scene 5.</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/end-end-delay.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive exercise: end-to-end delay</a></td><td>Practise transmission + propagation delay over several links (GATE corner).</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=B1tElYnFqL8" target="_blank" rel="noopener">YouTube: "Circuit Switching vs. Packet Switching"</a></td><td>A short comparison video (the video embedded on learnlearn.uk's A-level page on this topic).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=datagram+vs+virtual+circuit+packet+switching" target="_blank" rel="noopener">YouTube search: "datagram vs virtual circuit"</a></td><td>Animated explanations of the two kinds of packet switching. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Switching</b> = passing data from link to link through switches. Methods: circuit, packet (datagram / virtual circuit), message.</li>
+        <li><b>Circuit:</b> setup → transfer → teardown; dedicated, reserved path; constant delay; wasted when idle; calls blocked when full. Telephone network.</li>
+        <li><b>Packet:</b> packets with headers; no reservation; shared links; store-and-forward; variable delay; loss and reordering possible. The Internet.</li>
+        <li><b>Why the Internet uses packets:</b> bursty data → sharing serves far more users; robust to failures; no setup; cheaper.</li>
+        <li><b>Datagram</b> (IP): each packet on its own. <b>Virtual circuit</b> (X.25, Frame Relay, ATM): set up one path, packets follow it in order. GATE: N links → N × L/R; P packets → (N + P − 1) × L/R.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 61 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is packet switching? What does each packet carry?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Data is split into small packets. Each carries a header (destination address, source address, sequence number) and a payload. Packets are sent without any reserved path over shared links; every router stores and forwards them, they may take different paths, and the receiver puts them back in order.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does the Internet use packet switching instead of circuit switching?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Internet traffic is bursty, so reserved circuits would sit idle most of the time. Sharing links on demand serves many more users with the same capacity. Packet switching also needs no setup before sending, is cheaper, and survives failures because routers can send packets around a broken link. The price is variable delay and possible loss, which TCP and app buffers handle.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> During a landline call, both people stay silent for a minute. During a WhatsApp call, the same happens. What happens to the network capacity in each case?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Landline (circuit switching): the circuit stays reserved for the call, so that capacity is wasted; nobody else can use it. WhatsApp (packet switching, VoIP): few or no voice packets are sent, so the shared links carry other people's packets in the meantime.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give five differences between circuit switching and packet switching.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">1) Dedicated path set up first vs no dedicated path. 2) Resources reserved vs shared on demand. 3) Constant delay vs variable delay (queuing). 4) No store-and-forward vs store-and-forward. 5) Wasted when idle vs efficient. Also: blocked calls vs dropped packets; in order vs possibly out of order; telephone network vs Internet.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> What is the difference between a datagram network and a virtual-circuit network? Which one is the Internet?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Datagram: no setup, each packet carries the full destination address and is routed on its own, may arrive out of order, routers keep no per-connection state. Virtual circuit: a setup phase picks one path, packets carry a short VC number, follow the same path and arrive in order; routers keep a table entry for each VC. The Internet (IP) is a datagram network.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A traditional local telephone network is an example of a:
+        <div class="opts"><button data-k="a">(a) Packet-switched network</button><button data-k="b">(b) Circuit-switched network</button><button data-k="c">(c) Message-switched network</button><button data-k="d">(d) Datagram network</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. A dedicated circuit is set up for each call.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Most packet switches (routers) work on which principle?
+        <div class="opts"><button data-k="a">(a) Stop and wait</button><button data-k="b">(b) Cut and paste</button><button data-k="c">(c) Store and forward</button><button data-k="d">(d) Reserve and release</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. The whole packet is received and stored, then forwarded.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> One packet of L bits crosses 3 links, each of rate R, with store-and-forward. Ignoring propagation, queuing and processing, the delay is:
+        <div class="opts"><button data-k="a">(a) 3L/R</button><button data-k="b">(b) L/R</button><button data-k="c">(c) L/(3R)</button><button data-k="d">(d) 2L/R</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. The packet is fully transmitted on each of the 3 links.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../17-transmission-media/">← Lesson 17</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../19-framing-error-detection/"><b>Lesson 19: Framing &amp; Error Detection (Parity, CRC) →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
