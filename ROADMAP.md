@@ -48,7 +48,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 05 | Network Protocols | 🔴 | ✅ Lesson ready |
 | 06 | OSI Model | 🔴 | ✅ Lesson ready |
 | 07 | TCP/IP Model | 🔴 | ✅ Lesson ready |
-| 08 | Encapsulation and Decapsulation | 🟡 | ⬜ |
+| 08 | Encapsulation and Decapsulation | 🟡 | ✅ Lesson ready |
 
 ### Module 2: Addressing
 | # | Topic | Priority | Status |

@@ -14,7 +14,7 @@ const MODULES = [
     [5, 'Network Protocols', 'must', 'lessons/05-network-protocols/'],
     [6, 'OSI Model', 'must', 'lessons/06-osi-model/'],
     [7, 'TCP/IP Model', 'must', 'lessons/07-tcp-ip-model/'],
-    [8, 'Encapsulation & Decapsulation', 'imp'],
+    [8, 'Encapsulation & Decapsulation', 'imp', 'lessons/08-encapsulation-decapsulation/'],
   ]},
   { title: 'Module 2: Addressing', lessons: [
     [9, 'IP Address basics + IPv4', 'must'],

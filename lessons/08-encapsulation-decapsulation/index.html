@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Encapsulation &amp; Decapsulation | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 8</h4>
+    <a href="#what">1. What is it? (courier analogy)</a>
+    <a href="#why">2. Why do we need it?</a>
+    <a href="#encap">3. Encapsulation step by step</a>
+    <a href="#decap">4. Decapsulation step by step</a>
+    <a href="#hops">5. What changes at each router</a>
+    <a href="#mtu">6. MTU &amp; fragmentation</a>
+    <a href="#example">7. Real-world example</a>
+    <a href="#relevance">8. Practical relevance (VPN tunnel)</a>
+    <a href="#differences">9. Important differences</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (50)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 1 · Foundations</span><span class="pill">~25 min</span></div>
+      <h1>Lesson 8: Encapsulation &amp; Decapsulation</h1>
+      <p class="oneliner">In one line: <b>encapsulation</b> = going down the layers, each layer <b>wraps</b> the data with its own <b>header</b> (and the data link layer adds a <b>trailer</b>); <b>decapsulation</b> = going up at the receiver, each layer <b>unwraps</b> it.</p>
+      <p style="color:var(--muted)">Connects to Lessons 6 and 7: you saw data "go down and up the layers". Now we zoom in: <b>what is added at each layer, why, and what changes at every router</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is Data Encapsulation?" (Softwaretestinghelp networking interview questions) · harder: "What is MTU and fragmentation?" (underratedcoder). ⚠️ "Data encapsulation" also means something different in OOP. If unsure, ask: "In networking or in object-oriented programming?"</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 50 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is encapsulation? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Header</b> = control information added <b>in front</b> (addresses, ports, sequence numbers). <b>Trailer</b> = information added <b>at the end</b> (only the data link layer: an error check). <b>Payload</b> = the data being carried.</p>
+      <div data-scene="courier"></div>
+      <table>
+        <tr><th>Networking</th><th>Courier analogy</th></tr>
+        <tr><td>Data</td><td>Your letter</td></tr>
+        <tr><td>TCP header (port number)</td><td>Envelope with the <b>person's name</b> (which app)</td></tr>
+        <tr><td>IP header (IP address)</td><td>Parcel label with the <b>full address</b> (which computer)</td></tr>
+        <tr><td>Ethernet header (MAC address)</td><td>Local <b>van's route slip</b> (this short trip only)</td></tr>
+        <tr><td>Bits</td><td>The van driving on the road</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="why">
+      <h2>2. Why do we need it? <span class="pill must">🔴</span></h2>
+      <ul>
+        <li><b>Each layer needs its own information:</b> transport needs <b>ports</b>, internet needs <b>IP addresses</b>, data link needs <b>MAC addresses</b> plus an <b>error check</b>.</li>
+        <li><b>Layers stay independent:</b> HTTP doesn't care whether bits go over Wi-Fi or fibre.</li>
+        <li><b>Routers only touch the outer layers:</b> they unwrap the frame, read the IP header, and re-wrap a new frame. Your data inside is untouched.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="encap">
+      <h2>3. Encapsulation step by step <span class="pill must">🔴</span></h2>
+      <div data-scene="encap"></div>
+      <table>
+        <tr><th>Layer</th><th>Adds</th><th>Key fields (simple)</th><th>Result</th></tr>
+        <tr><td>Transport (TCP)</td><td><b>TCP header</b></td><td>Source port, destination port, sequence no., acknowledgement no.</td><td><b>Segment</b></td></tr>
+        <tr><td>Transport (UDP)</td><td><b>UDP header</b></td><td>Source port, destination port, length, checksum</td><td><b>Datagram</b></td></tr>
+        <tr><td>Internet (IP)</td><td><b>IP header</b></td><td>Source IP, destination IP, TTL (hop limit), protocol</td><td><b>Packet</b></td></tr>
+        <tr><td>Data Link (Ethernet)</td><td><b>Header + trailer</b></td><td>Destination MAC, source MAC, type · trailer: <b>FCS</b> (CRC error check)</td><td><b>Frame</b></td></tr>
+        <tr><td>Physical</td><td>—</td><td>Converts the frame into signals</td><td><b>Bits</b></td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="decap">
+      <h2>4. Decapsulation step by step <span class="pill must">🔴</span></h2>
+      <div data-scene="decap"></div>
+    </section>
+
+    <section class="block" id="hops">
+      <h2>5. What changes at every router? <span class="pill must">🔴 Great interview insight</span></h2>
+      <p class="sub">A router decapsulates up to the Internet layer, then encapsulates again with a new frame.</p>
+      <div data-scene="hops"></div>
+      <table>
+        <tr><th>Field</th><th>Changes at each hop?</th></tr>
+        <tr><td><b>MAC addresses</b> (frame)</td><td>✅ <b>Yes</b>: new source/destination MAC every hop</td></tr>
+        <tr><td><b>IP addresses</b> (packet)</td><td>❌ <b>No</b>: same from source to destination (unless NAT, Lesson 14)</td></tr>
+        <tr><td><b>TTL</b></td><td>✅ Decreases by 1 at each router (stops endless loops)</td></tr>
+        <tr><td>TCP header &amp; data</td><td>❌ Untouched by routers</td></tr>
+      </table>
+      <p><b>Memory line:</b> "<b>MAC is for the next hop; IP is for the final destination.</b>"</p>
+    </section>
+
+    <section class="block" id="mtu">
+      <h2>6. MTU and fragmentation <span class="pill imp">🟡</span></h2>
+      <div data-scene="mtu"></div>
+      <div class="explain"><ul>
+        <li><b>MTU</b> (Maximum Transmission Unit) = largest packet a link can carry; <b>Ethernet usually 1500 bytes</b>.</li>
+        <li>With MTU 1500, max TCP data per packet is usually <b>1500 − 20 (IP) − 20 (TCP) = 1460 bytes</b> (the MSS) <span class="pill gate">🎯</span>.</li>
+        <li><b>Overhead:</b> typical minimum header sizes: Ethernet 14 B + 4 B FCS, IPv4 20 B, TCP 20 B, UDP 8 B. (GUVI notes TCP 20–60 bytes vs UDP a fixed 8 bytes.) Tiny messages mean a big share of every packet is headers.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>7. Real-world example: you search on Google</h2>
+      <ol>
+        <li>Browser creates <code>GET /search?q=network</code> (<b>data</b>).</li>
+        <li>TCP adds ports <b>52000 → 443</b> + sequence number (<b>segment</b>).</li>
+        <li>IP adds <b>your IP → Google's IP</b>, TTL 64 (<b>packet</b>).</li>
+        <li>Wi-Fi/Ethernet adds <b>laptop MAC → home router MAC</b> + FCS (<b>frame</b>), sent as radio waves.</li>
+        <li>Your router strips the frame, reads Google's IP, wraps it in a <b>new frame</b> for the ISP link. This repeats at every router.</li>
+        <li>Google's server <b>decapsulates</b> up to HTTP and reads your search.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="relevance">
+      <h2>8. Practical relevance: tunnels, Wireshark, MTU problems</h2>
+      <div data-scene="tunnel"></div>
+      <div class="explain"><ul>
+        <li><b>Wireshark</b> (free packet-capture tool) shows packets as nested layers: Frame → Ethernet II → Internet Protocol → TCP → HTTP. <span class="pill aware">🟢</span></li>
+        <li><b>VPNs</b> encapsulate a whole packet inside another (above). Docker/Kubernetes overlay networks do the same to connect containers across machines. <span class="pill aware">🟢</span></li>
+        <li>"Packet too big" issues often appear with VPNs, because the extra headers push packets over 1500 bytes.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>9. Important differences</h2>
+      <h3>Encapsulation vs decapsulation <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Encapsulation</th><th>Decapsulation</th></tr>
+        <tr><td>At the <b>sender</b></td><td>At the <b>receiver</b> (and partly at routers)</td></tr>
+        <tr><td>Data goes <b>down</b> the layers</td><td>Data goes <b>up</b> the layers</td></tr>
+        <tr><td><b>Adds</b> headers (and the trailer)</td><td><b>Removes</b> headers (and the trailer)</td></tr>
+        <tr><td>Data → segment → packet → frame → bits</td><td>Bits → frame → packet → segment → data</td></tr>
+      </table>
+      <h3>Header vs trailer <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Header</th><th>Trailer</th></tr>
+        <tr><td>Added at the <b>front</b></td><td>Added at the <b>end</b></td></tr>
+        <tr><td>Transport, internet and data link layers</td><td>Only the <b>data link</b> layer</td></tr>
+        <tr><td>Addresses, ports, sequence numbers, TTL</td><td><b>FCS / CRC</b> error check</td></tr>
+      </table>
+      <h3>Networking vs OOP encapsulation ⚠️</h3>
+      <table>
+        <tr><th>Networking</th><th>OOP (Java/C++)</th></tr>
+        <tr><td>Wrapping data with protocol headers layer by layer</td><td>Bundling data + methods in a class and hiding internal details (private fields, getters/setters)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Encapsulation is the process where, as data moves down the network layers at the sender, each layer adds its own header, and the data link layer also adds a trailer. Data becomes a segment with the TCP header, a packet with the IP header, and a frame with the Ethernet header and FCS trailer, then it's sent as bits. Decapsulation is the reverse at the receiver: each layer reads and removes its header and passes the rest up."</p>
+      <h3>🗣️ 30-second answer (with the router insight)</h3>
+      <p class="say">"When I open a website, my browser's HTTP request gets a TCP header with source and destination ports, then an IP header with source and destination IP addresses, then an Ethernet header with MAC addresses and an FCS trailer for error checking. At every router, the frame is removed, the router reads the destination IP, and puts the packet in a new frame with new MAC addresses. So MAC addresses change at each hop, but IP addresses stay the same end to end. The server finally decapsulates up to HTTP."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is data encapsulation?</summary>Each layer adds its header (and data link adds a trailer) as data goes down the stack.</details>
+      <details class="qa"><summary>Q2. What is decapsulation?</summary>The receiver's layers remove their headers going up.</details>
+      <details class="qa"><summary>Q3. What does each layer add?</summary>TCP: ports + sequence no. · IP: source/destination IP + TTL · Ethernet: MAC addresses + FCS trailer.</details>
+      <details class="qa"><summary>Q4. Which layer adds a trailer?</summary>Data link (FCS / CRC).</details>
+      <details class="qa"><summary>Q5. What changes at each router: MAC or IP?</summary>MAC changes every hop; IP stays the same (unless NAT).</details>
+      <details class="qa"><summary>Q6. What is MTU and fragmentation?</summary>MTU = largest packet a link carries (Ethernet ≈ 1500 bytes); bigger packets may be fragmented and reassembled at the destination.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why doesn't the IP address change at each hop?</summary>It identifies the final destination; MAC only identifies the next device on the local link.</details>
+      <details class="qa"><summary>What is TTL and why is it decreased?</summary>A hop limit; each router subtracts 1, and at 0 the packet is dropped, so it can't loop forever.</details>
+      <details class="qa"><summary>What happens if one fragment is lost?</summary>The whole original packet is discarded and must be resent.</details>
+      <details class="qa"><summary>Where else is encapsulation used?</summary>VPN tunnels (IPsec tunnel mode), overlay networks.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying every layer adds a <b>trailer</b>. Only <b>data link</b> does.</li>
+        <li>Saying the <b>IP address changes</b> at every router. It's the <b>MAC</b>.</li>
+        <li>Wrong order: segment (TCP) → packet (IP) → frame (Ethernet).</li>
+        <li>Answering with the OOP meaning when asked about networking (or vice versa).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li>Header sizes: Ethernet header <b>14 B</b> + FCS <b>4 B</b>; IPv4 <b>20–60 B</b>; TCP <b>20–60 B</b>; UDP <b>8 B</b>. Ethernet payload <b>46–1500 B</b>.</li>
+        <li><b>MSS</b> = MTU − IP header − TCP header = 1500 − 20 − 20 = <b>1460 B</b>.</li>
+        <li><b>IPv4</b> routers may fragment; <b>IPv6</b> routers do <b>not</b>: only the source fragments.</li>
+        <li>Fragment offset is measured in <b>8-byte units</b> (GATE numericals).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.practicalnetworking.net/series/packet-traveling/" target="_blank" rel="noopener">Practical Networking: Packet Traveling</a></td><td>How headers change, and don't change, hop by hop.</td></tr>
+        <tr><td><a href="https://www.wireshark.org/" target="_blank" rel="noopener">Wireshark (free download)</a></td><td>See real packets as nested layers on your own laptop.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=encapsulation+and+decapsulation+networking+animation" target="_blank" rel="noopener">YouTube search: "encapsulation decapsulation animation"</a></td><td>⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Encapsulation</b> (sender, down): add headers. <b>Decapsulation</b> (receiver, up): remove them.</li>
+        <li>Data → <b>segment</b> (TCP) → <b>packet</b> (IP) → <b>frame</b> (Ethernet + FCS) → <b>bits</b>.</li>
+        <li>Only the <b>data link</b> layer adds a <b>trailer</b> (FCS/CRC).</li>
+        <li>At each router: <b>MAC changes, IP stays</b>, TTL − 1.</li>
+        <li><b>MTU</b> ≈ 1500 bytes on Ethernet; bigger packets get fragmented (lose one fragment → lose all).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 50 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is encapsulation and decapsulation? Write the order of PDUs going down.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Encapsulation: each layer adds its header (data link also a trailer) as data goes down. Decapsulation: the receiver removes them going up. Data → segment → packet → frame → bits.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (What's inside)</b> Key fields of the TCP header, IP header and Ethernet header/trailer?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">TCP: source/destination ports, sequence and acknowledgement numbers. IP: source/destination IP, TTL, protocol. Ethernet: destination/source MAC, type; trailer FCS (CRC).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Router insight)</b> Through 3 routers, which addresses change at each hop and which stay? Why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">MAC addresses change every hop (they identify the next device on each local link); IP addresses stay the same (they identify the final destination), unless NAT. TTL decreases by 1 at each router.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (MTU)</b> What is MTU? What if a packet is bigger, and what if one piece is lost?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Largest packet a link carries (Ethernet ≈ 1500 bytes). IPv4 can fragment a bigger packet into pieces with their own IP headers, reassembled at the destination. If one fragment is lost, the whole packet is discarded and resent.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Practical)</b> One real technology where a whole packet is encapsulated inside another?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">VPN tunnels, e.g. IPsec tunnel mode (the original packet is encrypted and wrapped in a new IP header between gateways). Also overlay networks in Docker/Kubernetes.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which layer adds a trailer?
+        <div class="opts"><button data-k="a">(a) Transport</button><button data-k="b">(b) Network</button><button data-k="c">(c) Data Link</button><button data-k="d">(d) Application</button></div>
+        <div class="feedback explain">Answer: <b>(c) Data Link</b> (FCS).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> As a packet crosses routers, which changes at every hop?
+        <div class="opts"><button data-k="a">(a) Destination IP</button><button data-k="b">(b) Source IP</button><button data-k="c">(c) MAC addresses</button><button data-k="d">(d) TCP port</button></div>
+        <div class="feedback explain">Answer: <b>(c) MAC addresses</b>.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> The usual Ethernet MTU is:
+        <div class="opts"><button data-k="a">(a) 512 bytes</button><button data-k="b">(b) 1024 bytes</button><button data-k="c">(c) 1500 bytes</button><button data-k="d">(d) 9000 bytes</button></div>
+        <div class="feedback explain">Answer: <b>(c) 1500 bytes</b>.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../07-tcp-ip-model/">← Lesson 7</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 9: IP Address basics + IPv4</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
