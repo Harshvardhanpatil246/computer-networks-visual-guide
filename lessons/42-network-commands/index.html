@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 42: Practical Network Commands | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 42</h4>
+    <a href="#toolbox">1. Which command tests what?</a>
+    <a href="#ipconfig">2. ipconfig, ifconfig, ip a</a>
+    <a href="#ping">3. ping, tracert, pathping</a>
+    <a href="#dns">4. nslookup, dig, Resolve-DnsName</a>
+    <a href="#netstat">5. netstat and ss</a>
+    <a href="#arproute">6. arp, route, getmac, hostname</a>
+    <a href="#porttest">7. Test the port and the app: Test-NetConnection, nc, telnet, curl</a>
+    <a href="#slow">8. "The site is slow": curl timings</a>
+    <a href="#capture">9. tcpdump and Wireshark</a>
+    <a href="#playbook">10. Troubleshooting playbook</a>
+    <a href="#comparison">11. Windows vs Linux cheat sheet</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 8 · Performance &amp; Practical</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 42: Practical Network Commands</h1>
+      <p class="oneliner">In one line: a handful of commands let you <b>test each part of a network path</b> instead of guessing: <code>ipconfig</code> / <code>ip a</code> (my own settings), <code>ping</code> and <code>tracert</code> / <code>traceroute</code> (reachability and the route), <code>nslookup</code> / <code>dig</code> (DNS), <code>netstat</code> / <code>ss</code> (ports and connections), <code>arp</code> and <code>route</code> (neighbours and routes), and <code>Test-NetConnection</code>, <code>nc</code> and <code>curl</code> (the port and the app). Run them <b>from near to far</b> and stop at the first one that fails.</p>
+      <p style="color:var(--muted)">Recap: you have already met most of these tools, one at a time. Lesson 7 placed tools on the TCP/IP layers, Lesson 9 showed <code>ipconfig</code>, Lesson 13 <code>arp -a</code>, Lesson 15 <code>netstat -ano</code> for "port already in use", Lesson 22 <code>route print</code> / <code>ip route</code>, and Lesson 24 explained <code>ping</code> and <code>tracert</code> in depth. This lesson is the <b>hands-on cheat sheet</b>: what each command answers, the Windows and Linux forms, the options worth knowing, how to read real output, and a <b>playbook</b> for the common "it's not working" cases.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is Ping?" (Guru99 Q60, Edureka Q37, lets-code) · "What is a ping command and its usage?" (Unstop Q29) · "A Server Can't Reach the Internet. Walk me Through your Troubleshooting." (Tecmint Q20) · "A user cannot access the internet. How would you troubleshoot the issue?" (computernetworkingnotes fresher Q46) · "What are Ipconfig and Ifconfig?" (SoftwareTestingHelp Q22) · "What is ipconfig?" (Guru99 Q70, lets-code) · "What is the difference between ipconfig and ifconfig?" (lets-code) · "What is netstat?" (Guru99 Q55, lets-code) · "What is tracert?" (Guru99 Q43, lets-code) · "A user can reach a remote IP address but cannot open a website by name. What would you check?" (computernetworkingnotes fresher Q48, basic Q48) · "How would you diagnose a DNS problem?" (computernetworkingnotes Top-100 Q98) · "What tools would you use to debug "site is slow"?" (underratedcoder Q28) · "How do you check open ports in Linux?" (Tecmint, network-ports article) · "Which commands should a fresher know for basic network troubleshooting?" (computernetworkingnotes fresher Q49).</div>
+      <div class="explain" style="margin-top:10px"><b>📊 How important is this lesson? (honest answer)</b><ul>
+        <li><b>Command questions are common on general fresher lists</b>: "what is ping" on 8 of the sites we opened, the "can't reach the internet" walk-through on 7 lists (5 sites), "ipconfig / ifconfig" on 6 sites, "netstat" on 5, "tracert" on 4. That is why ipconfig, ping and the playbook are 🔴.</li>
+        <li><b>None of the company pages we opened</b> (Capgemini, Deloitte and Cognizant GenC on placementpreparation.io; TCS and Wipro on heynatively; PrepInsta's TCS and Infosys sections) asks a command question. Expect them as <b>practical follow-ups</b> ("how would you check that?") and in support, cloud and DevOps roles, not as the main CN question.</li>
+        <li>Bank IT-officer practice sets ask one-line facts such as "Which protocol does ping use?". We found no GATE question about these commands except traceroute (Lesson 24).</li>
+      </ul></div>
+      <p class="sub">⚠️ <b>About the output on this page:</b> it is <b>real</b>, from a Windows 11 PC and from Ubuntu 26.04 running in WSL2 on the same PC (29 Dec 2026). To protect privacy, <b>MAC addresses, the PC's public IPv6 address, its name and the ISP's router addresses were replaced</b> with placeholders or documentation addresses, and every replaced line is labelled. 192.168.76.x is the PC's private network behind a phone hotspot; example.com, 8.8.8.8 and Google's routers are public servers.</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="toolbox">
+      <h2>1. Which command tests which part of the path? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="toolbox"></div>
+      <p class="sub"><b>Why learn commands at all?</b> "The internet is down" can mean a dozen different failures: no IP address, a dead Wi-Fi link, an ISP problem, a broken DNS server, a stopped service or a blocked port. Each command below tests <b>one part</b> of the path, so you can find the broken part in a few minutes instead of guessing.</p>
+      <table>
+        <tr><th>Part of the path</th><th>Question</th><th>Windows</th><th>Linux / macOS</th></tr>
+        <tr><td>1. Your own PC</td><td>What are my IP, mask, gateway, DNS servers, MAC?</td><td><code>ipconfig</code>, <code>ipconfig /all</code>, <code>hostname</code>, <code>getmac</code></td><td><code>ip a</code>, <code>ip route</code> (older: <code>ifconfig</code>), <code>hostname</code></td></tr>
+        <tr><td>2. The local link</td><td>Can I reach my gateway? Which MAC did I learn for each local IP?</td><td><code>ping &lt;gateway&gt;</code>, <code>arp -a</code></td><td><code>ping -c 4 &lt;gateway&gt;</code>, <code>ip neigh</code> (older: <code>arp</code>)</td></tr>
+        <tr><td>3. Routers beyond</td><td>Can I reach the internet? Which route? Where is the loss?</td><td><code>ping 8.8.8.8</code>, <code>tracert</code>, <code>pathping</code>, <code>route print</code></td><td><code>ping</code>, <code>traceroute</code>, <code>mtr</code>, <code>ip route</code></td></tr>
+        <tr><td>4. Names (DNS)</td><td>Does this name turn into the right IP?</td><td><code>nslookup</code>, <code>Resolve-DnsName</code></td><td><code>dig</code>, <code>nslookup</code>, <code>host</code></td></tr>
+        <tr><td>5. The server's port</td><td>Is anything answering on port 443 (or 22, 3306…)?</td><td><code>Test-NetConnection host -Port 443</code>, <code>telnet host 443</code></td><td><code>nc -zv host 443</code></td></tr>
+        <tr><td>6. The app</td><td>Does the website / API answer correctly, and how fast?</td><td><code>curl -I</code>, <code>curl -v</code>, browser DevTools</td><td><code>curl</code>, <code>wget</code></td></tr>
+        <tr><td>On the server</td><td>Which ports are listening, and which program owns them?</td><td><code>netstat -ano</code></td><td><code>ss -tulpn</code> (older: <code>netstat</code>), <code>lsof -i</code></td></tr>
+      </table>
+      <div class="explain"><p><b>Layer view (Lesson 7):</b> ipconfig, arp → link and network settings · ping, tracert, route → network layer (ICMP, IP routing) · netstat, ss, Test-NetConnection, nc → transport layer (TCP/UDP ports) · nslookup, dig, curl, wget → application layer (DNS, HTTP).</p></div>
+    </section>
+
+    <section class="block" id="ipconfig">
+      <h2>2. ipconfig (Windows), ifconfig and ip a (Linux) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="ipconfig"></div>
+      <p><b>ipconfig</b> = "IP configuration". Microsoft: it "displays all current TCP/IP network configuration values and refreshes Dynamic Host Configuration Protocol (DHCP) and Domain Name System (DNS) settings". Without options it shows the IPv4 and IPv6 addresses, subnet mask and default gateway of each adapter.</p>
+      <pre>
+C:\&gt; ipconfig                                            (real, Wi-Fi part only)
+Wireless LAN adapter Wi-Fi:
+   Connection-specific DNS Suffix  . :
+   IPv6 Address. . . . . . . . . . . : 2001:db8::10                 ← public IPv6, replaced
+   Temporary IPv6 Address. . . . . . : 2001:db8::11                 ← replaced
+   Link-local IPv6 Address . . . . . : fe80::4c70:bda4:1c9b:c190%7
+   IPv4 Address. . . . . . . . . . . : 192.168.76.41
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : fe80::a8bb:ccff:fedd:ee01%7  ← replaced
+                                       192.168.76.135</pre>
+      <table>
+        <tr><th>Option</th><th>What it does (Microsoft's ipconfig reference)</th><th>When you use it</th></tr>
+        <tr><td><code>ipconfig</code></td><td>IP address, subnet mask, default gateway per adapter</td><td>First check: do I have an address and a gateway?</td></tr>
+        <tr><td><code>/all</code></td><td>"the full TCP/IP configuration for all adapters": MAC (Physical Address), DHCP on/off, DHCP server, lease times, DNS servers</td><td>Which DNS server am I using? Did DHCP give me this address? What is my MAC?</td></tr>
+        <tr><td><code>/release</code></td><td>Sends a DHCP RELEASE and discards the IP configuration of DHCP adapters</td><td>Together with <code>/renew</code> to get a fresh address. ⚠️ Your connection drops; never do it over a remote session</td></tr>
+        <tr><td><code>/renew</code></td><td>Renews the DHCP configuration</td><td>169.254.x.x address, wrong network, after a router change (DHCP: Lesson 30)</td></tr>
+        <tr><td><code>/displaydns</code></td><td>Shows the DNS client resolver cache</td><td>What answer did my PC save for this name?</td></tr>
+        <tr><td><code>/flushdns</code></td><td>"Flushes and resets the contents of the DNS client resolver cache"</td><td>A site moved to a new IP but your PC still uses the old one</td></tr>
+      </table>
+      <pre>
+C:\&gt; ipconfig /all                                    (real, Wi-Fi part, trimmed)
+   Host Name . . . . . . . . . . . . : MY-LAPTOP                  ← PC name, replaced
+   Description . . . . . . . . . . . : (Wi-Fi 6 adapter model)    ← removed
+   Physical Address. . . . . . . . . : AA-BB-CC-DD-EE-FF          ← MAC, replaced
+   DHCP Enabled. . . . . . . . . . . : Yes
+   IPv4 Address. . . . . . . . . . . : 192.168.76.41(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Lease Obtained. . . . . . . . . . : 29 December 2026 10:12:38
+   Lease Expires . . . . . . . . . . : 29 December 2026 12:13:05
+   Default Gateway . . . . . . . . . : 192.168.76.135
+   DHCP Server . . . . . . . . . . . : 192.168.76.135
+   DNS Servers . . . . . . . . . . . : 192.168.76.135
+                                       2001:db8::1                ← replaced</pre>
+      <p class="sub">Here the phone hotspot is the gateway, the DHCP server <b>and</b> the DNS server: the same address appears three times. On this Windows 11 PC, <code>ipconfig /flushdns</code> and <code>/displaydns</code> in a normal window printed <code>The requested operation requires elevation.</code>, so open the terminal <b>as Administrator</b> if you see that. (Microsoft's reference page does not mention needing admin rights.)</p>
+      <h3>Linux: ip a, ip route (and the older ifconfig)</h3>
+      <pre>
+$ ip a                                  (real, Ubuntu 26.04 in WSL2, trimmed)
+1: lo: &lt;LOOPBACK,UP,LOWER_UP&gt; mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1410 qdisc mq state UP group default qlen 1000
+    link/ether aa:bb:cc:dd:ee:02 brd ff:ff:ff:ff:ff:ff                       ← MAC, replaced
+    inet 172.17.103.117/20 brd 172.17.111.255 scope global eth0
+    inet6 fe80::a8bb:ccff:fedd:ee02/64 scope link proto kernel_ll            ← replaced
+
+$ ip route
+default via 172.17.96.1 dev eth0 proto kernel
+172.17.96.0/20 dev eth0 proto kernel scope link src 172.17.103.117
+
+$ ifconfig
+ifconfig: command not found</pre>
+      <ul>
+        <li><b><code>ip a</code></b> is short for <code>ip address</code> (the <code>ip</code> man page: "address can be abbreviated as addr or just a"). Read: interface name (<code>eth0</code>), <code>state UP</code>, the MAC after <code>link/ether</code>, the IPv4 address with its <b>prefix length</b> after <code>inet</code> (/20 = mask 255.255.240.0, Lesson 11).</li>
+        <li><b><code>ip route</code></b> shows the routing table; the <code>default via …</code> line is the <b>default gateway</b> (Lesson 22). <code>ip neigh</code> shows the ARP table (section 6).</li>
+        <li><b><code>ifconfig</code></b> ("interface configuration") is the older Linux/macOS command from the <b>net-tools</b> package. Red Hat: "ifconfig has been officially deprecated for the ip suite". On the Ubuntu used here, <code>ifconfig</code>, <code>netstat</code>, <code>arp</code> and <code>route</code> were <b>not installed</b>, while <code>ip</code> and <code>ss</code> were. macOS still uses <code>ifconfig</code>.</li>
+      </ul>
+      <div class="explain"><p><b>Interview answer:</b> "ipconfig is the Windows command that shows (and refreshes) the IP configuration: address, mask, gateway, and with /all the MAC, DHCP and DNS servers. ifconfig is the older equivalent on Linux, Unix and macOS; on modern Linux we use <code>ip a</code> and <code>ip route</code> instead."</p></div>
+    </section>
+
+    <section class="block" id="ping">
+      <h2>3. ping, tracert / traceroute, pathping: quick reference <span class="pill must">🔴 (details in Lesson 24)</span></h2>
+      <p>How they work (ICMP echo, TTL, time exceeded) and how to read every error message is in <a href="../24-icmp-ping-traceroute/">Lesson 24</a>. Here are only the forms and options you type.</p>
+      <table>
+        <tr><th></th><th>Windows</th><th>Linux / macOS</th></tr>
+        <tr><td>Basic</td><td><code>ping 8.8.8.8</code> (4 echo requests, 32 bytes, 4 s timeout: Microsoft defaults)</td><td><code>ping 8.8.8.8</code> runs until <b>Ctrl+C</b>; 56 data bytes</td></tr>
+        <tr><td>Count</td><td><code>ping -n 10 host</code></td><td><code>ping -c 10 host</code></td></tr>
+        <tr><td>Non-stop</td><td><code>ping -t host</code> (Ctrl+C to stop)</td><td>default</td></tr>
+        <tr><td>Force IPv4 / IPv6</td><td><code>-4</code> / <code>-6</code></td><td><code>-4</code> / <code>-6</code></td></tr>
+        <tr><td>Route</td><td><code>tracert -d host</code> (<code>-d</code> = no router names, faster)</td><td><code>traceroute -n host</code> (<code>-n</code> = numeric)</td></tr>
+        <tr><td>Route + loss per hop</td><td><code>pathping -n host</code></td><td><code>mtr host</code> (Tecmint Q20)</td></tr>
+      </table>
+      <pre>
+$ ping -c 3 8.8.8.8                       (real, Ubuntu in WSL2)
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=112 time=40.4 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=112 time=37.6 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=112 time=48.7 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2003ms
+rtt min/avg/max/mdev = 37.620/42.232/48.690/4.703 ms</pre>
+      <p class="sub">Linux's "56(84) bytes": 56 data bytes + 8-byte ICMP header + 20-byte IP header = 84. The man page: "The default is 56, which translates into 64 ICMP data bytes when combined with the 8 bytes of ICMP header data."</p>
+      <h3>pathping 🟢: tracert + ping statistics for every hop</h3>
+      <p>Microsoft: pathping "sends multiple echo Request messages to each router between a source and destination, over a period of time, and then computes results based on the packets returned from each router". So it shows <b>where loss starts</b>. Defaults: 100 queries per hop (<code>/q</code>), 250 ms between pings (<code>/p</code>), so it takes minutes. This real run used 20 queries:</p>
+      <pre>
+C:\&gt; pathping -n -4 -q 20 8.8.8.8               (real; hops 7–9 = ISP routers, replaced)
+Tracing route to 8.8.8.8 over a maximum of 30 hops
+  0  192.168.76.41
+  1  192.168.76.135
+  …  (hops 2–6: private addresses inside the mobile carrier's network)
+  7  203.0.113.218        ← replaced
+  8  203.0.113.217        ← replaced
+  9  198.51.100.216       ← replaced
+ 10  173.194.125.54
+ 11  192.178.110.127
+ 12  209.85.250.139
+ 13  8.8.8.8
+
+Computing statistics for 65 seconds...
+            Source to Here   This Node/Link
+Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address
+  0                                           192.168.76.41
+                                0/  20 =  0%   |
+  1    8ms     0/  20 =  0%     0/  20 =  0%  192.168.76.135
+  …
+ 13   73ms     0/  20 =  0%     0/  20 =  0%  8.8.8.8
+Trace complete.</pre>
+      <ul>
+        <li><b>65 seconds</b> = 13 hops × 20 queries × 0.25 s. Microsoft's own example (5 hops, 100 queries) says 125 seconds = 5 × 100 × 0.25.</li>
+        <li>Read the <b>This Node/Link</b> column. Microsoft's example: loss on a <b>link</b> line (the <code>|</code> rows) means that link is congested and is losing forwarded packets. Loss on a <b>router's own row</b> only means it drops pings addressed to itself: "this loss doesn't affect their ability to forward traffic that isn't addressed to them."</li>
+        <li>This run had 0% loss everywhere, so the path was healthy.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="dns">
+      <h2>4. nslookup, dig, Resolve-DnsName: test DNS <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="dns"></div>
+      <p><b>nslookup</b> ("name server lookup") sends a DNS question straight to a DNS server and prints the answer. Microsoft: it "displays information that you can use to diagnose Domain Name System (DNS) infrastructure". It is on Windows, Linux and macOS. How DNS itself works (resolvers, records, TTL) is <a href="../29-dns/">Lesson 29</a>.</p>
+      <pre>
+C:\&gt; nslookup example.com                              (real)
+Server:  UnKnown
+Address:  192.168.76.135
+
+Non-authoritative answer:
+Name:    example.com
+Addresses:  2606:4700:90d5:72db:f2c5:56d:ef6b:ff98
+          104.20.23.154
+          172.66.147.243
+
+C:\&gt; nslookup example.com 8.8.8.8                      (real: ask a chosen server)
+Server:  dns.google
+Address:  8.8.8.8
+Non-authoritative answer:
+Name:    example.com
+Addresses:  2606:4700:90c5:72db:f243:0:ef6b:ff98
+          172.66.147.243
+          104.20.23.154
+
+C:\&gt; nslookup -type=MX gmail.com                       (real, first 2 of 5 lines)
+gmail.com   MX preference = 10, mail exchanger = alt1.gmail-smtp-in.l.google.com
+gmail.com   MX preference = 20, mail exchanger = alt2.gmail-smtp-in.l.google.com
+
+C:\&gt; nslookup no-such-host-xyz.invalid                 (real)
+*** UnKnown can't find no-such-host-xyz.invalid: Non-existent domain</pre>
+      <p class="sub">nslookup prints the "Non-authoritative answer:" line on its error stream (it disappeared when we ran <code>nslookup example.com 2&gt;$null</code>), so in a captured file it came out first. Here it is shown in the usual console order.</p>
+      <table>
+        <tr><th>Line</th><th>Meaning</th></tr>
+        <tr><td><code>Server:</code> / <code>Address:</code></td><td>The DNS server that answered (by default the one from <code>ipconfig /all</code>). <b>"UnKnown"</b> only means nslookup could not find a <b>name</b> for that server's own IP (no reverse record). The phone hotspot has none; 8.8.8.8 has one (<code>dns.google</code>). It is harmless.</td></tr>
+        <tr><td><code>Non-authoritative answer</code></td><td>The answer came from a resolver (often from its cache), not from the domain's own (authoritative) server. Normal (Lesson 29).</td></tr>
+        <tr><td><code>Addresses:</code></td><td>The IPv6 (AAAA) and IPv4 (A) records. A big site can return several.</td></tr>
+        <tr><td><code>Non-existent domain</code></td><td>The name does not exist in DNS. Check the spelling, or the domain's records.</td></tr>
+        <tr><td><code>timed out</code> / <code>No response from server</code></td><td>Microsoft: the server "didn't respond", or "No DNS name server is running on the server computer" → the DNS server itself is the problem; try another one.</td></tr>
+      </table>
+      <table>
+        <tr><th>Task</th><th>Windows</th><th>Linux / macOS (dig)</th><th>PowerShell</th></tr>
+        <tr><td>Look up a name</td><td><code>nslookup example.com</code></td><td><code>dig example.com</code> (<code>+short</code> = only the answer)</td><td><code>Resolve-DnsName example.com</code></td></tr>
+        <tr><td>Ask a chosen server</td><td><code>nslookup example.com 8.8.8.8</code></td><td><code>dig @8.8.8.8 example.com</code></td><td><code>-Server 8.8.8.8</code></td></tr>
+        <tr><td>Choose a record type</td><td><code>nslookup -type=MX gmail.com</code></td><td><code>dig gmail.com MX</code></td><td><code>-Type MX</code></td></tr>
+        <tr><td>Reverse lookup (IP → name)</td><td><code>nslookup 8.8.8.8</code></td><td><code>dig -x 8.8.8.8</code></td><td><code>Resolve-DnsName 8.8.8.8</code></td></tr>
+      </table>
+      <pre>
+PS&gt; Resolve-DnsName example.com -Type A                (real)
+Name                                           Type   TTL   Section    IPAddress
+----                                           ----   ---   -------    ---------
+example.com                                    A      221   Answer     104.20.23.154
+example.com                                    A      221   Answer     172.66.147.243</pre>
+      <ul>
+        <li><b>dig</b> (Domain Information Groper; man page: "a flexible tool for interrogating DNS name servers") is what Linux engineers use. With no server given it uses the servers in <code>/etc/resolv.conf</code>; with no type it asks for an <b>A</b> record. dig was not installed on the Ubuntu used here (package <code>bind9-dnsutils</code>), so no dig output is shown.</li>
+        <li><b>Resolve-DnsName</b>: Microsoft says it "is functionally similar to the nslookup tool". It also shows each record's <b>TTL</b> (here 221 seconds; TTL is explained in Lesson 29).</li>
+        <li>🎯 Classic MCQ: "Which utility resolves an IP address from a host name?" → <b>nslookup</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="netstat">
+      <h2>5. netstat and ss: ports and connections <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="netstat"></div>
+      <p><b>netstat</b> ("network statistics"). Microsoft: it "displays active TCP connections, ports on which the computer is listening, Ethernet statistics, the IP routing table, IPv4 statistics … and IPv6 statistics". It is how you answer "which program is using port 3000?" and "is my server really listening?". Ports and sockets are Lesson 15.</p>
+      <table>
+        <tr><th>Option (Windows)</th><th>Meaning</th></tr>
+        <tr><td><code>-a</code></td><td>All connections <b>and</b> listening ports</td></tr>
+        <tr><td><code>-n</code></td><td>Numbers only (no name lookups, faster)</td></tr>
+        <tr><td><code>-o</code></td><td>Add the <b>PID</b> (process ID) of each connection</td></tr>
+        <tr><td><code>-b</code></td><td>Show the program name (needs Administrator)</td></tr>
+        <tr><td><code>-r</code></td><td>Routing table: "equivalent to the route print command"</td></tr>
+        <tr><td><code>-s</code> / <code>-e</code></td><td>Statistics per protocol / Ethernet byte and packet counts</td></tr>
+      </table>
+      <p><b>Real run:</b> a small Node.js test server on port 3000, one client kept connected, and two quick <code>curl</code> requests:</p>
+      <pre>
+C:\&gt; netstat -ano | findstr :3000
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       26060
+  TCP    127.0.0.1:3000         127.0.0.1:64174        ESTABLISHED     26060
+  TCP    127.0.0.1:64174        127.0.0.1:3000         ESTABLISHED     26060
+  TCP    127.0.0.1:64177        127.0.0.1:3000         TIME_WAIT       0
+  TCP    127.0.0.1:64179        127.0.0.1:3000         TIME_WAIT       0
+
+C:\&gt; tasklist /FI "PID eq 26060"
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+node.exe                     26060 Console                    1     61,280 K</pre>
+      <table>
+        <tr><th>Column / state</th><th>How to read it</th></tr>
+        <tr><td>Local Address</td><td>This PC's IP:port. <code>0.0.0.0:3000</code> = listening on <b>every</b> address of the PC; <code>127.0.0.1</code> = only this PC can connect (Lesson 15)</td></tr>
+        <tr><td>Foreign Address</td><td>The other end's IP:port. <code>0.0.0.0:0</code> on a listening line = nobody yet</td></tr>
+        <tr><td><code>LISTENING</code></td><td>A server is waiting for connections on that port</td></tr>
+        <tr><td><code>ESTABLISHED</code></td><td>A live connection. The client was on the same PC, so <b>both ends</b> appear</td></tr>
+        <tr><td><code>TIME_WAIT</code></td><td>Closed; the side that closed first waits a short time (Lesson 26). PID 0 = no program owns it any more</td></tr>
+        <tr><td>PID</td><td>Feed it to <code>tasklist</code> (or Task Manager) to get the program; stop it with <code>taskkill /PID 26060 /F</code> (Lesson 15)</td></tr>
+      </table>
+      <h3>Linux: ss (and the older netstat)</h3>
+      <pre>
+$ ss -tlnp                                   (real, Ubuntu in WSL2, python3 test server, trimmed)
+State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096    127.0.0.53%lo:53         0.0.0.0:*
+LISTEN 0      5             0.0.0.0:8000       0.0.0.0:*    users:(("python3",pid=439,fd=3))
+
+$ ss -tan | grep 8000                        (after one curl request)
+LISTEN    0      5             0.0.0.0:8000         0.0.0.0:*
+TIME-WAIT 0      0           127.0.0.1:52360      127.0.0.1:8000</pre>
+      <ul>
+        <li><b>ss</b> ("socket statistics"; man page: "ss is used to dump socket statistics"). The netstat man page itself says: "This program is mostly obsolete. Replacement for netstat is ss."</li>
+        <li><b><code>ss -tulpn</code></b> is the open-ports command Tecmint gives: <b>t</b> TCP, <b>u</b> UDP, <b>l</b> listening only, <b>p</b> process, <b>n</b> numeric. Without <code>sudo</code>, the process column is filled only for <b>your own</b> programs: the DNS listener on port 53 above belongs to the system, so its process is blank.</li>
+        <li>Also: <code>lsof -i :3000</code> (Linux/macOS) and, in PowerShell, <code>Get-NetTCPConnection -LocalPort 3000</code> (its <code>OwningProcess</code> column is the PID).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="arproute">
+      <h2>6. arp, route, getmac, hostname <span class="pill imp">🟡 Know what each shows</span></h2>
+      <pre>
+C:\&gt; arp -a                                   (real, Wi-Fi interface)
+Interface: 192.168.76.41 --- 0x7
+  Internet Address      Physical Address      Type
+  192.168.76.135        aa-bb-cc-dd-ee-01     dynamic     ← gateway's MAC, replaced
+  192.168.76.255        ff-ff-ff-ff-ff-ff     static
+  224.0.0.22            01-00-5e-00-00-16     static
+  224.0.0.251           01-00-5e-00-00-fb     static
+  239.255.255.250       01-00-5e-7f-ff-fa     static
+  255.255.255.255       ff-ff-ff-ff-ff-ff     static</pre>
+      <ul>
+        <li><b><code>arp -a</code></b> shows the <b>ARP cache</b>: IP → MAC entries the PC has learned (ARP itself: Lesson 13). <b>dynamic</b> = learned by ARP and will expire; <b>static</b> = fixed. Here the only real neighbour is the gateway; <code>ff-ff-ff-ff-ff-ff</code> is the broadcast MAC and <code>01-00-5e-…</code> are multicast MACs.</li>
+        <li>Microsoft's options: <code>-a</code> show, <code>-d</code> delete an entry ("Use * as a wildcard to delete all entries"), <code>-s</code> add a static entry. Linux: <code>ip neigh</code> (states such as REACHABLE, STALE, FAILED).</li>
+        <li>Use it when: the gateway does not answer ping (is there an entry for it at all?), or to spot <b>ARP spoofing</b>: two different IPs with the same MAC (Lesson 13).</li>
+      </ul>
+      <pre>
+C:\&gt; route print -4                           (real, IPv4 table, trimmed)
+IPv4 Route Table
+===========================================================================
+Active Routes:
+Network Destination        Netmask          Gateway       Interface  Metric
+          0.0.0.0          0.0.0.0   192.168.76.135    192.168.76.41     55
+        127.0.0.0        255.0.0.0         On-link         127.0.0.1    331
+     192.168.76.0    255.255.255.0         On-link     192.168.76.41    311
+    192.168.76.41  255.255.255.255         On-link     192.168.76.41    311
+  …
+Persistent Routes:
+  None</pre>
+      <ul>
+        <li><b><code>route print</code></b> (= <code>netstat -r</code>) shows the PC's <b>routing table</b>. <code>0.0.0.0 / 0.0.0.0</code> is the <b>default route</b> → gateway 192.168.76.135 (Lesson 22). <b>On-link</b> = reachable directly on the local network, no router needed.</li>
+        <li><code>route add 10.41.0.0 mask 255.255.0.0 10.27.0.1</code> adds a route (Microsoft's example); <code>-p</code> makes it <b>persistent</b> (survives a restart). Linux: <code>ip route</code>, <code>ip route add …</code>; older <code>route -n</code>.</li>
+        <li><b><code>getmac</code></b> (Windows) lists the MAC address of every adapter (<code>getmac /v</code> adds the connection and adapter names). <b><code>hostname</code></b> prints the computer's name (Windows and Linux; <code>hostname -I</code> on Linux prints its IP addresses).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="porttest">
+      <h2>7. Test the port and the app: Test-NetConnection, nc, telnet, curl, wget <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="porttest"></div>
+      <p class="sub"><b>Why:</b> ping uses ICMP, which has no ports (Lesson 24), and many firewalls block it. A server can answer ping while its website is down, or ignore ping while its website works. So test the <b>TCP port</b> the app uses, then the <b>app</b> itself.</p>
+      <pre>
+PS&gt; Test-NetConnection example.com -Port 443          (real)
+ComputerName     : example.com
+RemoteAddress    : 2606:4700:90d5:72db:f243:56e:ef6b:ff98
+RemotePort       : 443
+InterfaceAlias   : Wi-Fi
+SourceAddress    : 2001:db8::11                       ← public IPv6, replaced
+TcpTestSucceeded : True
+
+PS&gt; Test-NetConnection example.com -Port 23           (real; took about 64 seconds)
+WARNING: TCP connect to (104.20.23.154 : 23) failed   (one warning per address tried)
+ComputerName           : example.com
+RemotePort             : 23
+PingSucceeded          : True
+PingReplyDetails (RTT) : 43 ms
+TcpTestSucceeded       : False</pre>
+      <ul>
+        <li><b>Test-NetConnection</b> (PowerShell) "supports ping test, TCP test, route tracing, and route selection diagnostics" (Microsoft). With <code>-Port</code> it tries a real TCP connection. The second run is the classic case: <b>host up</b> (ping works), <b>port closed or filtered</b>. With <code>-TraceRoute</code> it runs a tracert.</li>
+        <li><b>nc</b> (netcat; man page: "arbitrary TCP and UDP connections and listens"). <code>-z</code> "Only scan for listening daemons, without sending any data to them", <code>-v</code> verbose, <code>-u</code> UDP.</li>
+      </ul>
+      <pre>
+$ nc -zv example.com 443                              (real, Ubuntu in WSL2)
+Connection to example.com (104.20.23.154) 443 port [tcp/https] succeeded!
+$ nc -zv -w 5 example.com 23
+nc: connect to example.com (104.20.23.154) port 23 (tcp) timed out: Operation now in progress</pre>
+      <ul>
+        <li><b>telnet host port</b> is the old way to test a port: if the screen clears or connects, the port is open. On Windows the client must be installed first (Microsoft: "You must install the telnet client software before you can run this command"); it was not installed on this PC. Telnet itself (port 23) sends everything in <b>plain text</b>, so SSH replaced it for remote login (Lesson 34).</li>
+        <li><b>timed out vs refused:</b> "timed out" = no answer at all (a firewall silently dropped it, or the host is unreachable). "Connection refused" = the host answered with a TCP reset because <b>nothing listens</b> on that port (Lesson 26).</li>
+      </ul>
+      <h3>curl: talk to the app</h3>
+      <p><b>curl</b> (man page: "a tool for transferring data from or to a server using URLs") sends real HTTP requests. It is built into Windows 10 and 11 (<code>curl.exe</code>), Linux and macOS. ⚠️ In old <b>Windows PowerShell 5.1</b>, <code>curl</code> is an alias for <code>Invoke-WebRequest</code>; type <code>curl.exe</code> there (Microsoft; PowerShell 7 has no such alias).</p>
+      <pre>
+C:\&gt; curl -I https://example.com                     (real; one CDN line removed)
+HTTP/1.1 200 OK
+Date: Tue, 29 Dec 2026 05:46:04 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+Server: cloudflare
+cf-cache-status: HIT
+alt-svc: h3=":443"; ma=86400
+
+C:\&gt; curl -v -s -o NUL https://example.com          (real, trimmed)
+*   Trying 104.20.23.154:443...
+* Established connection to example.com (104.20.23.154 port 443) from 192.168.76.41 port 64080
+&gt; GET / HTTP/1.1
+&gt; Host: example.com
+&gt; User-Agent: curl/8.23.0
+&lt; HTTP/1.1 200 OK
+&lt; Server: cloudflare</pre>
+      <table>
+        <tr><th>Option</th><th>Meaning (curl man page)</th></tr>
+        <tr><td><code>-I</code></td><td>"Fetch the headers only" (a HEAD request): status code + headers</td></tr>
+        <tr><td><code>-v</code></td><td>Verbose: the IP tried, the connection, TLS, <code>&gt;</code> request lines and <code>&lt;</code> response lines</td></tr>
+        <tr><td><code>-L</code></td><td>Follow redirects (3xx + Location header)</td></tr>
+        <tr><td><code>-o file</code> / <code>-s</code></td><td>Save the body to a file / silent mode</td></tr>
+        <tr><td><code>-X POST -H "…" -d '…'</code></td><td>Choose the method, add a header, send data: testing a REST API (Lesson 35)</td></tr>
+        <tr><td><code>-w "…"</code></td><td>Print timings and the status code after the transfer (section 8)</td></tr>
+      </table>
+      <p class="sub"><b>wget</b> ("a free utility for non-interactive download of files from the Web") is the Linux download tool. <code>wget --spider -S URL</code> only checks that the page exists and prints the server's headers. Status codes (200, 301, 404, 500…) are <a href="../31-http/">Lesson 31</a>.</p>
+    </section>
+
+    <section class="block" id="slow">
+      <h2>8. "The site is slow": split the wait with curl timings <span class="pill imp">🟡 Asked as a scenario</span></h2>
+      <div data-scene="slow"></div>
+      <p>underratedcoder's answer to "What tools would you use to debug 'site is slow'?" starts with: "Split the wait before you guess. dig shows DNS. curl with timing shows TCP, TLS, and time to first byte. The browser waterfall shows which request is slow. ping and traceroute show loss or a bad hop."</p>
+      <pre>
+C:\&gt; curl -s -o NUL -w "dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s first_byte=%{time_starttransfer}s total=%{time_total}s code=%{http_code}\n" https://example.com
+dns=0.007258s connect=0.036262s tls=0.086646s first_byte=0.133408s total=0.133540s code=200      (real)</pre>
+      <table>
+        <tr><th>Variable</th><th>curl man page: "the time, in seconds, it took from the start until…"</th><th>This run</th><th>Stage alone</th></tr>
+        <tr><td><code>time_namelookup</code></td><td>"…the name resolving was completed"</td><td>7 ms</td><td>DNS: 7 ms</td></tr>
+        <tr><td><code>time_connect</code></td><td>"…the TCP connect to the remote host (or proxy) was completed"</td><td>36 ms</td><td>TCP handshake: 29 ms</td></tr>
+        <tr><td><code>time_appconnect</code></td><td>"…the SSL/SSH/etc connect/handshake to the remote host was completed"</td><td>87 ms</td><td>TLS: 50 ms</td></tr>
+        <tr><td><code>time_starttransfer</code></td><td>"…the first byte was received"</td><td>133 ms</td><td>Server wait: 47 ms</td></tr>
+        <tr><td><code>time_total</code></td><td>"The total time, in seconds, that the full operation lasted"</td><td>134 ms</td><td>Download: &lt; 1 ms</td></tr>
+      </table>
+      <ul>
+        <li>The numbers are <b>cumulative</b>: subtract the previous one to get each stage (36 − 7 = 29 ms for the TCP handshake, which is about one round trip: Lesson 26).</li>
+        <li><b>The biggest stage tells you where to look:</b> DNS → the DNS server (nslookup, try another); connect → network delay or loss (ping, pathping); TLS → handshake to a far server (<a href="../32-https-tls/">Lesson 32</a>); first byte → the <b>server, app or database</b>; download → bandwidth or a huge response (<a href="../40-bandwidth-latency/">Lesson 40</a>).</li>
+        <li>underratedcoder's follow-up: "TTFB is two seconds and download is fast. Where do you look?" → "On the server. The bytes are fine. The app, a lock, or the database is late before the first byte." (TTFB = time to first byte.)</li>
+        <li>In the browser, <b>DevTools → Network</b> shows the same stages for every request as a "waterfall".</li>
+      </ul>
+      <div class="explain"><p>computernetworkingnotes adds the other half for a <b>slow network</b> (not one site): "Start by identifying the affected users, applications, and time periods", compare with a device that works, and check link speed, Wi-Fi quality, congestion, latency and packet loss before blaming the network.</p></div>
+    </section>
+
+    <section class="block" id="capture">
+      <h2>9. tcpdump and Wireshark: see the packets <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li>A <b>packet sniffer</b> captures the actual packets on an interface. computernetworkingnotes (Top-100 Q57): "Tools such as Wireshark help diagnose protocol errors, retransmissions, and connectivity problems", and "Capture traffic only where authorized."</li>
+        <li><b>tcpdump</b> (Linux/macOS, command line). Man page: it "prints out a description of the contents of packets on a network interface". Useful options: <code>-i eth0</code> interface, <code>-n</code> no name lookups, <code>-c 10</code> stop after 10 packets, <code>-w file.pcap</code> save to a file. Example: <code>sudo tcpdump -i eth0 -n port 53</code> shows DNS packets. It usually needs admin rights.</li>
+        <li><b>Wireshark</b> ("the world's foremost network protocol analyzer") is the graphical tool: it decodes every layer of each packet, the same layers as Lesson 6. You can open a tcpdump <code>.pcap</code> file in it.</li>
+        <li>Interview level: know <b>what they are for</b> (see the handshake, retransmissions, DNS queries) and that capturing other people's traffic needs permission.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="playbook">
+      <h2>10. Troubleshooting playbook: symptom → commands in order <span class="pill must">🔴 Asked as a scenario</span></h2>
+      <div data-scene="playbook"></div>
+      <p class="sub">Order from Tecmint Q20 (link → address → gateway → 8.8.8.8 → DNS → path → service) and computernetworkingnotes (physical link, IP settings, gateway, remote IP, DNS separately; "Use results to isolate the failing layer rather than changing multiple settings at once"). Lesson 24's ladder is the ping-only version of the same idea.</p>
+      <h3>A. "No internet at all"</h3>
+      <table>
+        <tr><th>#</th><th>Run</th><th>Result → meaning</th></tr>
+        <tr><td>1</td><td><code>ipconfig</code> / <code>ip a</code>, <code>ip route</code></td><td>No IPv4, or <b>169.254.x.x</b> → DHCP failed (the PC gave itself a link-local address: Lessons 10, 30) → check Wi-Fi/cable, <code>ipconfig /release</code> + <code>/renew</code>. No default gateway → wrong settings</td></tr>
+        <tr><td>2</td><td><code>ping &lt;gateway&gt;</code></td><td>Fails → local problem: Wi-Fi, cable, router (<code>arp -a</code>: is the gateway there?)</td></tr>
+        <tr><td>3</td><td><code>ping 8.8.8.8</code></td><td>Gateway OK but this fails → beyond your router: ISP or routing → <code>tracert 8.8.8.8</code>, see the last hop that answers</td></tr>
+        <tr><td>4</td><td><code>nslookup google.com</code></td><td>8.8.8.8 works but the name fails → DNS (go to E)</td></tr>
+        <tr><td>5</td><td><code>Test-NetConnection site -Port 443</code> / <code>curl -I https://site</code></td><td>Fails → the service, its port, a proxy or a firewall</td></tr>
+      </table>
+      <h3>B. "One website does not open (others work)"</h3>
+      <table>
+        <tr><th>#</th><th>Run</th><th>Result → meaning</th></tr>
+        <tr><td>1</td><td><code>nslookup site</code></td><td>No address / Non-existent domain → DNS or a wrong name. An old IP after the site moved → <code>ipconfig /flushdns</code></td></tr>
+        <tr><td>2</td><td><code>Test-NetConnection site -Port 443</code> or <code>nc -zv site 443</code></td><td>False / timed out → port blocked (firewall, proxy) or the server is down</td></tr>
+        <tr><td>3</td><td><code>curl -I https://site</code> (or <code>-v</code>)</td><td>An HTTP status: 5xx = the site's own server error; 4xx = your request (Lesson 31). A TLS/certificate error → Lesson 32</td></tr>
+        <tr><td>4</td><td>Try another network / device</td><td>Works elsewhere → your network, proxy or DNS; fails everywhere → the site itself</td></tr>
+      </table>
+      <p class="sub">Don't start with <code>ping site</code> here: many sites block ICMP, so "Request timed out" proves nothing (Lesson 24).</p>
+      <h3>C. "The network / site is slow"</h3>
+      <table>
+        <tr><th>#</th><th>Run</th><th>Result → meaning</th></tr>
+        <tr><td>1</td><td>Ask: who, which apps, when?</td><td>One user or everyone? One site or all? Always or at peak time? (computernetworkingnotes Q50)</td></tr>
+        <tr><td>2</td><td><code>ping -n 20 &lt;gateway&gt;</code>, then <code>ping -n 20 8.8.8.8</code></td><td>High or very uneven times, or loss, already to the gateway → Wi-Fi / local congestion</td></tr>
+        <tr><td>3</td><td><code>pathping -n host</code> / <code>mtr host</code></td><td>The first hop where loss starts and continues to the end</td></tr>
+        <tr><td>4</td><td><code>curl -w …</code> timings, DevTools waterfall</td><td>Which stage is big: DNS, connect, TLS, server wait or download (section 8)</td></tr>
+      </table>
+      <h3>D. "Port already in use" / "connection refused"</h3>
+      <table>
+        <tr><th>#</th><th>Run</th><th>Result → meaning</th></tr>
+        <tr><td>1</td><td><code>netstat -ano | findstr :3000</code> / <code>ss -tlnp</code> / <code>lsof -i :3000</code></td><td>A LISTENING line → some program already holds the port; note the PID</td></tr>
+        <tr><td>2</td><td><code>tasklist /FI "PID eq &lt;pid&gt;"</code> / <code>ps -p &lt;pid&gt;</code></td><td>Which program → stop it (<code>taskkill /PID … /F</code>, <code>kill …</code>) or use another port (Lesson 15)</td></tr>
+        <tr><td>3</td><td>"Connection refused" from a client: run <code>ss -tlnp</code> / <code>netstat -ano</code> on the <b>server</b></td><td>No LISTENING line → the service is not running. Listening on <code>127.0.0.1</code> only → other machines can't reach it; bind to <code>0.0.0.0</code> (Lesson 15)</td></tr>
+      </table>
+      <h3>E. "DNS is failing" (IP works, names don't)</h3>
+      <table>
+        <tr><th>#</th><th>Run</th><th>Result → meaning</th></tr>
+        <tr><td>1</td><td><code>ipconfig /all</code></td><td>Which DNS servers am I using? Are they reachable (<code>ping</code> them)?</td></tr>
+        <tr><td>2</td><td><code>nslookup name</code>, then <code>nslookup name 8.8.8.8</code></td><td>Fails on your server but works on 8.8.8.8 → your DNS server is the problem (change it, or fix the router)</td></tr>
+        <tr><td>3</td><td><code>ipconfig /flushdns</code></td><td>Clears a stale or negative answer saved on the PC</td></tr>
+        <tr><td>4</td><td>Lookups work but the site still fails</td><td>Not DNS: move on to the app, HTTPS certificate, proxy or firewall (computernetworkingnotes Q48)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>11. Windows vs Linux cheat sheet and differences <span class="pill must">🔴 Revise this table</span></h2>
+      <table>
+        <tr><th>Job</th><th>Windows (cmd / PowerShell)</th><th>Linux (modern)</th><th>Linux / macOS (older)</th></tr>
+        <tr><td>My IP settings</td><td><code>ipconfig</code>, <code>ipconfig /all</code></td><td><code>ip a</code></td><td><code>ifconfig</code></td></tr>
+        <tr><td>Default gateway / routes</td><td><code>route print</code>, <code>netstat -r</code></td><td><code>ip route</code></td><td><code>route -n</code>, <code>netstat -rn</code></td></tr>
+        <tr><td>ARP table</td><td><code>arp -a</code></td><td><code>ip neigh</code></td><td><code>arp -a</code>, <code>arp -n</code></td></tr>
+        <tr><td>Reachability</td><td><code>ping host</code> (4 tries)</td><td colspan="2"><code>ping host</code> (until Ctrl+C), <code>ping -c 4 host</code></td></tr>
+        <tr><td>Route</td><td><code>tracert</code> (ICMP probes)</td><td colspan="2"><code>traceroute</code> (UDP probes by default), <code>mtr</code></td></tr>
+        <tr><td>Loss per hop</td><td><code>pathping</code></td><td colspan="2"><code>mtr</code></td></tr>
+        <tr><td>DNS lookup</td><td><code>nslookup</code>, <code>Resolve-DnsName</code></td><td colspan="2"><code>dig</code>, <code>nslookup</code>, <code>host</code></td></tr>
+        <tr><td>Ports, connections, PIDs</td><td><code>netstat -ano</code>, <code>Get-NetTCPConnection</code></td><td><code>ss -tulpn</code></td><td><code>netstat -tulpn</code>, <code>lsof -i</code></td></tr>
+        <tr><td>Test a TCP port</td><td><code>Test-NetConnection host -Port 443</code>, <code>telnet host 443</code></td><td colspan="2"><code>nc -zv host 443</code>, <code>telnet host 443</code></td></tr>
+        <tr><td>HTTP request</td><td><code>curl.exe</code>, <code>Invoke-WebRequest</code></td><td colspan="2"><code>curl</code>, <code>wget</code></td></tr>
+        <tr><td>DNS cache</td><td><code>ipconfig /displaydns</code>, <code>/flushdns</code></td><td colspan="2">depends on the system's resolver service</td></tr>
+        <tr><td>Capture packets</td><td>Wireshark</td><td colspan="2"><code>tcpdump</code>, Wireshark</td></tr>
+      </table>
+      <table>
+        <tr><th>Pair</th><th>Difference</th></tr>
+        <tr><td>ipconfig vs ifconfig</td><td>Same job (show interface IP settings). ipconfig = Windows (also renews DHCP, flushes DNS); ifconfig = Linux/Unix/macOS, older; modern Linux uses <code>ip a</code></td></tr>
+        <tr><td>ifconfig vs ip</td><td>ifconfig is from the old net-tools package; <code>ip</code> (iproute2) is the current Linux tool and also does routes (<code>ip route</code>) and neighbours (<code>ip neigh</code>)</td></tr>
+        <tr><td>ping vs tracert</td><td>Can I reach it, and how long? vs which routers are on the way (Lesson 24)</td></tr>
+        <tr><td>tracert vs pathping</td><td>pathping first traces the route, then pings every hop for a while and shows <b>loss per hop</b></td></tr>
+        <tr><td>nslookup vs dig</td><td>Both query DNS servers directly. nslookup: Windows and others, simpler output; dig: Linux/macOS standard, full DNS message, <code>+short</code></td></tr>
+        <tr><td>netstat vs ss</td><td>Same job; ss is the modern Linux replacement ("Replacement for netstat is ss")</td></tr>
+        <tr><td>ping vs Test-NetConnection / nc / telnet</td><td>ping tests IP reachability with ICMP (no port). The others open a <b>TCP connection to a port</b>, so they test the service</td></tr>
+        <tr><td>Port test vs curl</td><td>Port open = something listens. curl = the app answers correctly (status code, headers, body)</td></tr>
+        <tr><td>curl vs wget</td><td>curl: any request (methods, headers, data), shows the response; wget: downloads files, can download recursively</td></tr>
+        <tr><td>"Request timed out" vs "Connection refused"</td><td>No answer at all (dropped) vs the host answered "nothing listens on this port" (TCP RST)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example: "the API works on my laptop but not from the server"</h2>
+      <p>You deploy a Node.js API to a cloud VM. From your laptop, <code>curl https://api.myapp.test/health</code> fails. Work the path:</p>
+      <ol>
+        <li><code>nslookup api.myapp.test</code> → returns the VM's public IP. DNS is fine.</li>
+        <li><code>ping</code> the IP → "Request timed out". Not conclusive: cloud firewalls often block ICMP (Lesson 24).</li>
+        <li><code>Test-NetConnection &lt;ip&gt; -Port 443</code> → <code>TcpTestSucceeded : False</code>. The port is not reachable.</li>
+        <li>SSH into the VM and run <code>ss -tlnp</code> → the app is <code>LISTEN</code>ing on <code>127.0.0.1:3000</code>, not on 443 and not on every address.</li>
+        <li>Fix: put a web server / load balancer on 443 that forwards to the app (Lesson 41), or bind to <code>0.0.0.0</code> and open the port in the cloud firewall (security group, Lesson 38). Then <code>curl -I</code> → <code>HTTP/1.1 200 OK</code>.</li>
+      </ol>
+      <div class="explain"><p><b>Where developers use these every week:</b> <code>netstat</code>/<code>ss</code> for "port already in use", <code>curl</code> to test REST APIs and health checks (Final Round AI even asks for "a Bash script that checks the status of a list of websites"; the answer uses <code>curl</code>), <code>nslookup</code>/<code>dig</code> after changing DNS records, and <code>Test-NetConnection</code>/<code>nc</code> to check a database port (3306, 5432) from an app server. The example above is made up to show the steps; the commands and outputs elsewhere on this page are real.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"ipconfig is the Windows command that shows a computer's IP configuration: the IP address, subnet mask and default gateway, and with /all the MAC address, DHCP server and DNS servers. It can also release and renew a DHCP address and flush the DNS cache. ifconfig is the older equivalent on Linux, Unix and macOS; modern Linux uses ip a and ip route."</p>
+      <h3>🗣️ 30-second answer: "Which commands do you use to troubleshoot a network problem?"</h3>
+      <p class="say">"I go from near to far. First ipconfig, or ip a on Linux, to check that I have a valid IP and a gateway; a 169.254 address means DHCP failed. Then I ping the gateway to test the local link, and ping 8.8.8.8 to test the internet path without DNS. If that fails, tracert shows the last router that answers. Then nslookup or dig to test DNS. If DNS works, I test the service's port with Test-NetConnection or nc, and the app itself with curl. On the server, netstat or ss shows whether the service is really listening. I stop at the first step that fails, because that is where the problem is."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is ping? How is it used? (8 sites: Guru99, Simplilearn, Edureka, Unstop, lets-code, underratedcoder, computernetworkingnotes, freshersnow)</summary>A utility that sends ICMP echo requests and waits for echo replies, to test IP-level reachability and measure round trip time and loss. <code>ping 8.8.8.8</code>; Windows sends 4 (<code>-n</code>, <code>-t</code>), Linux runs until Ctrl+C (<code>-c</code>). It uses no port, and no reply does not always mean down. Full detail: Lesson 24.</details>
+      <details class="qa"><summary>Q2. A user / server can't reach the internet. Walk me through your troubleshooting. (7 lists: Tecmint Q20; computernetworkingnotes fresher Q46, basic Q46, Top-100 Q97; PrepInsta; mindmajix; underratedcoder follow-up)</summary>Near to far: link up? → <code>ipconfig</code>/<code>ip a</code> (valid IP, not 169.254, gateway set) → ping the gateway → ping 8.8.8.8 → <code>nslookup</code>/<code>dig</code> a name → <code>tracert</code>/<code>mtr</code> if loss → test the service port (<code>Test-NetConnection</code>, <code>nc</code>, <code>ss -tulpn</code> on the server). Stop at the first failure and change one thing at a time (section 10).</details>
+      <details class="qa"><summary>Q3. What are ipconfig and ifconfig? What is the difference? (6 sites: SoftwareTestingHelp Q22, Guru99 Q70, lets-code, mindmajix Q13, freshersnow, tutorialspoint)</summary>Both show (and configure) a computer's network interface settings. ipconfig = Windows: IP, mask, gateway; <code>/all</code> adds MAC, DHCP and DNS servers; <code>/release</code>, <code>/renew</code>, <code>/flushdns</code>. ifconfig = Linux, Unix, macOS (older, net-tools); modern Linux uses <code>ip a</code> and <code>ip route</code>.</details>
+      <details class="qa"><summary>Q4. What is netstat? (5 sites: Guru99 Q55, lets-code, mindmajix Q10, tutorialspoint, freshersnow)</summary>A command that shows active TCP connections, listening ports, the routing table (<code>-r</code>) and protocol statistics (<code>-s</code>). <code>netstat -ano</code> on Windows adds numbers and the PID, so you can find which program uses a port. Linux replacement: <code>ss -tulpn</code>.</details>
+      <details class="qa"><summary>Q5. What is tracert / traceroute? (4 sites: Guru99 Q43, Unstop Q30, lets-code, computernetworkingnotes Q45)</summary>It lists every router (hop) on the path and the delay to each, by sending probes with TTL 1, 2, 3… and reading the ICMP time exceeded replies. Windows <code>tracert</code> (ICMP), Linux <code>traceroute</code> (UDP by default). Full detail: Lesson 24.</details>
+      <details class="qa"><summary>Q6. A user can reach an IP address but not a website by name. What do you check? / How do you diagnose a DNS problem? (computernetworkingnotes fresher Q48, basic Q48, Top-100 Q98; Tecmint Q20 and Q3)</summary>DNS. <code>ipconfig /all</code> → which DNS servers; <code>nslookup name</code> and <code>nslookup name 8.8.8.8</code> (or <code>dig</code>) → does my server answer, does another one? Compare with a working client; <code>ipconfig /flushdns</code> for stale answers. If lookups succeed, look at the app, certificate, proxy or firewall.</details>
+      <details class="qa"><summary>Q7. How do you see the routing table / default gateway? (Tecmint Q11, tutorialspoint, freshersnow)</summary>Windows <code>route print</code> or <code>netstat -r</code>; Linux <code>ip route</code> (older <code>route -n</code>, <code>netstat -rn</code>). The default route (0.0.0.0/0, "default via …") points to the gateway. Add a route: <code>route add … mask … gateway</code> (Windows, <code>-p</code> persistent) or <code>ip route add …</code>.</details>
+      <details class="qa"><summary>Q8. What tools would you use to debug "site is slow"? (underratedcoder Q28; computernetworkingnotes fresher Q50, basic Q50)</summary>Split the wait: <code>dig</code>/<code>nslookup</code> for DNS time, <code>curl -w</code> for connect, TLS and time to first byte, the browser waterfall for the slow request, <code>ping</code>/<code>traceroute</code>/<code>pathping</code> for loss or a bad hop, then app logs and database time. First ask who, which app and when.</details>
+      <details class="qa"><summary>Q9. How do you check open ports / which process is using a port? (Tecmint network-ports article and Q20; freshersnow)</summary>Linux <code>sudo ss -tulpn</code> (or <code>netstat -tulpn</code>, <code>lsof -i :port</code>); Windows <code>netstat -ano | findstr :port</code> then <code>tasklist /FI "PID eq …"</code>, or <code>Get-NetTCPConnection -LocalPort port</code>. From another machine: <code>Test-NetConnection host -Port n</code> or <code>nc -zv host n</code>.</details>
+      <details class="qa"><summary>Q10. A computer has a 169.254.x.x address. What does it mean? (computernetworkingnotes fresher Q47, basic Q47; Tecmint Q20)</summary>It did not get an address from DHCP, so it gave itself a link-local (APIPA) address from 169.254.0.0/16. It can talk only to its local link, not the internet. Check the cable/Wi-Fi and DHCP server, then <code>ipconfig /release</code> and <code>/renew</code> (Lessons 10, 30).</details>
+      <details class="qa"><summary>Q11. Which commands should a fresher know for network troubleshooting? (computernetworkingnotes fresher Q49)</summary>ipconfig /all · ip addr · route print · ip route · ping · tracert / traceroute · nslookup / dig · arp -a · ip neigh: the table in section 11. The page adds: "Read the output rather than merely memorizing command names."</details>
+      <details class="qa"><summary>Q12. How do you see the ARP table? (freshersnow Q98; Tecmint Q12; computernetworkingnotes Q49)</summary><code>arp -a</code> (Windows, Linux, macOS) or <code>ip neigh</code> on modern Linux. It lists IP → MAC entries the PC has learned.</details>
+      <details class="qa"><summary>Q13. What is Telnet? What is a packet sniffer? (computernetworkingnotes Top-100 Q49, Q57)</summary>Telnet: remote terminal access over TCP port 23, unencrypted, so SSH is preferred; today mostly used as a quick port test (<code>telnet host port</code>). Packet sniffer: captures traffic for inspection, e.g. Wireshark or tcpdump; capture only where authorized.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Ping fails but the website opens. Why? (underratedcoder Q18 follow-up)</summary>A firewall drops ICMP and allows TCP 443. Test the port you care about (Test-NetConnection, nc, curl), not only ping.</details>
+      <details class="qa"><summary>You can ping the gateway but not 8.8.8.8. What failed? (underratedcoder Q20 follow-up)</summary>The local link is fine. The gateway has no working upstream route (ISP link down) or a later firewall drops you. Run tracert 8.8.8.8 to see the last hop that answers.</details>
+      <details class="qa"><summary>What does nslookup's "Server: UnKnown" mean?</summary>nslookup could not find a name for the DNS server's own IP (no reverse record). The lookup itself still works. Home routers and hotspots often show this.</details>
+      <details class="qa"><summary>What does "Non-authoritative answer" mean?</summary>The answer came from a resolver (often its cache), not from the domain's authoritative server. Normal for everyday lookups (Lesson 29).</details>
+      <details class="qa"><summary>What do LISTENING, ESTABLISHED and TIME_WAIT mean in netstat?</summary>Waiting for connections on a port; a live connection; a closed connection the side that closed first keeps for a short time (Lesson 26).</details>
+      <details class="qa"><summary>When would you use ipconfig /flushdns?</summary>When a site's IP changed but the PC still uses a saved old (or failed) answer. It clears the PC's DNS cache, not the DNS server's or the browser's.</details>
+      <details class="qa"><summary>Why is ifconfig "not found" on some Linux systems?</summary>It belongs to the old net-tools package, which many current distributions don't install by default; use <code>ip a</code> (iproute2).</details>
+      <details class="qa"><summary>How do you test if port 3306 on a database server is open from the app server?</summary><code>nc -zv dbhost 3306</code> (Linux) or <code>Test-NetConnection dbhost -Port 3306</code> (PowerShell). Succeeded = something listens and the path is open; timed out = blocked/filtered; refused = nothing listening.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"No ping reply = the server is down." ICMP is often blocked; test the port.</li>
+        <li>"ping works, so the website works." ping does not touch the web server's port or app.</li>
+        <li>"ifconfig works on Windows." Windows uses <b>ipconfig</b>; ifconfig is Linux/Unix/macOS.</li>
+        <li>"<code>ping 127.0.0.1</code> proves the network card hardware is fine." One prep site says this, but loopback traffic never leaves the PC (Lesson 24).</li>
+        <li>"ipconfig /flushdns fixes any internet problem." It only clears the PC's DNS cache.</li>
+        <li>"Run ipconfig /release on a remote server." You will cut off your own connection.</li>
+        <li>"nslookup shows UnKnown, so DNS is broken." It only means the server has no name of its own.</li>
+        <li>Memorising command names without reading the output. computernetworkingnotes: "Read the output rather than merely memorizing command names."</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Bank IT-officer practice (affairscloud, Computer Networking set 3, Q2):</b> "Which protocol does Ping use?" → <b>ICMP</b> (not TCP or UDP).</li>
+        <li><b>Professor Messer A+ quiz:</b> "What command line utility can be used to resolve an IP address from a host name?" → <b>NSLOOKUP</b> (IPCONFIG = adapter settings, TRACERT = route, NETSTAT = connections).</li>
+        <li><b>Adda247 question bank:</b> "What is the purpose of the -n option in the Linux traceroute command?" → show numeric IPs without resolving host names. Another: traceroute sends probes with <b>increasing TTL</b> and measures RTT from the ICMP <b>Time Exceeded</b> replies (GATE IT 2005 Q26 asks the same idea: Lesson 24).</li>
+        <li><b>Which command shows X?</b> IP / mask / gateway → <code>ipconfig</code> (Linux <code>ifconfig</code>, <code>ip a</code>) · MAC → <code>ipconfig /all</code>, <code>getmac</code> · ARP cache → <code>arp -a</code> · routing table → <code>route print</code> = <code>netstat -r</code> · connections, listening ports, PIDs → <code>netstat -ano</code> · protocol statistics → <code>netstat -s</code> · Ethernet statistics → <code>netstat -e</code> · route → <code>tracert</code> · route + loss per hop → <code>pathping</code> · DNS → <code>nslookup</code> · computer name → <code>hostname</code>.</li>
+        <li><b>Defaults (Microsoft / Linux man pages):</b> Windows ping: 4 echo requests, 32 data bytes, 4000 ms timeout; Linux ping: until Ctrl+C, 56 data bytes (+ 8-byte ICMP header = 64). tracert: max 30 hops, 3 probes per hop, <code>*</code> = no reply in time. pathping: 100 queries per hop, 250 ms apart. Telnet: TCP port 23.</li>
+        <li><b>Numerical (pathping time):</b> statistics time = hops × queries × period. Microsoft's example: 5 × 100 × 0.25 s = <b>125 s</b>. Our run: 13 × 20 × 0.25 s = <b>65 s</b> (it printed "Computing statistics for 65 seconds").</li>
+        <li>🟢 Older Windows MCQs also name <b>nbtstat</b> (NetBIOS over TCP/IP) and <b>Network Monitor</b> (packet capture, today Wireshark).</li>
+      </ul>
+      <p class="sub">GATE: apart from traceroute (Lesson 24), we found no GATE question on these commands. They appear in bank IT-officer practice sets and in placement MCQs as "which command does X".</p>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://toolbox.googleapps.com/apps/dig/" target="_blank" rel="noopener">Google Admin Toolbox: Dig</a></td><td>An interactive DNS lookup in the browser: type a name and see the answer a DNS server gives. Good practice for section 4 without installing dig.</td></tr>
+        <tr><td><a href="https://www.computernetworkingnotes.com/networking-tutorials/basic-networking-commands-explained-with-examples.html" target="_blank" rel="noopener">computernetworkingnotes: Basic Networking Commands Explained with Examples</a></td><td>ipconfig, ping, tracert, arp, netstat, nslookup and pathping, each with its options and screenshots of the output.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noopener">Microsoft Learn: ipconfig</a> · <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat" target="_blank" rel="noopener">netstat</a> · <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" target="_blank" rel="noopener">nslookup</a> · <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pathping" target="_blank" rel="noopener">pathping</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection" target="_blank" rel="noopener">Test-NetConnection</a></td><td>The official Windows references: every option, its default, and sample output (pathping's loss-per-link example is worth reading).</td></tr>
+        <tr><td><a href="https://man7.org/linux/man-pages/man8/ss.8.html" target="_blank" rel="noopener">Linux man pages: ss(8)</a> · <a href="https://man7.org/linux/man-pages/man8/ip-address.8.html" target="_blank" rel="noopener">ip-address(8)</a> · <a href="https://curl.se/docs/manpage.html" target="_blank" rel="noopener">curl</a></td><td>The Linux and curl references used for this lesson, including the <code>-w</code> timing variables.</td></tr>
+        <tr><td><a href="https://www.tecmint.com/deprecated-linux-networking-commands-and-their-replacements/" target="_blank" rel="noopener">Tecmint: Deprecated Linux Networking Commands and Their Replacements</a></td><td>The old net-tools commands (ifconfig, netstat, arp, route) next to their <code>ip</code> / <code>ss</code> replacements.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=network+troubleshooting+commands+ipconfig+ping+tracert+nslookup+netstat" target="_blank" rel="noopener">YouTube search: "network troubleshooting commands ipconfig ping tracert nslookup netstat"</a></td><td>Many walkthrough videos. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>Near to far:</b> ipconfig / ip a → ping gateway → ping 8.8.8.8 → nslookup / dig → port test → curl. Stop at the first failure; change one thing at a time.</li>
+        <li><b>ipconfig</b> (Windows): IP, mask, gateway; <code>/all</code> MAC, DHCP, DNS; <code>/release</code> <code>/renew</code> <code>/flushdns</code>. <b>ifconfig</b> = older Linux/macOS; modern Linux = <code>ip a</code>, <code>ip route</code>, <code>ip neigh</code>.</li>
+        <li><b>nslookup / dig</b> ask a DNS server directly; add a server (8.8.8.8) to compare. "UnKnown" is harmless; "Non-existent domain" = no such name.</li>
+        <li><b>netstat -ano / ss -tulpn</b>: LISTENING, ESTABLISHED, TIME_WAIT and the PID that owns each port. <code>route print</code> = <code>netstat -r</code>; <code>arp -a</code> = ARP cache.</li>
+        <li><b>ping has no port.</b> Test the port with Test-NetConnection / nc / telnet and the app with <code>curl -I</code> / <code>-v</code>; split "slow" with <code>curl -w</code> (DNS, connect, TLS, first byte).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 "which command", read-the-output, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What are ipconfig and ifconfig? Name three things <code>ipconfig /all</code> shows that plain <code>ipconfig</code> does not.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Both show a computer's network interface settings. ipconfig is the Windows command (IP address, subnet mask, default gateway; it can also release/renew DHCP and flush the DNS cache). ifconfig is the older Linux/Unix/macOS command; modern Linux uses ip a and ip route. /all adds the MAC (Physical Address), whether DHCP is on and which DHCP server gave the address (with lease times), and the DNS servers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why is a successful <code>ping</code> not enough to prove that a website works, and which two commands would you use next?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">ping uses ICMP, which has no ports, so it only proves the host is reachable at the IP level. The web server runs on TCP port 443 and may be stopped, blocked by a firewall or failing. Next: test the port (Test-NetConnection host -Port 443 on Windows, nc -zv host 443 on Linux) and the app (curl -I https://host shows the HTTP status, e.g. 200 OK).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Read the output)</b> <code>netstat -ano | findstr :8080</code> prints <code>TCP 0.0.0.0:8080 0.0.0.0:0 LISTENING 4120</code>. Your new server fails with "address already in use". What does the line tell you, and what do you do next?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A program with PID 4120 is already listening on port 8080 on every address of the PC, and nobody is connected to it yet (foreign 0.0.0.0:0). Find the program with tasklist /FI "PID eq 4120" (or Task Manager), then stop it (taskkill /PID 4120 /F) if it is an old copy, or start your server on another port.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A user says "the internet is down". <code>ipconfig</code> shows 192.168.1.23 with gateway 192.168.1.1. <code>ping 192.168.1.1</code> and <code>ping 8.8.8.8</code> work, but <code>nslookup google.com</code> says "timed out". Where is the problem, and what would you try?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The IP settings, local link and internet routing all work; DNS does not: the configured DNS server is not answering. Check which DNS server is set (ipconfig /all), test another one (nslookup google.com 8.8.8.8). If that works, change the DNS server or fix the router's DNS; ipconfig /flushdns clears any bad saved answers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare <code>tracert</code> and <code>pathping</code>, and <code>netstat</code> and <code>ss</code>.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">tracert lists the routers on the path and three delay times per hop. pathping first does the same route discovery, then pings every hop many times (100 by default) and shows packet loss per router and per link, so it finds where loss starts, but it takes minutes. netstat and ss both show sockets, listening ports and connections; ss is the modern Linux replacement (the netstat man page says so), e.g. ss -tulpn; netstat -ano is the usual Windows form.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which command shows the IP address, subnet mask and default gateway on a Windows PC?
+        <div class="opts"><button data-k="a">(a) ifconfig</button><button data-k="b">(b) ipconfig</button><button data-k="c">(c) nslookup</button><button data-k="d">(d) tracert</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. ifconfig is the Linux/Unix/macOS command.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> You can open a site by its IP address but not by its name. Which command checks the most likely cause?
+        <div class="opts"><button data-k="a">(a) netstat -ano</button><button data-k="b">(b) arp -a</button><button data-k="c">(c) nslookup</button><button data-k="d">(d) route print</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. IP works but the name fails → DNS. nslookup asks the DNS server directly.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> On Linux, which command lists listening TCP and UDP ports with the process that owns each?
+        <div class="opts"><button data-k="a">(a) ss -tulpn</button><button data-k="b">(b) ip route</button><button data-k="c">(c) dig +short</button><button data-k="d">(d) ping -c 4</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. t TCP, u UDP, l listening, p process, n numeric.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../41-load-balancer-cdn-caching/">← Lesson 41</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 43: Final Revision: Top CN Interview Q&amp;A</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 41: Load Balancer, CDN and Caching | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 41</h4>
+    <a href="#why">1. The problem: one server is not enough</a>
+    <a href="#scaling">2. Vertical vs horizontal scaling</a>
+    <a href="#lb">3. What a load balancer does</a>
+    <a href="#algorithms">4. Load balancing algorithms</a>
+    <a href="#l4l7">5. Layer 4 vs layer 7, real load balancers</a>
+    <a href="#caching">6. What is caching? Hit, miss, TTL</a>
+    <a href="#levels">7. Where caches live</a>
+    <a href="#cdn">8. CDN: content delivery network</a>
+    <a href="#httpcache">9. HTTP caching headers</a>
+    <a href="#invalidation">10. Stale data and invalidation</a>
+    <a href="#flow">11. Putting it together: one request</a>
+    <a href="#differences">12. Important differences</a>
+    <a href="#example">13. Real-world example</a>
+    <a href="#interview">14. Interview preparation</a>
+    <a href="#gate">15. GATE / Govt corner</a>
+    <a href="#watch">16. Watch more</a>
+    <a href="#revision">17. Quick revision</a>
+    <a href="#practice">18. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 8 · Performance &amp; Practical</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 41: Load Balancer, CDN and Caching</h1>
+      <p class="oneliner">In one line: a <b>load balancer</b> spreads incoming requests across many servers and skips any server that is down; a <b>CDN</b> (content delivery network) keeps copies of a site's files on <b>edge servers near users</b>; and <b>caching</b> keeps copies of often-used data in a faster place. Together they keep big websites <b>fast</b> and <b>up</b>, even when millions of users arrive.</p>
+      <p style="color:var(--muted)">Recap: Lesson 3 showed the <b>single point of failure</b> of one server, the 3-tier design (frontend → backend → database) and previewed "many servers behind a load balancer". Lesson 6 and Lesson 25 mentioned <b>layer 4 vs layer 7</b> load balancers. Lesson 29 showed that DNS answers are cached for their <b>TTL</b>, Lesson 31 introduced HTTP headers such as <b>Cache-Control</b>, Lesson 38 explains the <b>reverse proxy</b>, and Lesson 40 explained <b>latency</b>. This lesson joins them into the three tools every large website uses.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Cognizant GenC:</b> "How do load balancers work, and what are their benefits in a network?" (placementpreparation.io, Networking and Protocols Q6)</li>
+          <li><b>Deloitte:</b> "How do you ensure high availability and fault tolerance in cloud-based systems?", hint: "Explain load balancing, auto-scaling, and redundancy strategies." (placementpreparation.io, Cloud and DevOps Q12). <b>Accenture</b>'s page asks the same question (Cloud and DevOps Q12).</li>
+          <li>"What is load balancing?" (PrepInsta Q7 · GUVI Q34) · "What is a load balancer?" (Unstop Q23 · upGrad) · "Explain the concept of a load balancer in system design." (Internshala Q5) · "What are load balancers, and why are they used?" (roadmap.sh)</li>
+          <li>"What is a CDN and what is the benefit of using one?" (h5bp front-end list) · "What is a CDN and what does it cache?" (underratedcoder Q26) · "How does a Content Delivery Network work?" (upGrad) · "What is a CDN, and how does it help in system design?" (Internshala Q8)</li>
+          <li>"What is caching?" (upGrad · Coursera) · "How does caching improve system performance?" (Internshala Q6) · "Where would you place a cache in a system?" (roadmap.sh)</li>
+          <li>"Difference between horizontal and vertical scaling" (Internshala Q4 · roadmap.sh · upGrad · Coursera) · "Is a load balancer a reverse proxy?" (underratedcoder Q25 follow-up) · "Explain … Cache-Control … ETag" (h5bp)</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites, not the companies themselves.</p></div>
+      <div class="explain" style="margin-top:10px"><b>📊 How important is this lesson? (honest answer)</b><ul>
+        <li><b>"What is a load balancer / load balancing?"</b> was the most repeated question: <b>7 pages</b>, including the Cognizant GenC page. <b>CDN</b> came next (5 pages), then <b>caching</b> (4) and <b>horizontal vs vertical scaling</b> (4).</li>
+        <li>Most of these come from <b>"system design for freshers"</b> lists (Internshala, roadmap.sh, upGrad, Coursera) and a few CN lists (GUVI, Unstop, PrepInsta, underratedcoder). The TCS, Infosys, Wipro and Capgemini pages we opened had <b>no</b> load balancer, CDN or caching question. So learn a clear definition and a 30-second answer for each; deeper design questions (cache stampede, caching strategy) appear only on intermediate or experienced lists.</li>
+        <li><b>GATE and bank exams:</b> very little. The GATE 2027 CS syllabus lists only "DNS and HTTP" from the application layer, and the IBPS SO networking topics on Oliveboard do not list load balancing, CDN or caching. Exam MCQs touch this lesson only through <b>proxy / reverse proxy caches</b> (see the GATE / Govt corner).</li>
+      </ul></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. The problem: one server is not enough <span class="pill must">🔴 Start here</span></h2>
+      <div data-scene="why"></div>
+      <p class="sub"><b>Why do we need all this?</b> A small website can run on one server. A big one cannot, for two reasons.</p>
+      <ol>
+        <li><b>Capacity:</b> one machine has limited CPU, memory and network. On results day or a sale day, too many requests arrive, and pages slow down or time out.</li>
+        <li><b>Availability:</b> if that one machine crashes, the whole site is down. Lesson 3 called this a <b>single point of failure</b>: one part whose failure stops the whole system.</li>
+      </ol>
+      <p>A third problem is <b>distance</b>: a user in India reaching a server in the USA waits for long round trips (latency, Lesson 40). The three tools of this lesson answer these three problems:</p>
+      <table>
+        <tr><th>Problem</th><th>Tool</th><th>Idea in one line</th></tr>
+        <tr><td>Too much load for one server; one server can fail</td><td><b>Load balancer</b> + many servers</td><td>Spread requests over many servers, skip dead ones</td></tr>
+        <tr><td>Users are far from the server</td><td><b>CDN</b></td><td>Keep copies of files on servers near the users</td></tr>
+        <tr><td>The same data is read again and again</td><td><b>Caching</b></td><td>Keep a copy in a faster place, so the slow source is asked less</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="scaling">
+      <h2>2. Vertical vs horizontal scaling <span class="pill imp">🟡 Asked on 4 lists</span></h2>
+      <p><b>Scaling</b> = making a system handle more load. There are two ways (Azure Architecture Center, "Autoscaling guidance"):</p>
+      <table>
+        <tr><th></th><th>Vertical scaling (scale up)</th><th>Horizontal scaling (scale out)</th></tr>
+        <tr><td>What you do</td><td>Make <b>one machine bigger</b>: more CPU, RAM, disk</td><td>Add <b>more machines</b> that run the same app</td></tr>
+        <tr><td>Azure's definition</td><td>"change the capacity of a resource", e.g. "a larger virtual machine size"</td><td>"adding or removing instances of a resource"</td></tr>
+        <tr><td>Downtime</td><td>"often requires making the system temporarily unavailable while it's being redeployed"</td><td>"Existing instances can continue serving requests while new instances start"</td></tr>
+        <tr><td>Limit</td><td>A machine can only get so big</td><td>Keep adding machines (other parts, such as the database, may become the limit)</td></tr>
+        <tr><td>Single point of failure?</td><td><b>Still one machine</b></td><td>No: if one fails, others keep serving</td></tr>
+        <tr><td>Needs</td><td>Nothing new</td><td>A <b>load balancer</b> to spread requests, and app servers designed to be <b>stateless</b> (section 4)</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "Vertical scaling means upgrading one server with more CPU or RAM. It's simple but has a hardware limit, may need downtime, and is still a single point of failure. Horizontal scaling means adding more servers behind a load balancer. It can keep growing and survives a server failure, but the app should be stateless so any server can handle any request."</p></div>
+    </section>
+
+    <section class="block" id="lb">
+      <h2>3. What a load balancer is and how it works <span class="pill must">🔴 Most asked in this lesson</span></h2>
+      <div data-scene="lb"></div>
+      <ul>
+        <li><b>Load balancer</b> = a device or software that sits in front of a group of servers and <b>distributes incoming requests across them</b>, so no single server is overloaded. AWS: it "distributes your incoming traffic across multiple targets… monitors the health of its registered targets, and routes traffic only to the healthy targets."</li>
+        <li>The servers behind it are often called the <b>backend pool</b> or <b>targets</b>. They run the same app.</li>
+        <li>Users see only the load balancer's address. AWS calls the load balancer "the single point of contact for clients". The website's DNS name points to it (Lesson 29).</li>
+      </ul>
+      <h3>How it works, step by step</h3>
+      <pre>
+ Users ──► shop.example (one address) ──► LOAD BALANCER ──┬──► Server 1  ✔ healthy
+                                              │           ├──► Server 2  ✖ failed check → skipped
+                                   health checks every    └──► Server 3  ✔ healthy
+                                   few seconds</pre>
+      <ol>
+        <li>DNS resolves the site's name to the <b>load balancer's</b> IP address.</li>
+        <li>The client connects to the load balancer, not to a server directly.</li>
+        <li>The load balancer <b>picks one healthy server</b> using its algorithm (section 4) and forwards the request.</li>
+        <li>The server's response goes back to the client through the load balancer.</li>
+        <li>In the background, the load balancer runs <b>health checks</b> on every server.</li>
+      </ol>
+      <h3>Health checks <span class="pill must">🔴</span></h3>
+      <ul>
+        <li><b>Active health check:</b> the load balancer sends a small test request (for example, to a status page) every few seconds. No reply, or an error, means unhealthy. GeeksforGeeks describes active checks as probes, such as an HTTP request to a health endpoint.</li>
+        <li><b>Passive health check:</b> it watches real traffic. NGINX: "If the response from a particular server fails with an error, nginx will mark this server as failed, and will try to avoid selecting this server for subsequent inbound requests for a while."</li>
+        <li>An unhealthy server is taken <b>out of rotation</b>. When it passes checks again, it is put back. AWS: "When the load balancer detects an unhealthy target, it stops routing traffic to that target. It then resumes routing traffic to that target when it detects that the target is healthy again."</li>
+      </ul>
+      <h3>Benefits (the Cognizant GenC question) <span class="pill must">🔴</span></h3>
+      <ol>
+        <li><b>High availability / fault tolerance:</b> a failed server is skipped automatically, so one server no longer takes the site down. AWS: "Using a load balancer increases the availability and fault tolerance of your applications."</li>
+        <li><b>Scalability:</b> add servers on a busy day, remove them later. AWS: you can add and remove servers "without disrupting the overall flow of requests".</li>
+        <li><b>Performance:</b> no single server is overloaded, so responses stay fast.</li>
+        <li><b>Easy maintenance:</b> take one server out, update it, put it back, while the others keep serving.</li>
+        <li><b>TLS offload</b> 🟢: the load balancer can do the HTTPS encryption work (Lesson 32), so servers "can focus on their main work" (AWS).</li>
+      </ol>
+      <h3>"Isn't the load balancer itself a single point of failure?" <span class="pill imp">🟡 Common follow-up</span></h3>
+      <ul>
+        <li>Yes, if there is only one. So load balancers are run <b>redundantly</b>. Cloud load balancers run as several nodes: AWS creates "a load balancer node" in each Availability Zone (data-centre area) you enable and recommends enabling several.</li>
+        <li>🟢 In your own data centre, two load balancers can share one <b>virtual IP address</b>: the active one answers, and if it fails, the standby takes over the IP. The standard protocol for sharing such an address is <b>VRRP</b> (RFC 9568, which replaced RFC 5798).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="algorithms">
+      <h2>4. Load balancing algorithms: how a server is picked <span class="pill must">🔴</span></h2>
+      <div data-scene="algorithms"></div>
+      <table>
+        <tr><th>Algorithm</th><th>How it picks</th><th>Good when</th></tr>
+        <tr><td><b>Round robin</b></td><td>Servers take turns: 1, 2, 3, 1, 2, 3… NGINX: "When the load balancing method is not specifically configured, it defaults to round-robin."</td><td>Servers are similar and requests cost about the same</td></tr>
+        <tr><td><b>Weighted round robin</b></td><td>Turns in proportion to a weight. NGINX example: weights 3, 1, 1 → "every 5 new requests… 3 requests will be directed to srv1, one request will go to srv2, and another one — to srv3."</td><td>Some servers are bigger than others</td></tr>
+        <tr><td><b>Least connections</b></td><td>NGINX: "next request is assigned to the server with the least number of active connections"</td><td>Requests take very different times (big downloads, long reports)</td></tr>
+        <tr><td><b>IP hash</b></td><td>A hash of the client's IP address picks the server. NGINX: requests "from the same client will always be directed to the same server except when this server is unavailable."</td><td>You need the same user to keep reaching the same server</td></tr>
+        <tr><td>Least response time 🟢</td><td>"Chooses the server with the lowest response time" (GeeksforGeeks)</td><td>Server speed changes during the day</td></tr>
+      </table>
+      <ul>
+        <li><b>Static vs dynamic</b> 🟡: <b>static</b> algorithms follow a fixed rule and ignore how busy the servers are right now (Cloudflare calls round robin static; weighted round robin and IP hash are usually put here too). <b>Dynamic</b> algorithms look at the servers' current state; Cloudflare lists least connection, weighted least connection, resource-based and geolocation-based. Sources group a few algorithms slightly differently.</li>
+        <li>Real defaults: AWS Application Load Balancer: round robin by default, with "least outstanding requests" (fewest in-progress requests) as an option. AWS Network Load Balancer: a <b>flow hash</b> of protocol, IPs and ports, so one TCP connection stays on one server "for the life of the connection".</li>
+        <li>Round robin gives each server the same <b>number</b> of requests, not the same <b>amount of work</b>. That is why least connections exists.</li>
+      </ul>
+      <h3>Sticky sessions (session affinity) <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Sticky session</b> = the load balancer keeps sending one user to the <b>same server</b> for the whole session. AWS: it binds "a user's session to a specific target… useful for servers that maintain state information". AWS does it with a load balancer cookie (named <code>AWSALB</code>); NGINX can do it with <code>ip_hash</code>.</li>
+        <li><b>Why needed:</b> if a server keeps the user's login or cart in its <b>own memory</b>, the next request must come back to it, or the user looks logged out.</li>
+        <li><b>Downside:</b> if that server dies, its sessions are lost, and the load can become uneven.</li>
+        <li><b>Better design:</b> make app servers <b>stateless</b> and keep sessions in a shared store (for example Redis or a database), so any server can serve any request. Azure: "Design services to be stateless where possible" and "don't assume that requests from the same source always reach the same instance." (Sessions and cookies: Lesson 33.)</li>
+      </ul>
+      <p style="color:var(--muted)">🟢 <b>DNS-based load balancing:</b> a DNS server can also rotate which IP address it returns for a name, spreading users over several servers (Cloudflare Learning, "What is DNS-based load balancing?"). Cloud load balancers use DNS this way to spread clients over their own nodes (AWS).</p>
+    </section>
+
+    <section class="block" id="l4l7">
+      <h2>5. Layer 4 vs layer 7, and real load balancers <span class="pill imp">🟡</span></h2>
+      <p>Lesson 6 mentioned this OSI language. Here is what it means.</p>
+      <table>
+        <tr><th></th><th>Layer 4 load balancer (transport)</th><th>Layer 7 load balancer (application)</th></tr>
+        <tr><td>Looks at</td><td>IP addresses, port numbers, TCP/UDP (Lessons 15, 25)</td><td>The HTTP request itself: URL path, host name, headers, cookies (Lesson 31)</td></tr>
+        <tr><td>Can do</td><td>Forward whole connections fast; works for any TCP/UDP app</td><td><b>Content-based routing</b>: <code>/images</code> → image servers, <code>/payments</code> → payment servers; cookie stickiness; HTTPS termination</td></tr>
+        <tr><td>Speed</td><td>Very fast, because it does not read the content</td><td>More work per request, but much smarter</td></tr>
+        <tr><td>AWS example</td><td><b>Network Load Balancer</b>: "functions at the fourth layer of the Open Systems Interconnection (OSI) model. It can handle millions of requests per second."</td><td><b>Application Load Balancer</b>: "functions at the application layer, the seventh layer of the Open Systems Interconnection (OSI) model"; routes by path and host</td></tr>
+      </table>
+      <h3>Examples you can name <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Software:</b> <b>NGINX</b> ("a very efficient HTTP load balancer", nginx.org) and <b>HAProxy</b> ("The Reliable, High Performance TCP/HTTP Load Balancer", haproxy.org).</li>
+        <li><b>Cloud:</b> AWS Elastic Load Balancing: Application Load Balancer (layer 7), Network Load Balancer (layer 4), Gateway Load Balancer, and the older Classic Load Balancer.</li>
+        <li><b>Hardware</b> 🟢: dedicated appliances, such as F5 BIG-IP (GeeksforGeeks' example). Fast but costly; software and cloud load balancers are more common in new systems.</li>
+      </ul>
+      <p>A minimal NGINX setup (from the NGINX documentation): one address in front, three servers behind, round robin by default:</p>
+      <pre>
+upstream myapp1 {               # the backend pool
+    server srv1.example.com weight=3;   # bigger server: 3 of every 5 requests
+    server srv2.example.com;
+    server srv3.example.com;
+    # least_conn;  or  ip_hash;   ← switch the algorithm
+}
+server {
+    listen 80;
+    location / { proxy_pass http://myapp1; }   # forward every request to the pool
+}</pre>
+      <h3>Is a load balancer a reverse proxy? <span class="pill imp">🟡 underratedcoder Q25 follow-up</span></h3>
+      <p>A <b>reverse proxy</b> (Lesson 38) is a server that sits in front of your servers and forwards client requests to them. underratedcoder's answer: "Yes, when it accepts the client connection and forwards it to a healthy instance." So an HTTP (layer 7) load balancer such as NGINX <b>is</b> a reverse proxy that spreads requests over many servers. A reverse proxy can also cache, compress and handle TLS; Lesson 38 covers it, and the forward proxy, in full.</p>
+      <p style="color:var(--muted)">🟢 Behind a load balancer, your app sees the <b>load balancer's</b> IP as the source. AWS Application Load Balancers automatically add an <code>X-Forwarded-For</code> header that carries the real client IP.</p>
+    </section>
+
+    <section class="block" id="caching">
+      <h2>6. What is caching? Hit, miss, TTL <span class="pill must">🔴</span></h2>
+      <div data-scene="caching"></div>
+      <p class="sub"><b>Why?</b> Many requests ask for the same data: the same product page, the same logo, the same exam result. Fetching it from the slow original source every time wastes time and overloads that source.</p>
+      <ul>
+        <li><b>Cache</b> = a small, <b>fast</b> store that keeps <b>copies</b> of data that is used often, so later requests can be served without going back to the slower original source. upGrad: "storing frequently accessed data in a temporary, fast-access storage layer like RAM."</li>
+        <li><b>Cache hit</b> = the data is found in the cache. <b>Cache miss</b> = it is not, so it must be fetched from the source (Cloudflare's glossary uses exactly these meanings).</li>
+        <li><b>Hit ratio</b> = hits ÷ (hits + misses). Cloudflare's example: 39 hits and 2 misses → 39 ÷ 41 ≈ <b>95.1%</b>. Higher is better: fewer trips to the source.</li>
+        <li><b>TTL (time to live)</b> = how long a cached copy is treated as valid before it must be refreshed or re-checked. The same idea as the DNS TTL in Lesson 29.</li>
+        <li><b>Eviction</b> 🟡: a cache is smaller than the source, so when it is full, old items are removed. Microsoft: "Most caches adopt a least-recently-used policy" (<b>LRU</b>: remove what has not been used for the longest time).</li>
+        <li><b>What to cache:</b> data that is read often and changes rarely. Microsoft: "Caching works best for relatively static data or data that applications read frequently."</li>
+        <li><b>What not to cache in a shared cache:</b> sensitive or user-specific data. Microsoft's cache-aside guidance warns that storing sensitive data "might be inappropriate, especially when multiple applications or users share the cache."</li>
+      </ul>
+      <h3>The cache-aside pattern (how an app uses Redis) <span class="pill aware">🟢</span></h3>
+      <pre>
+ read(key):
+     value = cache.get(key)            # 1. try the cache
+     if value is missing:              #    cache MISS
+         value = db.read(key)          # 2. read the database
+         cache.set(key, value, ttl=60) # 3. keep a copy for next time
+     return value                      #    (a HIT skips steps 2 and 3)
+
+ update(key, newValue):
+     db.write(key, newValue)           # update the database FIRST
+     cache.delete(key)                 # then invalidate the cached copy</pre>
+      <p>These are the steps in Microsoft's "Cache-Aside pattern": check the cache; on a miss, read the data store; add the item to the cache; on an update, write the data store and "then invalidates the corresponding item in the cache". Microsoft also says the order matters: update the data store <b>before</b> removing the cached item, or an old value can be put back into the cache.</p>
+    </section>
+
+    <section class="block" id="levels">
+      <h2>7. Where caches live: from the browser to the database <span class="pill imp">🟡</span></h2>
+      <p>roadmap.sh asks: "Where would you place a cache in a system?" Answer: at several levels. Each level saves work for the levels behind it.</p>
+      <table>
+        <tr><th>Level</th><th>Where</th><th>What it keeps</th><th>Example</th></tr>
+        <tr><td><b>Browser cache</b></td><td>On the user's device</td><td>Images, CSS, JS, pages, for one user only</td><td>MDN: "A private cache is a cache tied to a specific client — typically a browser cache."</td></tr>
+        <tr><td><b>CDN cache</b></td><td>Edge servers near users (section 8)</td><td>Static files shared by many users</td><td>Cloudflare, Akamai, Amazon CloudFront</td></tr>
+        <tr><td><b>Reverse-proxy cache</b></td><td>In front of the app servers</td><td>Whole HTTP responses</td><td>MDN lists "reverse proxies, CDNs" as caches deployed by the site owner "to offload the origin server"</td></tr>
+        <tr><td><b>Application cache</b></td><td>Next to the app, in memory</td><td>Query results, sessions, computed values</td><td><b>Redis</b> ("an open-source, in-memory data structure store that can be used as a database, cache, message broker, and streaming engine", redis.io) · <b>Memcached</b> ("distributed memory object caching system", memcached docs)</td></tr>
+        <tr><td><b>Database cache</b></td><td>Inside the database server</td><td>Table and index pages in RAM</td><td>MySQL InnoDB <b>buffer pool</b>: "an area in main memory where InnoDB caches table and index data as it is accessed" (MySQL manual)</td></tr>
+      </table>
+      <ul>
+        <li><b>Private vs shared cache</b> 🟡: a <b>private</b> cache serves one user (the browser). A <b>shared</b> cache sits between clients and the server and "can store responses that can be shared among users" (MDN): proxies, reverse proxies, CDNs. Personal data must be marked <code>private</code> (section 9).</li>
+        <li><b>Proxy caches</b>: a forward proxy in a company or college network can keep copies of pages for all its users. Bank-exam MCQs ask this: "In HTTP, ______ server is a computer that keeps copies of responses to recent requests." → <b>a proxy</b> (Testbook).</li>
+        <li><b>CDN caching vs DNS caching</b> (Coursera asks this): a CDN caches <b>content</b> (files, responses) near users; DNS caching stores <b>name → IP lookups</b> (Lesson 29). Different things, same idea.</li>
+        <li>The word "cache" also appears for the <b>ARP cache</b> (Lesson 13) and the <b>CPU cache</b> L1/L2/L3 (Operating Systems / Computer Organisation, which Cognizant GenC asks separately). Same principle: keep a copy close by.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="cdn">
+      <h2>8. CDN: content delivery network <span class="pill must">🔴</span></h2>
+      <div data-scene="cdn"></div>
+      <ul>
+        <li><b>CDN (content delivery network)</b> = "a geographically distributed group of servers that speeds up the delivery of web content by caching it closer to users" (Cloudflare Learning).</li>
+        <li><b>Origin server</b> = the website's own server that holds the original files. CloudFront's examples: "your Amazon S3 bucket or your HTTP server".</li>
+        <li><b>Edge server</b> = a CDN server in a city near users. A CDN site in a city is called a <b>PoP</b> (point of presence); CloudFront writes "CloudFront POP (edge location)".</li>
+        <li><b>What it caches:</b> mostly <b>static content</b>: images, CSS, JavaScript, fonts, videos, downloads. underratedcoder: "A CDN stores copies of responses on servers near the user", keyed by the URL plus selected headers.</li>
+      </ul>
+      <h3>How a request reaches the nearest edge <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>DNS-based:</b> the CDN's DNS answers with the address of a good nearby edge. CloudFront: "DNS routes the request to the CloudFront POP (edge location) that can best serve the request, typically the nearest CloudFront POP in terms of latency." Akamai's papers describe the same DNS-based "mapping system".</li>
+        <li><b>Anycast:</b> many edge servers <b>share one IP address</b>, and normal internet routing (BGP, Lesson 23) delivers each user to a nearby one. Cloudflare: anycast is a "routing method in which incoming requests can be routed to a variety of different locations." Unstop's answer to "How does Anycast routing work?" says it is commonly used for DNS servers and CDNs.</li>
+        <li>Different CDNs choose differently: ThousandEyes notes that Cloudflare prefers anycast, while Akamai prefers DNS-based routing. At interview level, saying "DNS or anycast sends the user to the nearest edge" is enough.</li>
+      </ul>
+      <h3>Hit and miss at the edge (CloudFront's documented flow) <span class="pill must">🔴</span></h3>
+      <ol>
+        <li>The user's request reaches the nearest edge.</li>
+        <li><b>Hit:</b> "If the object is in the cache, CloudFront returns it to the user."</li>
+        <li><b>Miss:</b> the edge forwards the request to the origin, the origin sends the file back, and "CloudFront also adds the object to the cache for the next time someone requests it."</li>
+        <li>The copy stays until its TTL ends, or until the site owner <b>purges / invalidates</b> it (section 10).</li>
+      </ol>
+      <h3>Benefits <span class="pill must">🔴</span></h3>
+      <ol>
+        <li><b>Lower latency:</b> files come from a nearby city, not another continent (Lesson 40).</li>
+        <li><b>Less load and bandwidth on the origin:</b> the origin serves only misses. Cloudflare: every origin response consumes bandwidth, and a CDN "cuts down on origin requests and reduces bandwidth costs."</li>
+        <li><b>Availability:</b> "a CDN can handle larger amounts of traffic and withstand hardware failures better than a single origin server" (Cloudflare).</li>
+        <li><b>Security, DDoS absorption:</b> "A properly configured CDN may also help protect websites against some common malicious attacks, such as Distributed Denial of Service (DDOS) attacks" (Cloudflare). A flood spread over many edges is easier to absorb. Attacks: Lesson 39.</li>
+      </ol>
+      <ul>
+        <li><b>Examples:</b> <b>Cloudflare</b>, <b>Akamai</b>, <b>Amazon CloudFront</b> (also Fastly 🟢).</li>
+        <li><b>Limits:</b> personal, dynamic data (your cart, your bank balance) cannot be served from a shared copy; such requests pass through to the origin. And a cached file can be <b>stale</b> until it expires or is purged.</li>
+      </ul>
+      <div class="mistake"><p><b>⚠️ A CDN does not replace the origin.</b> The origin still holds the original files and serves every miss and every dynamic request. A web host "stores your original files, while a CDN makes those files more accessible to a global audience by caching them" (Cloudflare).</p></div>
+    </section>
+
+    <section class="block" id="httpcache">
+      <h2>9. HTTP caching headers: Cache-Control and ETag <span class="pill imp">🟡</span></h2>
+      <div data-scene="httpcache"></div>
+      <p>Who decides how long a browser or a CDN may keep a copy? The <b>server</b>, using HTTP response headers (header basics: Lesson 31). All definitions below are from MDN's HTTP caching guide.</p>
+      <table>
+        <tr><th>Header / directive</th><th>Meaning</th></tr>
+        <tr><td><code>Cache-Control: max-age=604800</code></td><td>The copy is <b>fresh</b> for 604800 seconds (one week). After that it is <b>stale</b>. "If both Expires and Cache-Control: max-age are available, max-age is defined to be preferred."</td></tr>
+        <tr><td><code>Cache-Control: no-cache</code></td><td>"does not prevent the storing of responses but instead prevents the reuse of responses without revalidation". In plain words: <b>store it, but check with the server before each use</b>.</td></tr>
+        <tr><td><code>Cache-Control: no-store</code></td><td>"If you don't want a response stored in any cache, use no-store." Use for sensitive data.</td></tr>
+        <tr><td><code>Cache-Control: private</code></td><td>Only the browser (private cache) may store it, not shared caches such as CDNs. For personalised pages.</td></tr>
+        <tr><td><code>Cache-Control: public</code> 🟢</td><td>Shared caches may store it too.</td></tr>
+        <tr><td><code>ETag: "33a64df5"</code></td><td>A <b>version tag</b> for this exact content. The browser sends it back as <code>If-None-Match</code> to ask "has it changed?"</td></tr>
+        <tr><td><code>Last-Modified</code> / <code>If-Modified-Since</code> 🟢</td><td>The same check using a date instead of a tag. If both are sent, "If-None-Match takes precedence".</td></tr>
+      </table>
+      <h3>Revalidation with ETag → 304 Not Modified <span class="pill must">🔴</span></h3>
+      <pre>
+ 1st request:   GET /index.html
+                ← 200 OK   Cache-Control: max-age=3600   ETag: "33a64df5"   (full body, stored)
+
+ after it is stale:
+                GET /index.html
+                If-None-Match: "33a64df5"
+                ← 304 Not Modified   Cache-Control: max-age=3600            (no body: reuse the copy)
+   (if it had changed: 200 OK with the new body and a new ETag)            example adapted from MDN</pre>
+      <ul>
+        <li>MDN: "The server will return 304 Not Modified if the value of the ETag header it determines for the requested resource is the same as the If-None-Match value in the request."</li>
+        <li><b>Why it helps:</b> the file is not downloaded again; only a tiny 304 reply crosses the network.</li>
+        <li>🟢 <b>Heuristic caching:</b> even with no Cache-Control header, browsers may cache some responses for a while, so MDN advises that "basically all responses should explicitly specify a Cache-Control header."</li>
+      </ul>
+    </section>
+
+    <section class="block" id="invalidation">
+      <h2>10. Stale data and cache invalidation <span class="pill imp">🟡</span></h2>
+      <p>The caching scene in section 6 shows the classic problem: the seller changes a price in the database from ₹499 to ₹449, but the cache still holds ₹499. Until the copy expires, users see the <b>old price</b>. That copy is <b>stale</b>.</p>
+      <table>
+        <tr><th>Way to keep caches correct</th><th>How</th><th>Trade-off</th></tr>
+        <tr><td><b>TTL / expiry</b></td><td>Every copy expires after a set time (Redis key expiry, <code>max-age</code>, DNS TTL)</td><td>Simple, but data can be stale for up to one TTL. Microsoft: don't make it so short that the app keeps going back to the database, or so long "that the cached data becomes stale".</td></tr>
+        <tr><td><b>Invalidate on write</b></td><td>When the app updates the database, it deletes the cached copy (cache-aside, section 6)</td><td>Fresh quickly, but every write path must remember to do it</td></tr>
+        <tr><td><b>Versioned file names</b> ("cache busting")</td><td>Put a version in the URL: <code>bundle.v123.js</code>. A new version = a new URL, so old copies are never used. Cache it for a year: <code>Cache-Control: public, max-age=31536000, immutable</code> (MDN)</td><td>Best for CSS/JS/images; HTML pages can't be renamed like this, so MDN suggests <code>no-cache</code> plus ETag for them</td></tr>
+        <tr><td><b>CDN purge</b></td><td>Ask the CDN, by dashboard or API, to delete a cached file now</td><td>MDN: with a managed cache like a CDN, "the stored response can be deleted at any time through dashboard operations, API calls"; but there is "no way to delete responses on an intermediate server that have been stored with a long max-age" if you don't control it</td></tr>
+      </table>
+      <ul>
+        <li><b>Connection to DNS (Lesson 29):</b> DNS answers are cached for their TTL too. AWS gives its load balancers' DNS names a TTL of 60 seconds, so that "the IP addresses can be remapped quickly in response to changing traffic."</li>
+        <li>🟢 <b>Cache stampede</b> (roadmap.sh, intermediate): when a popular item expires, many requests miss at the same moment and all hit the database together. Fixes include letting only one request reload the item and spreading out expiry times.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="flow">
+      <h2>11. Putting it together: one request, end to end <span class="pill must">🔴</span></h2>
+      <div data-scene="flow"></div>
+      <pre>
+ You open shop.example
+   │
+   ├─1─ Browser cache: fresh logo, CSS, JS?  → used at once, no request
+   ├─2─ DNS (cached for its TTL) → address of a nearby CDN edge          (Lesson 29)
+   ├─3─ CDN edge: static file? HIT → answer from the edge; MISS → fetch from origin once, keep a copy
+   ├─4─ Dynamic request (cart, prices) → passes on to the origin's LOAD BALANCER
+   │        → picks a healthy app server (round robin / least connections …)
+   ├─5─ App server → Redis cache: HIT → answer from memory
+   │                              MISS → database → save in Redis with a TTL
+   └─6─ Response travels back the same way to the browser</pre>
+      <p>This is the full answer to "how do big sites stay fast?" in one picture. It also extends the "what happens when you type a URL" walk (Lesson 36) with the parts a real production site adds. Not every site uses every layer, and some route only static files through the CDN.</p>
+    </section>
+
+    <section class="block" id="differences">
+      <h2>12. Important differences</h2>
+      <h3>12.1 Load balancer vs CDN vs cache <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>Load balancer</th><th>CDN</th><th>Cache (in general)</th></tr>
+        <tr><td>Main job</td><td><b>Spread</b> requests over many servers</td><td><b>Bring content closer</b> to users</td><td><b>Keep a copy</b> in a faster place</td></tr>
+        <tr><td>Solves</td><td>Overload, single point of failure</td><td>Distance (latency), origin load, DDoS floods</td><td>Repeated slow reads</td></tr>
+        <tr><td>Stores data?</td><td>No (it forwards)</td><td>Yes, copies of files</td><td>Yes, copies of data</td></tr>
+        <tr><td>Where</td><td>In front of the app servers, in the data centre or cloud</td><td>In many cities worldwide</td><td>Browser, CDN, proxy, app (Redis), database</td></tr>
+        <tr><td>Examples</td><td>NGINX, HAProxy, AWS ALB / NLB</td><td>Cloudflare, Akamai, CloudFront</td><td>Browser cache, Redis, Memcached</td></tr>
+      </table>
+      <h3>12.2 max-age vs no-cache vs no-store <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Directive</th><th>Stored?</th><th>Reused without asking the server?</th></tr>
+        <tr><td><code>max-age=N</code></td><td>Yes</td><td>Yes, for N seconds; then revalidate</td></tr>
+        <tr><td><code>no-cache</code></td><td><b>Yes</b></td><td><b>No</b>: revalidate (ETag → 304) before every use</td></tr>
+        <tr><td><code>no-store</code></td><td><b>No</b></td><td>No: fetched fresh every time</td></tr>
+      </table>
+      <h3>12.3 Sticky sessions vs stateless servers <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Sticky sessions</th><th>Stateless servers + shared session store</th></tr>
+        <tr><td>Session lives in one server's memory; the LB keeps the user on that server (cookie or IP hash)</td><td>Session lives in Redis or a database; any server can handle any request</td></tr>
+        <tr><td>Server dies → its users' sessions are lost; load can become uneven</td><td>Server dies → users don't notice; load spreads evenly</td></tr>
+        <tr><td>Quick fix for old apps</td><td>Recommended design for horizontal scaling (Azure: "Design services to be stateless where possible")</td></tr>
+      </table>
+      <p>Also see: vertical vs horizontal scaling (section 2), layer 4 vs layer 7 (section 5), private vs shared cache (section 7), CDN caching vs DNS caching (section 7).</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>13. Real-world example and practical relevance</h2>
+      <p><b>An example: a university results website on results day</b> (a made-up but typical setup):</p>
+      <table>
+        <tr><th>Problem on results day</th><th>What the team does</th></tr>
+        <tr><td>Lakhs of students open the site at 10 a.m.</td><td>Run <b>six app servers</b> behind a <b>load balancer</b> instead of one server (horizontal scaling)</td></tr>
+        <tr><td>One server hangs</td><td><b>Health checks</b> fail → the load balancer stops sending it traffic; students don't notice</td></tr>
+        <tr><td>The logo, CSS and JS are downloaded by every student</td><td>Serve them from a <b>CDN</b> with long <code>max-age</code> and versioned file names</td></tr>
+        <tr><td>The same result is looked up again and again</td><td>Cache each result in <b>Redis</b> with a TTL; the database only sees misses</td></tr>
+        <tr><td>A wrong mark is corrected</td><td>Update the database, then <b>delete the cached copy</b> (invalidation), so nobody sees the stale mark</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> you will use this every day in backend work. Give your service a <b>health endpoint</b> (for example <code>/health</code>) for the load balancer to check. Keep app servers <b>stateless</b> so they can scale out. Put a <b>Cache-Control</b> header on every response, with long <code>max-age</code> for hashed static files and <code>no-store</code> for sensitive ones. Choose Redis TTLs on purpose, and invalidate on writes. Read the real client IP from <code>X-Forwarded-For</code>, not from the connection. Masai School's FAQ lists "load balancers and timeouts" among the networking topics that matter for backend developer roles.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>14. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"A load balancer sits in front of a group of servers and distributes incoming requests among them using an algorithm such as round robin or least connections. It runs health checks and sends traffic only to healthy servers, so it improves availability, scalability and performance."</p>
+      <p class="say">"A CDN, or content delivery network, is a group of geographically distributed edge servers that cache copies of a website's static content close to users, so the content loads faster and the origin server gets less load."</p>
+      <p class="say">"Caching means storing a copy of frequently used data in a faster place, like memory, so later requests are served quickly without going back to the slower source. A cache hit is served from the cache; a miss goes to the source."</p>
+      <h3>🗣️ 30-second answer: "How do load balancers work, and what are their benefits?"</h3>
+      <p class="say">"When we scale horizontally, we run several identical servers, and a load balancer sits in front of them with one public address. Every request goes to the load balancer, which picks a server using an algorithm: round robin takes turns, weighted round robin favours bigger servers, least connections picks the least busy one, and IP hash keeps a client on the same server. It also health-checks each server every few seconds and stops sending traffic to a failed one. The benefits are high availability, because one server failing doesn't take the site down; scalability, because we can add servers without users noticing; and better performance, because no server is overloaded. Layer 4 load balancers route on IP and port, layer 7 ones on the HTTP request, like the URL path. Examples are NGINX, HAProxy and AWS's Application and Network Load Balancers."</p>
+      <h3>🗣️ 30-second answer: "What is a CDN?"</h3>
+      <p class="say">"A CDN is a network of edge servers spread across many cities. They cache a site's static content, like images, CSS, JavaScript and videos, near the users. DNS or anycast sends each user to a nearby edge. On a cache hit, the edge serves the file directly, which cuts latency; on a miss, it fetches the file from the origin once and keeps a copy. So the origin gets far less load and bandwidth, and the spread-out edges also help absorb DDoS attacks. Examples are Cloudflare, Akamai and Amazon CloudFront."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is load balancing / a load balancer? How does it work, and what are its benefits? (7 pages, incl. Cognizant GenC)</summary>Distributes incoming requests across a pool of servers so none is overloaded. Users reach one address (the load balancer); it picks a healthy server with an algorithm and forwards the request; health checks remove failed servers. Benefits: availability / fault tolerance, scalability, performance, easy maintenance, TLS offload. (Sections 3–4.)</details>
+      <details class="qa"><summary>Q2. What is a CDN, how does it work, and what is the benefit? (5 pages)</summary>Geographically distributed edge servers that cache static content near users. DNS or anycast routes the user to a nearby edge; hit → served from the edge; miss → fetched from the origin once and cached. Benefits: lower latency, less origin load and bandwidth, better availability, DDoS absorption. Examples: Cloudflare, Akamai, CloudFront. (Section 8.)</details>
+      <details class="qa"><summary>Q3. What is caching, and how does it improve performance? Where would you place a cache? (4 pages)</summary>Keeping copies of frequently used data in a faster store (usually memory), so repeat requests skip the slow source: lower latency and less load on the database or origin. Levels: browser, CDN, reverse proxy, application cache (Redis/Memcached), database buffer pool. Key terms: hit, miss, hit ratio, TTL, eviction (LRU). (Sections 6–7.)</details>
+      <details class="qa"><summary>Q4. What is the difference between horizontal and vertical scaling? (4 pages)</summary>Vertical = bigger machine (more CPU/RAM): simple, but has a limit, may need downtime, still a single point of failure. Horizontal = more machines behind a load balancer: grows further and survives failures, but needs stateless app servers. (Section 2.)</details>
+      <details class="qa"><summary>Q5. Which load balancing algorithms do you know? (named inside GUVI's answer to "What is load balancing?")</summary>Round robin (take turns; NGINX default), weighted round robin (by capacity), least connections (fewest active connections), IP hash (same client → same server), least response time. Static vs dynamic. (Section 4.)</details>
+      <details class="qa"><summary>Q6. Is a load balancer a reverse proxy? (underratedcoder Q25, roadmap.sh)</summary>A layer 7 load balancer is a reverse proxy: it accepts the client's connection and forwards the request to one of several healthy backend servers. A reverse proxy is the broader idea (it can also cache, compress, terminate TLS); see Lesson 38.</details>
+      <details class="qa"><summary>Q7. Explain the Cache-Control and ETag headers. (h5bp, Skill-Lync)</summary>Cache-Control sets the caching rules: max-age = fresh for N seconds; no-cache = store but revalidate before each use; no-store = don't store; private = browser only. ETag = version tag; the browser sends If-None-Match, and the server answers 304 Not Modified (no body) if unchanged. (Section 9.)</details>
+      <details class="qa"><summary>Q8. How do you ensure high availability and fault tolerance? (Deloitte, Accenture cloud questions)</summary>Remove single points of failure: several servers (horizontal scaling) behind a load balancer with health checks, spread over several data-centre zones; redundant load balancers; auto-scaling to add servers under load; caches and a CDN to reduce load on the origin; database replicas and backups.</details>
+      <details class="qa"><summary>Q9. What is the difference between CDN caching and DNS caching? (Coursera)</summary>A CDN caches content (files, responses) on edge servers near users. DNS caching stores name → IP answers in resolvers and devices for their TTL (Lesson 29).</details>
+      <details class="qa"><summary>Q10. How does anycast help CDNs? (Unstop Q86)</summary>Many servers share one IP address; internet routing delivers each user to the nearest one. CDNs and DNS services use it for low latency and to spread floods of traffic across many sites.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Isn't the load balancer a single point of failure?</summary>Only if there is one. Cloud load balancers run as several nodes in several zones; on-premises, two load balancers share a virtual IP with failover (VRRP).</details>
+      <details class="qa"><summary>Round robin vs least connections: when would you choose each?</summary>Round robin when servers and requests are similar. Least connections when request times vary a lot, because it looks at how busy each server is right now.</details>
+      <details class="qa"><summary>What are sticky sessions, and why avoid them?</summary>The load balancer keeps a user on the same server (cookie or IP hash) because the session is in that server's memory. If the server dies the session is lost, and load can become uneven. Better: stateless servers with sessions in Redis or a database.</details>
+      <details class="qa"><summary>Layer 4 vs layer 7 load balancer?</summary>L4 routes on IP and port (TCP/UDP), fast, can't see URLs (AWS NLB). L7 reads the HTTP request (path, host, headers, cookies) and can route /api and /images differently (AWS ALB, NGINX).</details>
+      <details class="qa"><summary>What is a cache hit ratio?</summary>Hits ÷ (hits + misses). 39 hits and 2 misses → about 95.1% (Cloudflare's example).</details>
+      <details class="qa"><summary>What is stale data, and how do you avoid it?</summary>A cached copy that is older than the source. Use a sensible TTL, delete (invalidate) the cached copy when the data changes, use versioned file names for static files, and purge the CDN when needed.</details>
+      <details class="qa"><summary>no-cache vs no-store?</summary>no-cache: may be stored but must be revalidated before every use. no-store: must not be stored at all.</details>
+      <details class="qa"><summary>What should not be cached?</summary>Sensitive or personal data in shared caches (bank pages, carts): mark it private or no-store. Data that must always be exactly current, unless you invalidate reliably.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"A load balancer makes one server faster." It spreads load over <b>many</b> servers; it doesn't speed up any one server.</li>
+        <li>"Round robin balances the work." It balances the <b>number of requests</b>, not their cost.</li>
+        <li>"Vertical scaling removes the single point of failure." It is still <b>one machine</b>.</li>
+        <li>"A CDN hosts the whole website." The <b>origin</b> still holds the originals and serves misses and dynamic requests.</li>
+        <li>"no-cache means don't cache." It means <b>store, but revalidate</b>; "don't store" is <b>no-store</b>.</li>
+        <li>"A cache always has the latest data." A copy can be <b>stale</b> until its TTL ends or it is invalidated.</li>
+        <li>"A 304 response sends the file again." It has <b>no body</b>; the browser reuses its copy.</li>
+        <li>Mixing up a CDN cache (content) with a DNS cache (name → IP).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>15. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p><b>Honest note:</b> this topic is <b>barely in these exams</b>. The GATE 2027 CS syllabus (IIT Madras) lists only "DNS and HTTP" from the application layer, with no CDN or load balancer. Past GATE questions on HTTP mention caching only as an assumption ("Assuming no caching", GATE CSE 2014; "The browser cache is empty", GATE CSE 2023). The IBPS SO networking topics on Oliveboard do not list load balancing, CDN or caching; cloud computing is a separate section. What does appear:</p>
+      <ul>
+        <li><b>Proxy server caches</b>: "In HTTP, ______ server is a computer that keeps copies of responses to recent requests." → <b>a proxy</b> (Testbook, Client Server Model MCQs).</li>
+        <li><b>Reverse proxy</b>: "Which server protects web servers from attacks and can provide performance and reliability benefits?" → <b>Reverse Proxy</b> (Testbook, tagged RRB Officer Scale-I Mains 2022 memory-based paper). Its explanation notes that large websites and CDNs use reverse proxies to balance load across internal servers.</li>
+        <li><b>Full forms</b>: CDN = Content Delivery (or Distribution) Network; TTL = Time To Live; LRU = Least Recently Used.</li>
+      </ul>
+      <h3>Practice numericals (exam style, written for this lesson)</h3>
+      <ul>
+        <li><b>Hit ratio</b> = hits ÷ (hits + misses). 39 hits, 2 misses → 39/41 ≈ <b>95.1%</b>. 900 hits of 1,000 requests → 90%, so the database or origin gets only <b>100</b> requests.</li>
+        <li><b>Average response time</b> = h × t<sub>hit</sub> + (1 − h) × t<sub>miss</sub>. Hit ratio 0.9, cache 2 ms, a miss costs the cache check plus a 50 ms database read (52 ms): 0.9 × 2 + 0.1 × 52 = 1.8 + 5.2 = <b>7 ms</b> (without a cache: 50 ms).</li>
+        <li><b>Weighted round robin</b>: weights 5 : 3 : 2, 1,000 requests → <b>500, 300, 200</b>.</li>
+        <li><b>Round robin</b> with 3 servers: request number n goes to server ((n − 1) mod 3) + 1. Request 10 → (9 mod 3) + 1 = <b>server 1</b>.</li>
+        <li><b>max-age</b>: a response stored at 10:00:00 with <code>max-age=600</code> is fresh until 10:10:00. At 10:07 it is used from the cache; at 10:12 it is stale and is revalidated (304 if unchanged).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>16. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html" target="_blank" rel="noopener">AWS: How CloudFront delivers content</a></td><td>Diagrams of a request going to the nearest edge, a cache hit, and a miss that goes to the origin and is then cached. Section 8's flow is taken from it.</td></tr>
+        <tr><td><a href="https://nginx.org/en/docs/http/load_balancing.html" target="_blank" rel="noopener">NGINX: Using nginx as HTTP load balancer</a></td><td>A short official page: round robin, least connections, IP hash, weights and health checks, each with a few lines of config.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" target="_blank" rel="noopener">MDN: HTTP caching</a></td><td>Private vs shared caches, max-age, no-cache vs no-store, ETag and 304, and cache busting with versioned URLs. Sections 9 and 10 quote it.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside" target="_blank" rel="noopener">Microsoft Learn: Cache-Aside pattern</a></td><td>A diagram of read-from-cache, read-from-database-on-miss, store-in-cache, and invalidate-on-update, with the stale-data pitfalls.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/cdn/what-is-a-cdn/" target="_blank" rel="noopener">Cloudflare Learning: What is a CDN?</a></td><td>An illustrated explainer of edge servers, caching near users and DDoS protection. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/performance/what-is-load-balancing/" target="_blank" rel="noopener">Cloudflare Learning: What is load balancing?</a></td><td>An illustrated explainer with static vs dynamic algorithms. Found by search.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=load+balancer+CDN+caching+explained+system+design+basics" target="_blank" rel="noopener">YouTube search: "load balancer CDN caching explained system design basics"</a></td><td>Many short animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>17. Quick revision</h2>
+      <ol>
+        <li><b>Load balancer</b> = one address in front of many identical servers; picks a <b>healthy</b> server per request (health checks). Benefits: availability, scalability, performance. Examples: NGINX, HAProxy, AWS ALB (L7) / NLB (L4).</li>
+        <li><b>Algorithms</b>: round robin (turns, NGINX default) · weighted round robin (by capacity) · least connections (least busy) · IP hash (same client → same server). <b>Sticky sessions</b> keep a user on one server; better to be <b>stateless</b>.</li>
+        <li><b>Scaling</b>: vertical = bigger machine (limit, still one SPOF); horizontal = more machines behind a load balancer.</li>
+        <li><b>Caching</b> = copy in a faster place. Hit / miss / hit ratio / TTL / LRU. Levels: browser → CDN → reverse proxy → Redis/Memcached → database buffer pool. Stale data → TTL, invalidate on write, versioned names, purge.</li>
+        <li><b>CDN</b> = edge servers near users caching static content; DNS or anycast picks the edge; miss → origin once. Lower latency, less origin load, DDoS absorption. HTTP: <code>max-age</code>, <code>no-cache</code> (revalidate), <code>no-store</code> (never store), ETag → <b>304 Not Modified</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>18. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a load balancer? How does it decide which server gets a request, and what happens when a server fails?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A load balancer sits in front of a pool of identical servers, receives every request at one address, and forwards each request to one server using an algorithm (round robin, weighted round robin, least connections, IP hash). It health-checks every server every few seconds; a server that fails its checks is taken out of rotation, so traffic goes only to healthy servers, and it is added back when it recovers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why do large websites use a CDN? Give three benefits.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Users are far from the origin server, so every request has high latency, and the origin would serve everything. A CDN caches static content on edge servers near users: (1) lower latency, since files come from a nearby city; (2) less load and bandwidth on the origin, which serves only misses; (3) better availability and DDoS absorption, because traffic is spread across many edges.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You changed a product's price in the database, but some users still see the old price for about a minute. Explain why, and give two fixes.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The app caches product data (for example in Redis) with a TTL of about a minute. After the update, the cached copy is stale, and it is served until it expires. Fixes: delete (invalidate) the cached copy right after updating the database (cache-aside); use a shorter TTL for data that changes often; or write the new value to the cache as part of the update.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Compare vertical and horizontal scaling. Which one needs a load balancer, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Vertical scaling makes one machine bigger (more CPU, RAM): simple, but limited by hardware, may need downtime, and is still a single point of failure. Horizontal scaling adds more machines running the same app: it can keep growing and survives a machine failure. Horizontal scaling needs a load balancer, because users still use one address and something must spread their requests over the servers and skip failed ones.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> What do <code>Cache-Control: no-cache</code>, <code>no-store</code> and an ETag do? When does a server reply 304 Not Modified?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">no-cache: the response may be stored but must be revalidated with the server before every use. no-store: it must not be stored at all. An ETag is a version tag for the content; the browser sends it back in If-None-Match. If the content's ETag still matches, the server replies 304 Not Modified with no body, and the browser reuses its stored copy; otherwise it sends 200 OK with the new content and a new ETag.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which load balancing algorithm sends the next request to the server with the fewest active connections?
+        <div class="opts"><button data-k="a">(a) Round robin</button><button data-k="b">(b) Least connections</button><button data-k="c">(c) IP hash</button><button data-k="d">(d) Weighted round robin</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. NGINX: "next request is assigned to the server with the least number of active connections".</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> In a CDN, a user's request for an image is answered by the nearby edge server without contacting the origin. This is called:
+        <div class="opts"><button data-k="a">(a) A cache miss</button><button data-k="b">(b) Cache invalidation</button><button data-k="c">(c) A cache hit</button><button data-k="d">(d) A health check</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Found in the edge's cache = hit. A miss would go to the origin.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> In HTTP, ______ server is a computer that keeps copies of responses to recent requests.
+        <div class="opts"><button data-k="a">(a) a regular</button><button data-k="b">(b) a proxy</button><button data-k="c">(c) an auxiliary</button><button data-k="d">(d) a remote</button></div>
+        <div class="feedback explain">Answer: <b>(b) a proxy</b> (Testbook MCQ). A proxy (web cache) keeps copies of responses and serves repeat requests itself.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../40-bandwidth-latency/">← Lesson 40</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../42-network-commands/"><b>Lesson 42: Commands: ping, ipconfig, nslookup, tracert →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

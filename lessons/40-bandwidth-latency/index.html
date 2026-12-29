@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 40: Bandwidth, Latency, Throughput, Jitter | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 40</h4>
+    <a href="#three">1. Bandwidth, latency, throughput</a>
+    <a href="#units">2. Units: bits vs bytes</a>
+    <a href="#throughput">3. Why throughput is lower</a>
+    <a href="#delays">4. The four delays</a>
+    <a href="#latency">5. RTT, distance, and why bandwidth doesn't fix lag</a>
+    <a href="#jitter">6. Jitter and packet loss</a>
+    <a href="#qos">7. QoS (Quality of Service)</a>
+    <a href="#speedtest">8. Real world: a speed test</a>
+    <a href="#developer">9. For developers: page load, API latency</a>
+    <a href="#interview">10. Interview preparation</a>
+    <a href="#gate">11. GATE / Govt corner</a>
+    <a href="#watch">12. Watch more</a>
+    <a href="#revision">13. Quick revision</a>
+    <a href="#practice">14. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill must">🔴 core definitions</span><span class="pill">Module 8 · Performance &amp; Practical</span><span class="pill">~30 min</span></div>
+      <h1>Lesson 40: Bandwidth, Latency, Throughput, Jitter (and packet loss)</h1>
+      <p class="oneliner">In one line: <b>bandwidth</b> is the <b>maximum</b> data a link can carry per second, <b>throughput</b> is what <b>actually</b> gets through per second (always at most the bandwidth, usually less), <b>latency</b> is the <b>delay</b> for data to get there (in milliseconds), <b>jitter</b> is how much that delay <b>varies</b>, and <b>packet loss</b> is the share of packets that never arrive. More bandwidth makes big downloads faster, but it does <b>not</b> remove latency, which is set mostly by distance and queues.</p>
+      <p style="color:var(--muted)">Recap: Lesson 1 listed jitter among the characteristics of good data communication. Lesson 17 introduced bandwidth, throughput and latency in one table. Lesson 18 used transmission delay (L/R) and propagation delay (d/v) for store-and-forward. Lesson 20 used them again for sliding-window efficiency. Lesson 24 showed ping's round trip time (RTT), loss and min/max. Lesson 27 showed why live calls and games prefer UDP. This lesson opens <b>Module 8</b> by putting all of these performance words in one place.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Infosys:</b> "What is Bandwidth?" and "What is Latency?" (PrepInsta, "Infosys Frequently Asked Questions" Q9 and Q10)</li>
+          <li>"What's the Difference Between Bandwidth, Throughput, and Latency?" (Tecmint Q17) · "What is bandwidth, latency and throughput?" (Masai School Q6) · "What is the difference between bandwidth and latency?" (hyring Q16; Adaface, freshers Q11) · "Define bandwidth and latency in networking terms?" (PrepInsta, fresher Q20)</li>
+          <li>"What is bandwidth?" (Unstop Q20; IndiaBIX Q93) · "What is latency in networking?" (Unstop Q34) · "What is network latency?" (GUVI Q36)</li>
+          <li>"What is QoS?" (GUVI Q33; Unstop Q46; PrepInsta Q4; PyNet Labs Q36) · "What is RTT (Round Trip Time)?" (GeeksforGeeks Q54; SoftwareTestingHelp Q39; Edureka Q34) · "Define the Term Jitter" (GeeksforGeeks Q64) · "What is the Bandwidth-Delay Product?" (GeeksforGeeks Q20)</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites, not the companies themselves. The Capgemini, Deloitte and Cognizant GenC pages (placementpreparation.io) and the TCS and Wipro guides (heynatively) had <b>no</b> performance question.</p></div>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: the <b>definitions</b> are asked a lot. "What is bandwidth?" and "What is latency?" appeared on 8 different sites each, and 5 of them ask for the difference. Learn sections 1, 2 and 5 perfectly and say them with units. <b>QoS</b> appears as a one-line "what is it?" on 6 sites. <b>Jitter, RTT and the four delays</b> are follow-ups (1 to 3 sites each). The <b>formulas</b> (L/R, d/s, bandwidth-delay product) are mainly for <b>GATE and govt exams</b>: practise them only if you take those exams.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="three">
+      <h2>1. Bandwidth, latency, throughput: three different questions <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="pipe"></div>
+      <p class="sub"><b>Why do we need three words?</b> "My internet is slow" can mean three different problems: the link is too <b>narrow</b>, the data takes too <b>long</b> to arrive, or you <b>get less</b> than you pay for. Each needs a different fix, so each has its own name.</p>
+      <ul>
+        <li><b>Bandwidth</b> = the <b>maximum</b> amount of data a link can carry per second. Its unit is <b>bits per second</b> (bps, kbps, Mbps, Gbps). It is a <b>capacity</b>, a ceiling. Unstop Q20 puts it as the maximum amount of data a connection can carry in a given time (paraphrased). <i>Pipe picture: how wide the pipe is.</i></li>
+        <li><b>Latency</b> = the <b>delay</b>: the time data takes to travel from the sender to the receiver. Its unit is <b>milliseconds</b> (ms). High Performance Browser Networking defines it as "the time from the source sending a packet to the destination receiving it." <i>Pipe picture: how long one drop takes to arrive.</i></li>
+        <li><b>Throughput</b> = the amount of data that <b>actually</b> arrives per second. Same unit as bandwidth (bits per second). It is a <b>measurement</b> of what you really get, and it is <b>at most</b> the bandwidth, usually less. Masai School Q6: the rate you actually get, which is lower than bandwidth because of overhead and loss (paraphrased). <i>Pipe picture: how much water actually comes out each second.</i></li>
+      </ul>
+      <table>
+        <tr><th></th><th>Bandwidth</th><th>Throughput</th><th>Latency</th></tr>
+        <tr><td>Question it answers</td><td>How much <b>can</b> the link carry?</td><td>How much <b>does</b> arrive?</td><td>How <b>long</b> does it take?</td></tr>
+        <tr><td>Unit</td><td>bits/second (Mbps)</td><td>bits/second (Mbps)</td><td>milliseconds (ms)</td></tr>
+        <tr><td>Kind of number</td><td>A fixed maximum (capacity)</td><td>A measured, actual rate</td><td>A time (delay)</td></tr>
+        <tr><td>Typical example</td><td>"100 Mbps plan"</td><td>Speed test shows 92 Mbps download</td><td>ping 20 ms</td></tr>
+        <tr><td>Mostly set by</td><td>The link technology and your plan</td><td>The slowest link, sharing, overhead, loss, TCP</td><td>Distance, queues, number of hops</td></tr>
+        <tr><td>Better when</td><td>Higher</td><td>Higher</td><td><b>Lower</b></td></tr>
+      </table>
+      <div class="explain"><p><b>Use the analogy carefully.</b> The pipe picture is good for the three definitions. But in a real network, latency is not only "travel time": it also includes waiting in queues and pushing the bits onto the wire (section 4). And "width" stands for <b>bits per second</b>, not for a physical size.</p></div>
+      <div class="mistake"><p><b>⚠️ Sources disagree on two small points; know both.</b> (1) <b>One-way or round trip?</b> Most sources (High Performance Browser Networking, MDN, Cisco) define latency as <b>one-way</b> delay. Tecmint Q17 and Unstop Q34 call it the time "to the destination and back", which is the <b>round trip time</b> (section 5). In an interview, say "latency is the delay; we usually measure it as round trip time with ping." (2) <b>Bandwidth in hertz?</b> In signals, bandwidth also means a <b>range of frequencies</b> in Hz. Forouzan uses "bandwidth in two contexts": hertz for a signal and bits per second for a link. IndiaBIX Q93 gives only the hertz meaning. For networking interviews, use <b>bits per second</b>. 🎯 For MCQs, know both.</p></div>
+    </section>
+
+    <section class="block" id="units">
+      <h2>2. Units: bits vs bytes, Mbps vs MB/s <span class="pill imp">🟡 A very common trap</span></h2>
+      <div data-scene="units"></div>
+      <table>
+        <tr><th>Symbol</th><th>Means</th><th>Used for</th></tr>
+        <tr><td><b>b</b> (small)</td><td><b>bit</b> (a single 0 or 1)</td><td>Network speeds: <b>Mbps</b> = megabits per second. ISPs, speed tests and Ethernet use this (Guru99 Q112: Ethernet speed is measured in Mbps).</td></tr>
+        <tr><td><b>B</b> (capital)</td><td><b>byte</b> = <b>8 bits</b></td><td>File sizes and most download windows: <b>MB/s</b> = megabytes per second.</td></tr>
+        <tr><td>k, M, G</td><td>1,000 · 1,000,000 · 1,000,000,000 (decimal)</td><td>Data rates are always decimal: 1 kbps = 1,000 bps (NIST: 1 kilobit = 1,000 bits).</td></tr>
+        <tr><td>KiB, MiB 🟢</td><td>1,024 · 1,048,576 bytes (binary)</td><td>NIST's binary prefixes. Some software (and some exam questions) still write "KB" for 1,024 bytes.</td></tr>
+        <tr><td>ms, µs</td><td>millisecond = 1/1,000 s · microsecond = 1/1,000,000 s</td><td>Latency, jitter, delays.</td></tr>
+      </table>
+      <pre>
+ Mbps → MB/s :  divide by 8        100 Mbps ÷ 8 = 12.5 MB/s   (at most)
+ MB/s → Mbps :  multiply by 8      5 MB/s × 8  = 40 Mbps
+ Download time (ideal) = file size in bits ÷ rate in bits per second
+                       1 GB = 8,000 Mb  →  8,000 ÷ 100 Mbps = 80 s (at least)</pre>
+      <ul>
+        <li><b>"My 100 Mbps plan downloads at only 11–12 MB/s. Am I cheated?"</b> No: 100 Mbps ÷ 8 = 12.5 MB/s is the maximum, and headers and other overhead take a little more (section 3).</li>
+        <li>Even good sources mix the units: AWS's "throughput vs latency" comparison page lists bandwidth and throughput in <b>MBps</b> (bytes), while ISPs and textbooks use <b>Mbps</b> (bits). Always check the b or B before you calculate.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="throughput">
+      <h2>3. Why throughput is lower than bandwidth <span class="pill imp">🟡 Common follow-up</span></h2>
+      <div data-scene="bottleneck"></div>
+      <p>Tecmint's answer to Q17 says throughput is usually lower than bandwidth because of congestion, overhead and retransmissions (paraphrased). The reasons, one by one:</p>
+      <ol>
+        <li><b>The bottleneck (slowest link).</b> Data crosses many links: Wi-Fi, your plan, the ISP, the backbone, the server's link. End-to-end throughput can never be more than the <b>slowest</b> one. Kurose &amp; Ross: with two links of rates Rs and Rc, throughput = <b>min(Rs, Rc)</b>, and that link is the "bottleneck link".</li>
+        <li><b>Sharing and congestion.</b> Links are shared by other users and devices (statistical multiplexing, Lesson 18). When more traffic arrives than a link can send, packets queue and some are dropped. That is <b>congestion</b>.</li>
+        <li><b>Overhead.</b> Every packet carries headers (Lesson 8): with a 1500-byte IP packet, 40 bytes go to the IP and TCP headers, so at most 1460/1500 ≈ <b>97%</b> is your data. TCP also sends ACKs.</li>
+        <li><b>Loss and retransmission.</b> A lost packet must be sent again (Lesson 26), which uses time and capacity, and TCP's congestion control slows the sender down when it sees loss (Lesson 28).</li>
+        <li><b>The TCP window and the round trip.</b> TCP may only have one window of unacknowledged data in flight (Lesson 20). So throughput ≤ <b>window ÷ RTT</b>. The original 16-bit window field allows at most 64 KiB (RFC 7323), so over a 100 ms round trip a single connection could reach only 65,535 × 8 ÷ 0.1 ≈ <b>5.24 Mbps</b>, however fast the link. The <b>window scale</b> option (RFC 7323) allows windows up to 1 GiB.</li>
+        <li><b>The ends themselves 🟢:</b> a busy server, a slow disk, weak Wi-Fi signal, or deliberate <b>bandwidth throttling</b> (an ISP or admin slowing some traffic on purpose; PrepInsta Q16).</li>
+      </ol>
+      <h3>Bandwidth-delay product (BDP) <span class="pill imp">🟡</span> <span class="pill gate">🎯</span></h3>
+      <ul>
+        <li><b>BDP = bandwidth × delay</b>: how many bits fit "in the pipe". Forouzan: the link is a pipe whose cross-section is the bandwidth and length is the delay; "the bandwidth-delay product defines the number of bits that can fill the link."</li>
+        <li>For a sender that must keep the link busy until the first ACK returns, use <b>bandwidth × RTT</b> (GeeksforGeeks Q20: "BDP = Bandwidth × RTT"). That is the <b>window size</b> needed for full speed. Example: 100 Mbps × 50 ms = 5,000,000 bits = 625 KB in flight.</li>
+        <li>RFC 7323 calls a path with a large BDP a "long, fat network" (LFN): long delay and high bandwidth. Satellite links and intercontinental links are typical.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="delays">
+      <h2>4. The four delays that make up latency <span class="pill imp">🟡 Follow-up</span> <span class="pill gate">🎯 GATE numericals</span></h2>
+      <div data-scene="delays"></div>
+      <p>At every hop (every router or switch on the path), a packet meets four delays. Kurose &amp; Ross write it as <b>d<sub>nodal</sub> = d<sub>proc</sub> + d<sub>queue</sub> + d<sub>trans</sub> + d<sub>prop</sub></b>; Forouzan writes latency = propagation time + transmission time + queuing time + processing delay. Same four parts.</p>
+      <table>
+        <tr><th>Delay</th><th>What happens</th><th>Formula / size</th><th>Depends on</th></tr>
+        <tr><td><b>Processing</b></td><td>The router reads the header, checks for bit errors, picks the output link</td><td>Kurose: "typically &lt; msec" (usually microseconds)</td><td>Router speed</td></tr>
+        <tr><td><b>Queuing</b></td><td>The packet waits in the output buffer behind other packets</td><td>From 0 to many ms; changes all the time</td><td><b>Traffic / congestion</b> (Kurose: "depends on congestion level of router")</td></tr>
+        <tr><td><b>Transmission</b> (also called serialization delay, Cisco)</td><td>Pushing all the packet's bits onto the link, one after another</td><td><b>L / R</b> (L = packet length in bits, R = link rate in bps)</td><td>Packet size and <b>bandwidth</b>, not distance</td></tr>
+        <tr><td><b>Propagation</b></td><td>Each bit travels the length of the link</td><td><b>d / s</b> (d = distance, s ≈ 2 × 10<sup>8</sup> m/s in fibre or copper)</td><td><b>Distance</b> and medium, not bandwidth</td></tr>
+      </table>
+      <div class="explain"><p><b>Everyday picture (Kurose &amp; Ross's "caravan" analogy, adapted):</b> a convoy of 10 cars (the bits of one packet) drives from one toll plaza to the next. <b>Processing</b> = the guard checks your ticket. <b>Queuing</b> = waiting behind other convoys at the booth. <b>Transmission</b> = the time for all 10 of your cars to pass through the booth (more booths per second = higher bandwidth). <b>Propagation</b> = driving the 100 km to the next plaza (only distance and speed matter).</p></div>
+      <ul>
+        <li><b>Transmission vs propagation (most confused pair):</b> transmission is about <b>how many bits and how fast you push them</b>; propagation is about <b>how far they travel</b>. Example: a 1500-byte packet on 100 Mbps: 12,000 ÷ 10<sup>8</sup> = <b>120 µs</b> to push out. 2,000 km of fibre: 2 × 10<sup>6</sup> ÷ (2 × 10<sup>8</sup>) = <b>10 ms</b> to travel.</li>
+        <li><b>Which one dominates?</b> Forouzan's two examples over 12,000 km: a small 2.5 KB email on a 1 Gbps link → transmission 0.02 ms, propagation 50 ms: <b>propagation dominates</b>. A 5 MB image on 1 Mbps → transmission 40 s: <b>transmission dominates</b>.</li>
+        <li><b>Fixed vs variable:</b> for a given path, processing, transmission and propagation are roughly <b>fixed</b>; <b>queuing varies</b>. That variation is jitter (section 6), and a full queue means dropped packets.</li>
+        <li><b>Over several hops</b> (store-and-forward), transmission and propagation repeat on every link (Lesson 18 has the N × L/R formula).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="latency">
+      <h2>5. RTT, distance, and why more bandwidth doesn't fix lag <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="distance"></div>
+      <ul>
+        <li><b>RTT (round trip time)</b> = the time for a packet to go to the other side <b>and</b> for the reply to come back. GeeksforGeeks Q54: measured in milliseconds, commonly with ping (paraphrased). <code>ping</code> prints it as <code>time=…ms</code> (Lesson 24). For a symmetric path, RTT ≈ 2 × one-way latency.</li>
+        <li><b>Distance sets a floor.</b> Light in fibre travels about <b>200,000 km per second</b> (High Performance Browser Networking: "around 200,000,000 meters per second"). So every 1,000 km of fibre adds at least 5 ms one way, 10 ms round trip. Nothing can make it faster except a shorter path.</li>
+      </ul>
+      <table>
+        <tr><th>From Mumbai to…</th><th>Straight-line distance</th><th>Minimum RTT in fibre</th></tr>
+        <tr><td>Delhi</td><td>≈ 1,150 km</td><td>≈ 11.5 ms</td></tr>
+        <tr><td>Singapore</td><td>≈ 3,900 km</td><td>≈ 39 ms</td></tr>
+        <tr><td>Frankfurt</td><td>≈ 6,560 km</td><td>≈ 66 ms</td></tr>
+        <tr><td>US East (Virginia)</td><td>≈ 12,850 km</td><td>≈ 128 ms</td></tr>
+        <tr><td>Via a geostationary satellite 🟢</td><td>35,786 km up (ESA) and down, both ways</td><td>≈ 477 ms or more (radio at the speed of light)</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">Our own calculation: great-circle distance (haversine formula) ÷ 200,000 km/s × 2. Real cables do not run in straight lines, and routers add processing and queuing, so real pings are <b>higher</b> than these floors. For comparison, HPBN's table gives a minimum fibre RTT of 56 ms for New York to London and 160 ms for New York to Sydney.</p>
+      <h3>Why higher bandwidth doesn't fix latency</h3>
+      <ul>
+        <li>Bandwidth only shortens <b>transmission</b> delay (L/R). For small packets that part is already tiny: a 100-byte game packet takes 16 µs at 50 Mbps and 1.6 µs at 500 Mbps. Propagation and queuing stay the same, so the <b>ping hardly changes</b>.</li>
+        <li><b>Big transfers</b> are different: a 2 GB file takes 320 s at 50 Mbps and 32 s at 500 Mbps. So: <b>big downloads are bandwidth-bound; small, chatty traffic (games, calls, web requests, API calls) is latency-bound.</b></li>
+        <li><b>Real data (web pages):</b> High Performance Browser Networking reports Google's Mike Belshe study. Upgrading from 1 to 2 Mbps "nearly halves the page loading time", but from 5 to 10 Mbps gives "a mere 5% improvement". Meanwhile, "for every 20 millisecond improvement in latency, we have a linear improvement in page loading times." Its conclusion: "Latency, not bandwidth, is the performance bottleneck for most websites!"</li>
+        <li><b>High bandwidth with high latency is possible:</b> a geostationary satellite link can be fast for downloads but still have a round trip near half a second (hyring Q16 uses this very example).</li>
+        <li><b>Gaming:</b> the game sends your moves to the server and waits for the result, so every action costs a round trip. Riot Games built VALORANT servers "around the world" to "deliver 35ms ping to 70% of our player base". A closer server is the fix, not a bigger plan.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="jitter">
+      <h2>6. Jitter and packet loss <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="jitter"></div>
+      <ul>
+        <li><b>Jitter</b> = the <b>variation in delay</b> from packet to packet. GeeksforGeeks Q64: the variation in packet delivery delay, which affects voice and video quality, measured in milliseconds. Cisco: "Jitter is the variation of delay of received packets." Its standard name is <b>packet delay variation</b>; RFC 5481 says "some refer to this phenomenon as 'jitter'."</li>
+        <li><b>Latency vs jitter:</b> latency is <b>how long</b>; jitter is <b>how steady</b>. A link with a constant 200 ms delay has high latency but zero jitter. A link with delays of 10, 60, 15, 80 ms has a moderate average (about 41 ms) but high jitter.</li>
+        <li><b>Cause:</b> mostly <b>queuing delay that keeps changing</b> as traffic comes and goes (section 4). Also Wi-Fi retries and route changes. MDN adds congestion, packet loss and packets taking different paths.</li>
+        <li><b>Why it hurts calls and games:</b> audio is sent as a steady stream (RFC 3551: by default one packet every <b>20 ms</b>). If packets arrive unevenly and are played the moment they arrive, the voice sounds choppy; in games, movement stutters.</li>
+        <li><b>Jitter buffer</b> (de-jitter buffer, playout buffer): the receiver holds packets for a short time, puts them in order, and plays them out at a steady pace. Trade-off: it <b>adds a little delay</b>. RFC 5481: "The buffer must be big enough to accommodate the expected variation of delay, or packet loss will result." Cisco: packets that arrive outside the buffer's range "are discarded and dropouts are heard in the audio."</li>
+        <li><b>One simple way to measure it:</b> average the differences between consecutive delays. Delays 40, 42, 41, 70, 43 ms → differences 2, 1, 29, 27 → jitter ≈ <b>14.75 ms</b>. (Cloudflare's speed test reports jitter as the average variation between consecutive RTT measurements, paraphrased. RTP uses a smoothed formula, RFC 3550 🟢.)</li>
+      </ul>
+      <h3>Packet loss <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Packet loss</b> = packets sent but never received, usually shown as a <b>percentage</b> (ping shows "Lost = 0 (0% loss)", Lesson 24).</li>
+        <li><b>Causes:</b> a <b>full router buffer</b> during congestion (Kurose: a "packet arriving to full queue dropped"); <b>corrupted</b> packets that fail the checksum or CRC and are discarded (Lessons 19, 27); weak Wi-Fi; firewalls or rate limits dropping on purpose.</li>
+        <li><b>Effects:</b> TCP resends the data and slows down (Lessons 26, 28), so <b>throughput drops and delay grows</b>. UDP apps (calls, games) just lose that piece: a glitch or a frozen frame (Lesson 27).</li>
+      </ul>
+      <table>
+        <tr><th>Real-time voice target (Cisco)</th><th>One-way delay</th><th>Jitter</th><th>Loss</th></tr>
+        <tr><td>Voice</td><td>&lt; 150 ms</td><td>&lt; 30 ms</td><td>&lt; 1%</td></tr>
+        <tr><td>Video (interactive)</td><td>&lt; 200–400 ms</td><td>&lt; 30–50 ms</td><td>&lt; 0.1–1%</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">From Cisco's CCNA "Enterprise Networking, Security, and Automation" Module 9 (QoS Concepts) slides. GUVI's QoS answer quotes the same voice numbers. These are design guidelines, not hard rules.</p>
+    </section>
+
+    <section class="block" id="qos">
+      <h2>7. QoS (Quality of Service) <span class="pill imp">🟡 Know the definition</span></h2>
+      <div data-scene="qos"></div>
+      <ul>
+        <li><b>QoS</b> = a set of techniques that give <b>priority</b> to important or time-sensitive traffic (voice, video calls) when a link is <b>congested</b>, so that it gets low delay, low jitter and low loss. GUVI Q33: "Quality of Service prioritizes network traffic to ensure critical data receives appropriate treatment."</li>
+        <li><b>Why:</b> the internet's basic design is <b>best effort</b>: "provides no guarantees" and treats an emergency voice packet the same as an email attachment (Cisco ENSA). Under congestion, everyone waits in the same queue.</li>
+        <li><b>How (the main tools):</b> <b>classification</b> (decide what kind of traffic a packet is), <b>marking</b> (write a priority value into the packet: the <b>DSCP</b> field in the IP header 🟢), <b>queuing</b> (separate queues, the priority queue served first), and <b>shaping / policing</b> (limit how fast some traffic may go). Unstop Q46 lists traffic classification, traffic shaping and bandwidth allocation as its parts.</li>
+        <li><b>It only acts under congestion.</b> Cisco: "A device implements QoS only when it is experiencing some type of congestion." QoS <b>cannot create bandwidth</b>; it decides who waits.</li>
+        <li><b>Models 🟢:</b> <b>best effort</b> (no QoS), <b>IntServ</b> (reserve resources per flow; strong guarantees but does not scale), <b>DiffServ</b> (mark packets into classes, each router treats each class differently; scales well). For voice, Cisco uses the DSCP class <b>EF (Expedited Forwarding), value 46</b> 🎯.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="speedtest">
+      <h2>8. Real world: what a speed test measures <span class="pill imp">🟡</span></h2>
+      <table>
+        <tr><th>Number on the screen</th><th>Which idea</th><th>What it means</th></tr>
+        <tr><td><b>Download</b> (Mbps)</td><td>Throughput</td><td>How fast data actually came <b>from</b> the test server to you</td></tr>
+        <tr><td><b>Upload</b> (Mbps)</td><td>Throughput</td><td>How fast data went <b>from</b> you to the server (often lower on home plans; matters for video calls and uploads)</td></tr>
+        <tr><td><b>Ping / latency</b> (ms)</td><td>RTT</td><td>Round trip to the test server. Cloudflare's test reports it <b>idle</b> (nothing else running) and <b>loaded</b> (during the download or upload)</td></tr>
+        <tr><td><b>Jitter</b> (ms)</td><td>Delay variation</td><td>How much those ping times varied</td></tr>
+        <tr><td><b>Packet loss</b> (%)</td><td>Loss</td><td>Share of test packets that never arrived</td></tr>
+      </table>
+      <ul>
+        <li>A speed test measures <b>throughput</b>, not the raw bandwidth of the line: it is what you actually got at that moment, to that server.</li>
+        <li>The test server is usually <b>near you</b>, so its ping is low. Your ping to a far game server or website will be higher (section 5).</li>
+        <li><b>Loaded latency much higher than idle latency</b> means packets are queuing behind your own big transfer. Very large router buffers make this worse; this is called <b>bufferbloat</b> 🟢 (HPBN: routers shipping with large buffers add delay).</li>
+        <li>"Fast download but a choppy video call" usually points to <b>jitter, loss or a weak upload</b>, not to download bandwidth.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="developer">
+      <h2>9. For developers: page load, API latency, p95/p99 <span class="pill imp">🟡</span></h2>
+      <ul>
+        <li><b>Round trips add up.</b> A new HTTPS connection needs a DNS lookup (if not cached), the TCP handshake (1 RTT, Lesson 26), the TLS handshake (1 RTT for TLS 1.3, Lesson 32), and then the request and response (1 RTT). MDN: on a first request, "latency is longer because it includes a DNS lookup, a TCP handshake, the secure TLS negotiation." At 150 ms RTT, three round trips are already 450 ms before the page even starts, whatever your bandwidth.</li>
+        <li><b>How to reduce latency</b> (hyring Q46 "How do you reduce latency in a networked application?"): put servers or cached content <b>closer to users</b> (CDN and edge servers, Lesson 41); <b>reuse connections</b> (keep-alive, connection pools, Lesson 26); make <b>fewer round trips</b> (fewer requests, batching); <b>cache</b>; <b>compress</b> (fewer bytes = less transmission time); newer protocols such as HTTP/2 and HTTP/3 (Lessons 27, 31).</li>
+        <li><b>Find where the time goes:</b> browser DevTools → Network tab shows each request's DNS, connecting, TLS, waiting and receiving times, and can <b>throttle</b> to a slow profile (MDN: "Regular 3G" = 750 kbps down, 250 kbps up, 100 ms minimum latency). <code>ping</code> gives RTT, <code>traceroute</code> shows where delay starts (Lesson 24). If the server's "waiting" time is long but the download part is fast, the problem is on the server, not the network (underratedcoder Q28 follow-up: "On the server. The bytes are fine.").</li>
+        <li><b>p95 / p99 latency 🟢:</b> averages hide slow requests. AWS CloudWatch: "p95 is the 95th percentile and means that 95 percent of the data within the period is lower than this value." <b>p99</b> = 99% of requests were faster than this; AWS: p99 "tells you the worst customer experience, ignoring outliers." hyring's answer: measure tail latency (p95/p99) rather than averages.</li>
+      </ul>
+      <pre>
+ 100 API calls sorted by time:   p50 (median) = 80 ms   p95 = 300 ms   p99 = 2 s
+ The average may look fine, but 1 in 100 users waits about 2 seconds: that is what p99 shows.</pre>
+      <p style="color:var(--muted);font-size:.9rem">The numbers in this box are an illustrative example, not a measurement.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>10. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Bandwidth is the maximum amount of data a link can carry per second, measured in bits per second. Throughput is the amount of data that actually gets through per second, which is usually lower. Latency is the delay for data to travel from source to destination, measured in milliseconds, usually as round trip time with ping."</p>
+      <h3>🗣️ 30-second answer: "What's the difference between bandwidth, throughput and latency?"</h3>
+      <p class="say">"Think of a water pipe. Bandwidth is how wide the pipe is: the maximum capacity, like a 100 megabits per second plan. Throughput is how much water actually comes out per second, the real rate you measure, and it is lower than bandwidth because of the slowest link on the path, sharing and congestion, header overhead and packet loss. Latency is how long one drop takes to arrive, in milliseconds; it is set mostly by distance and queuing, and we measure it as round trip time with ping. They are independent: more bandwidth speeds up big downloads, but it does not reduce latency much, so a far game server still lags on a fast plan. Jitter is how much the latency varies, which hurts calls and games."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many sites we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is bandwidth? (8 sites: Unstop Q20, IndiaBIX Q93, PrepInsta Infosys Q9, wecreateproblems Q18, Adaface, + inside Q3 below)</summary>The maximum amount of data a link can carry per second, measured in bits per second (Mbps, Gbps). It is a capacity, set by the link technology and your plan. (In signals it also means a frequency range in Hz.)</details>
+      <details class="qa"><summary>Q2. What is latency? (8 sites: GUVI Q36, Unstop Q31 and Q34, PrepInsta Infosys Q10, wecreateproblems Q19, + inside Q3 below)</summary>The delay for data to travel from source to destination, in milliseconds. It is the sum of processing, queuing, transmission and propagation delays along the path. Usually measured as round trip time with ping. Lower is better.</details>
+      <details class="qa"><summary>Q3. What's the difference between bandwidth, throughput and latency? (5 sites: Tecmint Q17, Masai School Q6, hyring Q16, Adaface Q11, PrepInsta fresher Q20)</summary>Bandwidth = maximum capacity (bits/s). Throughput = actual rate achieved (bits/s), at most the bandwidth, usually lower. Latency = delay (ms). Pipe picture: width, water actually coming out, time for one drop. More bandwidth does not necessarily reduce latency (Tecmint's answer says this too).</details>
+      <details class="qa"><summary>Q4. What is QoS? (6 sites: GUVI Q33, Unstop Q46, PrepInsta Q4, PyNet Labs Q36, Adaface, wecreateproblems Q25)</summary>Quality of Service: techniques that prioritise time-sensitive traffic (voice, video) when a link is congested, to keep its delay, jitter and loss low. Tools: classification, marking (DSCP), priority queuing, shaping/policing. It does not create bandwidth; it decides who waits.</details>
+      <details class="qa"><summary>Q5. What is RTT (round trip time)? (3 sites: GeeksforGeeks Q54, SoftwareTestingHelp Q39, Edureka Q34)</summary>The time for a packet to reach the other end and for the reply to come back. Measured in ms, shown by ping. Lower RTT = lower latency. TCP, TLS and HTTP each cost round trips, so RTT drives page and API speed.</details>
+      <details class="qa"><summary>Q6. How do you reduce latency? / How would you find the cause of high latency? (3 sites: hyring Q46, PyNet Labs Q50, wecreateproblems)</summary>Find it: ping and traceroute (where does delay start?), compare idle vs loaded latency (queuing), check loss and link utilisation, check the server's own response time. Reduce it: servers or CDN closer to users, reuse connections, fewer round trips, caching, compression, QoS for real-time traffic.</details>
+      <details class="qa"><summary>Q7. What is jitter? (GeeksforGeeks Q64; Adaface asks how to design for "minimal latency and jitter")</summary>The variation in packet delay from one packet to the next, in ms. Caused mainly by changing queuing delay. It makes voice choppy and games stutter. Fixed at the receiver with a jitter buffer (adds a little delay) and in the network with QoS.</details>
+      <details class="qa"><summary>Q8. What are propagation delay and transmission delay? How do they affect latency? (GeeksforGeeks Q55)</summary>Transmission = time to push all bits onto the link = L/R (depends on packet size and bandwidth). Propagation = time for a bit to travel the distance = d/s (depends on distance). Latency also adds processing and queuing delay.</details>
+      <details class="qa"><summary>Q9. What is the bandwidth-delay product? (GeeksforGeeks Q20; GATE CSE 2006)</summary>Bandwidth × delay = how many bits fit in the pipe. With RTT, it is how much data must be in flight to keep the link busy until the first ACK returns, so it sets the window size needed for full speed. Example: 100 Mbps × 50 ms = 625 KB.</details>
+      <details class="qa"><summary>Q10. Users report packet loss. How would you troubleshoot it? (PyNet Labs Q51)</summary>Confirm with ping or mtr (how much, and from which hop), check interface error counters and cables, Wi-Fi signal, link utilisation (congestion drops), and firewall or rate-limit drops. Loss lowers TCP throughput and causes glitches in calls.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Does more bandwidth reduce latency?</summary>Only the transmission part (L/R), which is tiny for small packets. Propagation (distance) and queuing don't change. So big downloads get faster, but ping, page start-up and game lag barely improve.</details>
+      <details class="qa"><summary>Can throughput ever be higher than bandwidth?</summary>No. Bandwidth is the maximum; throughput is at most the bandwidth of the slowest link on the path.</details>
+      <details class="qa"><summary>Why does my 100 Mbps plan download at 12 MB/s?</summary>Mbps is megabits, MB/s is megabytes: 100 ÷ 8 = 12.5 MB/s maximum, and overhead takes a bit more.</details>
+      <details class="qa"><summary>Which delay depends on distance, and which on bandwidth?</summary>Propagation depends on distance (d/s). Transmission depends on packet size and bandwidth (L/R). Queuing depends on traffic. Processing depends on the router.</details>
+      <details class="qa"><summary>Which delay changes the most?</summary>Queuing delay: from zero on an idle link to large under congestion. Its variation is jitter.</details>
+      <details class="qa"><summary>Latency vs RTT?</summary>Latency is usually one-way delay; RTT is there and back (≈ 2 × one-way on a symmetric path). Tools like ping measure RTT because the sender cannot easily time a one-way trip.</details>
+      <details class="qa"><summary>What does a jitter buffer cost?</summary>Extra delay: it holds packets before playing them. Too small and late packets are dropped; too big and the call feels delayed.</details>
+      <details class="qa"><summary>A video call is choppy, but the speed test shows 200 Mbps download. Why?</summary>Calls need low latency, low jitter, low loss and enough upload, not huge download bandwidth. Check jitter and loss, loaded latency, Wi-Fi quality and the upload speed.</details>
+      <details class="qa"><summary>A file transfer from India to the US gets only a few Mbps on a fast link. Why?</summary>High RTT: a single TCP connection can reach at most window ÷ RTT, and any loss makes TCP slow down. Use window scaling (large windows), parallel connections, or a server closer to the user.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"Bandwidth is speed." It is <b>capacity</b>. The speed you get is <b>throughput</b>, and "how fast it feels" depends a lot on <b>latency</b>.</li>
+        <li>Mixing <b>Mbps</b> and <b>MB/s</b>. Divide or multiply by 8.</li>
+        <li>"Higher bandwidth means lower latency." Mostly false: distance and queues set latency.</li>
+        <li>Confusing <b>transmission</b> delay (L/R, pushing bits out) with <b>propagation</b> delay (d/s, travel time).</li>
+        <li>Calling jitter "high latency". Jitter is the <b>variation</b> of latency.</li>
+        <li>"QoS makes the internet faster." It only <b>reorders who waits</b> under congestion.</li>
+        <li>"Ping measures speed." Ping measures <b>RTT and loss</b>, not bandwidth (Lesson 24).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>11. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <table>
+        <tr><th>Quantity</th><th>Formula</th><th>Note</th></tr>
+        <tr><td>Transmission delay</td><td><b>L / R</b></td><td>L in bits, R in bits/s (Kurose: d<sub>trans</sub> = L/R)</td></tr>
+        <tr><td>Propagation delay</td><td><b>d / s</b></td><td>s ≈ 2 × 10<sup>8</sup> m/s in cable/fibre unless given; some questions give s as µs per km</td></tr>
+        <tr><td>Delay at one node</td><td>d<sub>proc</sub> + d<sub>queue</sub> + d<sub>trans</sub> + d<sub>prop</sub></td><td>Forouzan: latency = propagation + transmission + queuing + processing</td></tr>
+        <tr><td>N links, 1 packet, store-and-forward</td><td>N × L/R + N × d/s (+ processing at each switch)</td><td>Lesson 18 (also P packets: (N + P − 1) × L/R + N × d/s)</td></tr>
+        <tr><td>Throughput</td><td>data delivered ÷ time; end-to-end ≤ min(R<sub>1</sub>, R<sub>2</sub>, …)</td><td>Bottleneck link (Kurose)</td></tr>
+        <tr><td>Bandwidth-delay product</td><td>R × one-way delay (bits that fill the link) or R × RTT (data in flight before the first ACK)</td><td>Read which one the question wants; window-size questions use RTT</td></tr>
+        <tr><td>TCP maximum throughput</td><td>window ÷ RTT</td><td>16-bit window → 64 KiB without window scaling (RFC 7323)</td></tr>
+        <tr><td>Traffic intensity 🟢</td><td><b>La / R</b> (a = packets per second)</td><td>Kurose: ≈ 0 → small queuing delay; → 1 → large; &gt; 1 → "average delay infinite!"</td></tr>
+        <tr><td>Units</td><td>1 kbps = 1,000 bps · 1 byte = 8 bits</td><td>"1 KB" may be 1,000 or 1,024 bytes: follow the question</td></tr>
+      </table>
+      <h3>Worked examples (every answer re-checked with a script)</h3>
+      <ol>
+        <li><b>Forouzan Ex. 3.44 (throughput):</b> a 10 Mbps network passes 12,000 frames per minute of 10,000 bits each. Throughput = 12,000 × 10,000 ÷ 60 = <b>2 Mbps</b>, one-fifth of the bandwidth.</li>
+        <li><b>Forouzan Ex. 3.45 (propagation):</b> 12,000 km at 2.4 × 10<sup>8</sup> m/s → 12 × 10<sup>6</sup> ÷ 2.4 × 10<sup>8</sup> = <b>50 ms</b>.</li>
+        <li><b>Forouzan Ex. 3.46 / 3.47:</b> 2.5 KB email at 1 Gbps: transmission = 20,000 ÷ 10<sup>9</sup> = <b>0.020 ms</b> (propagation 50 ms dominates). 5 MB image at 1 Mbps: transmission = 4 × 10<sup>7</sup> ÷ 10<sup>6</sup> = <b>40 s</b> (transmission dominates).</li>
+        <li><b>UGC NET CS, Oct 2022 (Testbook):</b> 3000 km trunk, 1.536 Mbps, 64-byte frames, propagation 6 µs/km. T<sub>t</sub> = 512 ÷ 1.536 × 10<sup>6</sup> ≈ <b>333.33 µs</b>; T<sub>p</sub> = 3000 × 6 = <b>18,000 µs</b>.</li>
+        <li><b>GATE CSE 2006 Q44 (GATE Overflow):</b> 32-byte packets, RTT 80 ms, bottleneck 128 kbps; optimal window? BDP = 128,000 × 0.08 = 10,240 bits; ÷ 256 bits per packet = <b>40 packets</b>.</li>
+        <li><b>GATE CSE 2015 Set 3 Q36 (GATE Overflow):</b> two hosts via a packet switch, 10<sup>7</sup> bps links, 20 µs propagation per link, switch forwards 35 µs after receiving; 10,000 bits sent as two 5,000-bit packets. Per packet L/R = 500 µs. Last bit arrives at 2 × 500 + 20 + 35 + 500 + 20 = <b>1575 µs</b>.</li>
+        <li>⚠️ <b>UGC NET CS, Mar 2023 (Testbook):</b> 10 Mbps Ethernet, 2500 m, "512 bytes" frame, 2 × 10<sup>8</sup> m/s. The marked answer is 51.2 µs and 12.5 µs. Propagation 12.5 µs is right, but 51.2 µs is the time for <b>512 bits</b>; 512 bytes would be 4,096 ÷ 10<sup>7</sup> = <b>409.6 µs</b>. A real example of why bits vs bytes matters.</li>
+      </ol>
+      <h3>MCQ facts</h3>
+      <ul>
+        <li>"The capacity of the telecommunication channel stated in megabyte or gigabits per second is called" → <b>Bandwidth</b> (KSET 2020, Testbook). Unit: bits per second; in signal processing, hertz.</li>
+        <li>Delay that depends on <b>packet length and link rate</b> → transmission. On <b>distance</b> → propagation. On <b>congestion</b> → queuing. Header check / routing decision → processing.</li>
+        <li><b>Jitter</b> = variation in packet delay (one of the characteristics of data communication with delivery, accuracy and timeliness: Lesson 1).</li>
+        <li>Transmission delay is also called <b>serialization delay</b> (Cisco). Throughput ≤ bandwidth, always.</li>
+        <li>Practise more: Lesson 18 (store-and-forward), Lesson 20 (sliding-window efficiency), Lesson 21 (CSMA/CD minimum frame size).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>12. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/end-end-throughput-simple.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: End-to-End Throughput</a></td><td>Fresh "which link is the bottleneck?" problems with solutions (section 3). From the textbook authors' site; listed on its Chapter 1 page.</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/end-end-delay.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: End-to-End Delay</a></td><td>Practise transmission + propagation delay over several links (section 4, GATE corner).</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/qdelay.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: Queuing Delay</a></td><td>How queuing delay grows as a link gets busier (traffic intensity).</td></tr>
+        <tr><td><a href="https://hpbn.co/primer-on-latency-and-bandwidth/" target="_blank" rel="noopener">High Performance Browser Networking: Primer on Latency and Bandwidth</a></td><td>Free book chapter by Ilya Grigorik: the four delays, speed of light in fibre, the New York–London/Sydney table, last-mile latency, bufferbloat.</td></tr>
+        <tr><td><a href="https://blog.cloudflare.com/how-does-cloudflares-speed-test-really-work/" target="_blank" rel="noopener">Cloudflare blog: How does Cloudflare's speed test really work?</a></td><td>What a speed test measures: download/upload, idle and loaded latency, jitter, packet loss (section 8).</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Understanding_latency" target="_blank" rel="noopener">MDN: Understanding latency</a></td><td>Latency in the browser, request timings and network throttling in DevTools (section 9).</td></tr>
+        <tr><td><a href="https://dmccreary.github.io/information-systems/sims/bandwidth-latency-throughput/" target="_blank" rel="noopener">Interactive sim: bandwidth, latency, throughput (pipe and packets)</a></td><td>Pipe width = bandwidth, length = latency, a counter for throughput, with LAN-to-satellite presets. Concept is sound; we did not check its numbers.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=bandwidth+vs+latency+vs+throughput+explained" target="_blank" rel="noopener">YouTube search: "bandwidth vs latency vs throughput explained"</a></td><td>Short explainer videos. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=network+jitter+explained+jitter+buffer" target="_blank" rel="noopener">YouTube search: "network jitter explained jitter buffer"</a></td><td>Videos on jitter and jitter buffers. ⚠️ <b>Search link</b>.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>13. Quick revision</h2>
+      <ol>
+        <li><b>Bandwidth</b> = max capacity (bits/s). <b>Throughput</b> = actual rate (bits/s), ≤ bandwidth. <b>Latency</b> = delay (ms), usually measured as <b>RTT</b> with ping. <b>Jitter</b> = variation of delay. <b>Packet loss</b> = % of packets that never arrive.</li>
+        <li><b>Mbps ÷ 8 = MB/s.</b> 100 Mbps plan → at most 12.5 MB/s.</li>
+        <li>Throughput &lt; bandwidth because of the <b>bottleneck link</b>, sharing/congestion, header overhead, loss and resends, and TCP's <b>window ÷ RTT</b> limit. BDP = bandwidth × RTT = data needed in flight.</li>
+        <li>Latency per hop = <b>processing + queuing + transmission (L/R) + propagation (d/s)</b>. Queuing varies → jitter; full queue → loss.</li>
+        <li>More bandwidth helps <b>big downloads</b>, not <b>lag</b>: distance sets a floor (≈ 10 ms RTT per 1,000 km of fibre). Fix latency with closer servers (CDN), fewer round trips, reused connections. Calls need low jitter and loss (jitter buffer, QoS).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>14. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, numerical, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> Define bandwidth, throughput and latency, with the unit of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Bandwidth: the maximum data a link can carry per second (bits per second, e.g. Mbps). Throughput: the data that actually gets through per second (bits per second), at most the bandwidth and usually lower. Latency: the delay for data to travel from source to destination (milliseconds), usually measured as round trip time with ping.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why is the throughput you measure usually lower than the bandwidth you pay for? Give four reasons.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) The slowest link on the path (the bottleneck) limits everything. (2) Links are shared, and congestion makes packets wait or drop. (3) Headers and ACKs use part of the capacity. (4) Lost packets are resent and TCP slows down. Also: TCP's window ÷ RTT limit, busy servers, weak Wi-Fi.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> A friend upgrades from 100 Mbps to 1 Gbps, but his ping to a game server in Europe stays at about 140 ms. Explain why, and what would actually lower it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">More bandwidth only shortens transmission delay, which for small game packets is already microseconds. Ping is dominated by propagation over thousands of kilometres (about 10 ms of round trip per 1,000 km of fibre) plus queuing at routers. A closer server (for example in India or Singapore), a less congested route, or a wired connection instead of busy Wi-Fi would lower it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> What is the difference between latency and jitter? How does a jitter buffer help, and what does it cost?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Latency is how long a packet takes; jitter is how much that time varies from packet to packet (mainly because queuing delay changes). A jitter buffer holds incoming packets briefly, puts them in order and plays them out at a steady pace, so the voice sounds smooth. The cost is extra delay, and packets later than the buffer allows are dropped.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Numerical)</b> A 1500-byte packet is sent over a 10 Mbps link that is 2,000 km long (signal speed 2 × 10<sup>8</sup> m/s). Find the transmission delay and the propagation delay. Which is larger?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Transmission = L/R = 12,000 bits ÷ 10<sup>7</sup> bps = 1.2 ms. Propagation = d/s = 2 × 10<sup>6</sup> m ÷ 2 × 10<sup>8</sup> m/s = 10 ms. Propagation is larger (about 8 times).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Your internet plan is 80 Mbps. What is the highest download speed a browser could show?
+        <div class="opts"><button data-k="a">(a) 80 MB/s</button><button data-k="b">(b) 10 MB/s</button><button data-k="c">(c) 640 MB/s</button><button data-k="d">(d) 8 MB/s</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. 80 megabits ÷ 8 = 10 megabytes per second (in practice a little less because of overhead).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Which delay depends on the distance between sender and receiver?
+        <div class="opts"><button data-k="a">(a) Transmission delay</button><button data-k="b">(b) Queuing delay</button><button data-k="c">(c) Propagation delay</button><button data-k="d">(d) Processing delay</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Propagation = distance ÷ signal speed. Transmission depends on packet size and bandwidth; queuing on traffic; processing on the router.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> Jitter is best described as:
+        <div class="opts"><button data-k="a">(a) The variation in packet delay</button><button data-k="b">(b) The maximum data rate of a link</button><button data-k="c">(c) The percentage of packets lost</button><button data-k="d">(d) The time for a packet to go and come back</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. (b) is bandwidth, (c) is packet loss, (d) is RTT.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../39-network-attacks/">← Lesson 39</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../41-load-balancer-cdn-caching/"><b>Lesson 41: Load Balancer, CDN, Caching →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

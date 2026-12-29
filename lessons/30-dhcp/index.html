@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 30: DHCP (Dynamic Host Configuration Protocol) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 30</h4>
+    <a href="#why">1. Why DHCP? (typing by hand fails)</a>
+    <a href="#what">2. What DHCP is and what it hands out</a>
+    <a href="#dora">3. DORA step by step</a>
+    <a href="#broadcast">4. Why broadcast, why UDP, ports 67/68</a>
+    <a href="#lease">5. The lease: renew, rebind, release</a>
+    <a href="#relay">6. DHCP relay agent</a>
+    <a href="#reserve">7. Dynamic vs reservation vs static</a>
+    <a href="#apipa">8. When DHCP fails: APIPA, ipconfig</a>
+    <a href="#security">9. Rogue DHCP, starvation, DHCPv6</a>
+    <a href="#example">10. Real-world example</a>
+    <a href="#compare">11. Important differences</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 30: DHCP (Dynamic Host Configuration Protocol)</h1>
+      <p class="oneliner">In one line: <b>DHCP</b> automatically gives a device everything it needs to join a network: an <b>IP address, subnet mask, default gateway and DNS servers</b>, as a <b>time-limited lease</b>. It does this in four messages, <b>DORA: Discover → Offer → Request → Acknowledge</b>, over <b>UDP</b> (server port <b>67</b>, client port <b>68</b>).</p>
+      <p style="color:var(--muted)">Recap: Lesson 9 introduced static vs dynamic IP and said a DHCP server "lends" an address (a lease). Lesson 10 explained <b>0.0.0.0</b> ("no address yet"), <b>255.255.255.255</b> (broadcast) and <b>169.254.x.x / APIPA</b> ("DHCP failed"). Lesson 5 listed DHCP's ports 67/68, Lesson 11 the subnet mask and default gateway, Lesson 13 the MAC address, Lesson 16 showed that your home router runs a DHCP server, and Lesson 27 said DHCP uses UDP because it must broadcast. This lesson puts it together: <b>how a device actually gets its address, step by step</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Infosys:</b> "What is the use of DHCP?" (PrepInsta, "Top Computer Network Interview Questions", Infosys section Q3)</li>
+          <li><b>Zoho, Oracle, LTIMindtree, Persistent, Cisco:</b> underratedcoder's company table lists <b>"DHCP DORA"</b> as an interview focus for these "mid-tier &amp; backend-focused" companies.</li>
+          <li><b>General lists:</b> "What is DHCP?" (GUVI Q10, Guru99 Q47, Masai School Q30, Edureka Q35, PrepInsta fresher Q9, Final Round AI Q9, placementpreparation.io fresher Q11) · "What do you understand by DHCP?" (Simplilearn) · "What is DHCP, and How does it Work?" (Tecmint Q9) · "What is DHCP and explain the DORA process." (GeeksforGeeks Q32) · "What is DHCP (Dynamic Host Configuration Protocol)?" + follow-up "Why does the first message have to be a broadcast?" (underratedcoder Q5) · "What is DHCP and why is it used?" (Unstop Q11) · "What is APIPA and why is it important?" (GeeksforGeeks Q33) · "What is a DHCP relay agent and explain its purpose?" (PyNet Labs Q5)</li>
+          <li><b>Exams:</b> ISRO CS 2016 · GATE CSE 2016 Set 1 · GATE CSE 2026 Set 2 (as published on examside) · IndiaBIX TCP/IP MCQs · Testbook state/JE papers. Bankersadda's IBPS SO (IT Officer) syllabus lists DHCP.</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites, not the companies themselves. We found <b>no</b> DHCP question on the TCS (heynatively, FACE Prep), Wipro (heynatively), Capgemini, Deloitte or Cognizant GenC (placementpreparation.io) pages.</p></div>
+      <div class="explain"><p><b>How deep to go:</b> 🔴 definition, what it hands out, DORA in order (with broadcast and UDP 67/68), lease, APIPA. 🟡 relay agent, reservation vs static, <code>ipconfig /release</code> and <code>/renew</code>, why the Request is broadcast. 🟢 T1/T2 timers, NAK / DECLINE / INFORM, rogue DHCP and starvation, DHCPv6.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why do we need DHCP? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="manual"></div>
+      <p class="sub"><b>The problem:</b> every device needs four settings before it can talk: an <b>IP address</b> (Lesson 9), a <b>subnet mask</b> and a <b>default gateway</b> (Lesson 11), and a <b>DNS server</b> (Lesson 29). Without DHCP, someone types them by hand on every device.</p>
+      <ul>
+        <li><b>It doesn't scale.</b> Five computers: fine. A college with thousands of phones and laptops that join and leave every hour: impossible.</li>
+        <li><b>Mistakes cause IP conflicts.</b> Two devices with the same address: one or both lose connectivity. A wrong gateway or DNS: no Internet for that device. (SoftwareTestingHelp notes that DHCP cannot detect a manually configured device using an address from its pool, which then causes an IP conflict.)</li>
+        <li><b>Addresses are wasted.</b> A laptop that left months ago still "owns" its manual address. With leases, unused addresses <b>come back to the pool</b>.</li>
+        <li><b>Devices move.</b> Your phone goes from home Wi-Fi to college Wi-Fi to a café; each network has different settings. DHCP gives the right ones everywhere, with no typing.</li>
+        <li><b>Central control.</b> Change the DNS server once on the DHCP server, and every client picks it up at its next renewal.</li>
+      </ul>
+      <div class="explain"><p>RFC 2131, the DHCP standard, promises to "guarantee that any specific network address will not be in use by more than one DHCP client at a time."</p></div>
+    </section>
+
+    <section class="block" id="what">
+      <h2>2. What is DHCP, and what does it hand out? <span class="pill must">🔴 Must learn</span></h2>
+      <ul>
+        <li><b>DHCP = Dynamic Host Configuration Protocol.</b> "Host" = any device on the network; "configuration" = its network settings; "dynamic" = given out automatically, and they can change.</li>
+        <li>It is <b>client-server</b> (Lesson 3). <b>DHCP client</b> = any device set to "obtain an IP address automatically" (laptops, phones, TVs, cloud VMs). <b>DHCP server</b> = the device that hands out settings: your <b>home Wi-Fi router</b>, a Windows or Linux server in a company, or the cloud provider's network.</li>
+        <li>The server keeps a <b>pool</b> (also called a <b>scope</b>) of free addresses, e.g. 192.168.1.2 to 192.168.1.254, and <b>lends</b> one to each client for a limited time: a <b>lease</b>.</li>
+        <li><b>Layer:</b> DHCP is an <b>application-layer</b> protocol (TCP/IP model; TechTarget: "DHCP runs at the application layer of the TCP/IP stack") that runs over <b>UDP</b>. Its job, configuring IP, serves the network layer, so some textbooks teach it in the network-layer chapter.</li>
+        <li>Standard: <b>RFC 2131</b> (1997). <span class="pill aware">🟢</span> "DHCP is based on the Bootstrap Protocol (BOOTP)", an older protocol, which is why it uses BOOTP's ports 67 and 68.</li>
+      </ul>
+      <table>
+        <tr><th>Setting it hands out</th><th>Example</th><th>Why the device needs it</th></tr>
+        <tr><td><b>IP address</b></td><td>192.168.1.23</td><td>Its own address on this network (Lesson 9)</td></tr>
+        <tr><td><b>Subnet mask</b></td><td>255.255.255.0 (/24)</td><td>Which addresses are on the same local network (Lesson 11)</td></tr>
+        <tr><td><b>Default gateway</b> (router)</td><td>192.168.1.1</td><td>Where to send packets for other networks, e.g. the Internet (Lessons 11, 16)</td></tr>
+        <tr><td><b>DNS server(s)</b></td><td>192.168.1.1 or 8.8.8.8</td><td>Who turns names like google.com into IP addresses (Lesson 29)</td></tr>
+        <tr><td><b>Lease time</b></td><td>e.g. 1 day, 8 days</td><td>How long it may keep these settings before renewing (section 5)</td></tr>
+        <tr><td><span class="pill aware">🟢</span> Other "options"</td><td>domain name, time server…</td><td>Extra settings the admin chooses</td></tr>
+      </table>
+      <div class="explain"><p>Microsoft: "Normally the DHCP server provides the client with at least this basic information: IP Address, Subnet Mask, Default Gateway. Other information can be provided as well, such as Domain Name Service (DNS) server addresses." IndiaBIX asks it as an MCQ: "You want to implement a mechanism that automates the IP configuration, including IP address, subnet mask, default gateway, and DNS information. Which protocol will you use?" → <b>DHCP</b>.</p></div>
+    </section>
+
+    <section class="block" id="dora">
+      <h2>3. DORA: how a device gets its address, step by step <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="dora"></div>
+      <p class="sub"><b>Two words first:</b> a <b>broadcast</b> is a message to <b>every device on the local network</b> (IP 255.255.255.255, MAC FF:FF:FF:FF:FF:FF; Lessons 10 and 13). A <b>unicast</b> is a message to <b>one</b> device.</p>
+      <pre>
+ New laptop (no IP yet)                                  DHCP server (home router 192.168.1.1)
+   │ 1. DISCOVER  "Is there a DHCP server?"           ──────►│  broadcast: everyone hears it,
+   │    0.0.0.0 : 68  →  255.255.255.255 : 67               │  only DHCP servers answer
+   │◄────── 2. OFFER  "You can have 192.168.1.23,            │  server → client
+   │           mask /24, gateway .1, DNS .1, lease 1 day"   │  (broadcast, or unicast to the laptop's MAC)
+   │ 3. REQUEST  "I accept 192.168.1.23 from 192.168.1.1" ──►│  broadcast (still no IP of its own)
+   │    0.0.0.0 : 68  →  255.255.255.255 : 67               │
+   │◄────── 4. ACK  "Confirmed. It's yours for 1 day."       │  lease recorded against the laptop's MAC
+ Laptop now uses 192.168.1.23/24, gateway 192.168.1.1, DNS 192.168.1.1   (example values)</pre>
+      <table>
+        <tr><th>Step</th><th>Sent by</th><th>Meaning (RFC 2131, Table 2)</th><th>Source IP → destination IP</th><th>UDP ports</th></tr>
+        <tr><td><b>D</b>iscover</td><td>Client</td><td>"Client broadcast to locate available servers."</td><td><b>0.0.0.0 → 255.255.255.255</b></td><td>68 → 67</td></tr>
+        <tr><td><b>O</b>ffer</td><td>Server</td><td>"offer of configuration parameters" (a free address + settings)</td><td>server IP → client (broadcast, or unicast to the client's MAC)</td><td>67 → 68</td></tr>
+        <tr><td><b>R</b>equest</td><td>Client</td><td>"requesting offered parameters from one server and implicitly declining offers from all others"</td><td><b>0.0.0.0 → 255.255.255.255</b></td><td>68 → 67</td></tr>
+        <tr><td><b>A</b>ck</td><td>Server</td><td>"configuration parameters, including committed network address"</td><td>server IP → client (broadcast or unicast)</td><td>67 → 68</td></tr>
+      </table>
+      <ul>
+        <li><b>Order:</b> client, server, client, server: <b>D-O-R-A</b>. The client always starts.</li>
+        <li>The Discover carries the client's <b>MAC address</b> (the <code>chaddr</code> field). The server uses it to identify the client and records the lease against it. All four messages share one random <b>transaction ID</b> so the client can match the replies. <span class="pill aware">🟢</span></li>
+        <li>After the ACK the client <b>should check</b> that nobody else uses the address (RFC 2131: "e.g., ARP for allocated network address", Lesson 13). If it's taken, it sends <b>DHCPDECLINE</b> (section 5).</li>
+        <li>If <b>no Offer</b> arrives, the client "times out and retransmits the DHCPDISCOVER message" (RFC 2131).</li>
+        <li>The table follows Microsoft's real packet capture in "DHCP Basics": Discover and Request go from 0.0.0.0 to 255.255.255.255; Offer and ACK come from the server's IP. <span class="pill aware">🟢</span> Whether the server broadcasts the Offer and ACK or unicasts them to the client's MAC depends on a "broadcast flag" the client sets (RFC 2131 §4.1); that capture shows them broadcast.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "Discover, Offer, Request, Acknowledge. The client broadcasts a Discover, a server offers an address with the mask, gateway, DNS and lease time, the client broadcasts a Request for that offer, and the server acknowledges it. Then the client configures itself."</p></div>
+    </section>
+
+    <section class="block" id="broadcast">
+      <h2>4. Why broadcast? Why UDP? Why ports 67 and 68? <span class="pill must">🔴 Common follow-up</span></h2>
+      <div data-scene="broadcast"></div>
+      <ol>
+        <li><b>Why broadcast?</b> The new device has <b>no IP address</b> and <b>does not know the server's address</b>, so it asks everyone. underratedcoder: "The client has no IP yet, so it cannot unicast to a server it does not know."</li>
+        <li><b>Why UDP, not TCP?</b> TCP needs a <b>connection between two known endpoints</b>, set up with a handshake (Lesson 26), and TCP <b>cannot broadcast</b>. UDP sends one datagram to everyone with <b>no connection</b> (Lesson 27). Loss is handled by DHCP itself: retry after a timeout.</li>
+        <li><b>Ports:</b> RFC 2131: "DHCP messages from a client to a server are sent to the 'DHCP server' port (67), and DHCP messages from a server to a client are sent to the 'DHCP client' port (68)." So the client sends <b>from 68 to 67</b>, and the server replies <b>from 67 to 68</b>.</li>
+        <li><span class="pill aware">🟢</span> <b>Why a fixed client port (68), not a random one?</b> The server's reply may be broadcast; a random port could hit some other program on other hosts. RFC 951 (BOOTP): "since the server reply may be broadcast, a randomly chosen port number could confuse other hosts".</li>
+      </ol>
+      <h3>Two DHCP servers: why the Request is broadcast too <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li>A network may have two DHCP servers (for backup). Both hear the Discover and <b>both send an Offer</b>, each holding its offered address for this client.</li>
+        <li>The client accepts <b>one</b> offer and <b>broadcasts</b> its Request with a <b>server identifier</b> naming the chosen server. Only that server sends the ACK.</li>
+        <li>Microsoft: the Request is still broadcast "because more than one DHCP server may have responded and may be holding a reservation for an Offer made to the client. This lets those other DHCP servers know they can release their offered addresses and return them to their available pools."</li>
+      </ul>
+      <p style="color:var(--muted)">MCQ seen on IndiaBIX: "Which of the following describe the DHCP Discover message?" → "It uses FF:FF:FF:FF:FF:FF as a layer 2 broadcast" and "It uses UDP as the Transport layer protocol."</p>
+    </section>
+
+    <section class="block" id="lease">
+      <h2>5. The lease: renew, rebind, expire, release (and NAK, DECLINE) <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="lease"></div>
+      <ul>
+        <li>A <b>lease</b> = the address is a <b>loan for a fixed time</b>. RFC 2131 calls this "dynamic allocation": "DHCP assigns an IP address to a client for a limited period of time".</li>
+        <li><b>Length</b> is set by the admin. Windows Server: "When a scope is created, the default lease duration is set to eight days." Microsoft suggests <b>shorter</b> leases where addresses are limited or clients "relocate often; for example, because they connect to conference rooms or wireless networks", and longer leases in stable networks.</li>
+      </ul>
+      <pre>
+ Lease = 8 days (Windows Server default)
+ day 0 ─────────────── day 4 ───────────────────── day 7 ──────── day 8
+ ACK received          T1 = 50%                     T2 = 87.5%     lease ends
+                       RENEW: unicast Request        REBIND: broadcast    stop using the address,
+                       to the same server            Request to ANY server   start DORA again
+                       → ACK, clock restarts         → ACK, clock restarts</pre>
+      <table>
+        <tr><th>When</th><th>Name</th><th>What the client does (RFC 2131 §4.4.5; Microsoft)</th></tr>
+        <tr><td><b>50%</b> of the lease (T1)</td><td><b>Renewing</b></td><td>"sends (via unicast) a DHCPREQUEST" to the server that gave the lease; normally an ACK comes back and the lease restarts.</td></tr>
+        <tr><td><b>87.5%</b> (T2) <span class="pill aware">🟢</span></td><td><b>Rebinding</b></td><td>The first server didn't answer, so the client "sends (via broadcast) a DHCPREQUEST" to <b>any</b> server.</td></tr>
+        <tr><td><b>100%</b></td><td><b>Expired</b></td><td>"the client moves to INIT state, MUST immediately stop any other network processing", and starts again with Discover.</td></tr>
+        <tr><td>Any time</td><td><b>Release</b></td><td>The client unicasts <b>DHCPRELEASE</b> to give the address back early (<code>ipconfig /release</code>). Optional: "the correct operation of DHCP does not depend on the transmission of DHCPRELEASE messages."</td></tr>
+      </table>
+      <ul>
+        <li>RFC 2131: "T1 defaults to (0.5 * duration_of_lease). T2 defaults to (0.875 * duration_of_lease)." Microsoft's real capture: lease <b>16 days</b>, T1 <b>8 days</b>, T2 <b>14 days</b>. underratedcoder says it simply: "When the lease is halfway done, the client renews."</li>
+        <li><b>Why renew at half?</b> There is plenty of time to retry if the server is busy or down, long before the lease runs out.</li>
+      </ul>
+      <h3>NAK, DECLINE, INFORM <span class="pill aware">🟢 One line each</span></h3>
+      <table>
+        <tr><th>Message</th><th>Sent by</th><th>Meaning (RFC 2131)</th><th>Example</th></tr>
+        <tr><td><b>DHCPNAK</b></td><td>Server</td><td>"client's notion of network address is incorrect (e.g., client has moved to new subnet) or client's lease as expired"</td><td>Your laptop wakes up on college Wi-Fi and asks to keep its home address → NAK → DORA again</td></tr>
+        <tr><td><b>DHCPDECLINE</b></td><td>Client</td><td>"network address is already in use"</td><td>The client's ARP check after the ACK finds another device on that address</td></tr>
+        <tr><td><b>DHCPINFORM</b></td><td>Client</td><td>"asking only for local configuration parameters; client already has externally configured network address"</td><td>A device with a static IP asks only for DNS and other settings</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="relay">
+      <h2>6. DHCP relay agent: one server for many subnets <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="relay"></div>
+      <pre>
+ Floor 1 (10.1.1.0/24)            Router = relay agent              Server room (10.9.9.0/24)
+ [Laptop] ── Discover (broadcast) ──► [10.1.1.1 | 10.9.9.1] ── unicast ──► [DHCP server 10.9.9.10]
+                                       sets giaddr = 10.1.1.1           "giaddr is on 10.1.1.0/24,
+ [Laptop] ◄─────── Offer ──────────── [relay] ◄────── Offer ───────────   so offer 10.1.1.50"
+ (Request and ACK travel the same way)</pre>
+      <ul>
+        <li><b>Problem:</b> the Discover is a broadcast, and routers don't forward broadcasts. Cisco: "UDP broadcasts normally are not forwarded because most routers are configured to not forward broadcast traffic." A company doesn't want a DHCP server on every subnet.</li>
+        <li><b>Solution:</b> a <b>DHCP relay agent</b>, "any host that forwards DHCP packets between clients and servers" (Cisco), usually a feature of the <b>router</b> on each subnet. On Cisco routers it is enabled with <code>ip helper-address &lt;server IP&gt;</code>; Microsoft calls it "DHCP relay agent /IP Helper".</li>
+        <li><b>How:</b> the relay picks up the broadcast, writes <b>its own address on that subnet</b> into the <b>giaddr</b> (gateway IP address) field, and "sends the local broadcast, via IP unicast, to the DHCP server" (Cisco). The server chooses the address "on the address of the relay agent that forwarded the message ('giaddr' when not 0)" (RFC 2131), i.e. from <b>that subnet's pool</b>, and replies to the relay, which delivers it to the client.</li>
+        <li><b>Result:</b> one central DHCP server serves many subnets. PyNet Labs: "a relay agent removes the need to place a DHCP server on every subnet."</li>
+        <li><span class="pill aware">🟢</span> The relay can also add a "relay agent information option (option82)" before forwarding (Cisco).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="reserve">
+      <h2>7. Dynamic address, DHCP reservation, or static IP? <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="reserve"></div>
+      <p>RFC 2131 defines three ways a DHCP server can allocate an address:</p>
+      <table>
+        <tr><th>Type (RFC 2131)</th><th>Meaning</th><th>Use</th></tr>
+        <tr><td><b>Dynamic allocation</b> <span class="pill must">🔴</span></td><td>"assigns an IP address to a client for a limited period of time"</td><td>Laptops, phones: the normal case</td></tr>
+        <tr><td><b>Manual allocation</b> = <b>reservation</b> <span class="pill imp">🟡</span></td><td>"a client's IP address is assigned by the network administrator, and DHCP is used simply to convey the assigned address"</td><td>Printers, CCTV recorders, small servers: the same address every time</td></tr>
+        <tr><td><b>Automatic allocation</b> <span class="pill aware">🟢</span></td><td>"assigns a permanent IP address to a client"</td><td>Rare</td></tr>
+      </table>
+      <table>
+        <tr><th></th><th>Dynamic (from the pool)</th><th>DHCP reservation</th><th>Static IP (typed on the device)</th></tr>
+        <tr><td>Who sets it</td><td>DHCP server picks any free address</td><td>Admin, <b>on the DHCP server</b>, by MAC address</td><td>Admin, <b>on each device</b></td></tr>
+        <tr><td>Same address every time?</td><td>No, can change</td><td><b>Yes</b></td><td><b>Yes</b></td></tr>
+        <tr><td>Mask, gateway, DNS</td><td>From DHCP</td><td>From DHCP (change once, centrally)</td><td>Typed by hand</td></tr>
+        <tr><td>Conflict risk</td><td>Low (the server tracks leases)</td><td>Low (never given to anyone else)</td><td>Higher: keep it <b>outside the pool</b> (or in an <b>exclusion range</b> <span class="pill aware">🟢</span>)</td></tr>
+        <tr><td>Typical use</td><td>Phones, laptops</td><td>Printers, NAS, CCTV</td><td>Routers, the DHCP and DNS servers themselves</td></tr>
+      </table>
+      <div class="explain"><p><b>A reservation</b> = "this MAC address always gets this IP". underratedcoder: "A reservation pins one MAC to one address." The device is still a normal DHCP client. <b>Why a reservation for a printer instead of a static IP?</b> Everything is managed in one place, the server never hands that address to another device, and if the gateway or DNS changes, the printer gets the new values at its next renewal.</p></div>
+    </section>
+
+    <section class="block" id="apipa">
+      <h2>8. When DHCP fails: APIPA (169.254.x.x), and the ipconfig commands <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="fail"></div>
+      <ul>
+        <li>If no DHCP server answers, the client keeps retrying. <b>Windows then gives itself</b> an address from <b>169.254.0.0/16</b>, called <b>APIPA</b> (Automatic Private IP Addressing; Lesson 10; standard RFC 3927).</li>
+        <li>With APIPA the device can talk only to devices on the <b>same link</b>. There is <b>no gateway</b>, so <b>no Internet</b>.</li>
+        <li>Windows keeps looking for a DHCP server in the background (older Microsoft docs say every five minutes) and switches to the real address when one answers.</li>
+        <li>GeeksforGeeks Q33: "If a computer shows an address such as 169.254.x.x, it usually indicates a DHCP problem."</li>
+      </ul>
+      <table>
+        <tr><th>Command (Windows)</th><th>What it does (Microsoft Learn, ipconfig reference)</th></tr>
+        <tr><td><code>ipconfig</code></td><td>Shows the IPv4/IPv6 address, subnet mask and default gateway</td></tr>
+        <tr><td><code>ipconfig /all</code></td><td>"Displays the full TCP/IP configuration for all adapters": DHCP enabled, DHCP server, lease obtained and expires, DNS servers, MAC</td></tr>
+        <tr><td><code>ipconfig /release</code></td><td>"Sends a DHCPRELEASE message to the DHCP server to release the current DHCP configuration and discard the IP address configuration"</td></tr>
+        <tr><td><code>ipconfig /renew</code></td><td>"Renews DHCP configuration" (asks DHCP again; after a release, this is a fresh DORA)</td></tr>
+        <tr><td><code>ipconfig /release6</code>, <code>/renew6</code> <span class="pill aware">🟢</span></td><td>The same for DHCPv6</td></tr>
+      </table>
+      <pre>
+C:\&gt; ipconfig /all        (example: field names as Windows shows them; values replaced with example private addresses)
+Wireless LAN adapter Wi-Fi:
+   Physical Address. . . . . . . . . : XX-XX-XX-XX-XX-XX     ← your MAC (hidden here)
+   DHCP Enabled. . . . . . . . . . . : Yes                   ← it is a DHCP client
+   IPv4 Address. . . . . . . . . . . : 192.168.1.23(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Lease Obtained. . . . . . . . . . : &lt;date and time&gt;       ← when the ACK arrived
+   Lease Expires . . . . . . . . . . : &lt;date and time&gt;       ← when the lease ends
+   Default Gateway . . . . . . . . . : 192.168.1.1
+   DHCP Server . . . . . . . . . . . : 192.168.1.1           ← who gave the lease
+   DNS Servers . . . . . . . . . . . : 192.168.1.1</pre>
+      <h3>Troubleshooting quick table <span class="pill imp">🟡 Scenario questions</span></h3>
+      <table>
+        <tr><th>You see</th><th>Likely meaning</th><th>Try</th></tr>
+        <tr><td>169.254.x.x</td><td>No answer from any DHCP server (APIPA)</td><td>Check Wi-Fi/cable; is the router's DHCP on? Is the pool full? <code>ipconfig /release</code> then <code>/renew</code></td></tr>
+        <tr><td>A valid IP, but websites don't open</td><td>DHCP worked; the problem is the gateway or DNS</td><td><code>ping</code> the gateway (Lesson 24), check DNS (Lesson 29)</td></tr>
+        <tr><td>"IP address conflict" warning</td><td>Two devices on one address (often a static IP inside the pool)</td><td>Move static devices out of the pool, or use reservations</td></tr>
+        <tr><td>New devices get no address, old ones still work</td><td>Pool (scope) <b>exhausted</b></td><td>Bigger pool, shorter leases, remove stale leases</td></tr>
+        <tr><td>Only one subnet fails</td><td>Relay (<code>ip helper-address</code>) missing or wrong on that subnet's router</td><td>Fix the relay</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="security">
+      <h2>9. Awareness: rogue DHCP, starvation, snooping, DHCPv6 <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li>DHCP has <b>no built-in authentication</b>. TechTarget: "DHCP lacks any built-in mechanism that enables clients and servers to authenticate each other." A client trusts whichever server answers.</li>
+        <li><b>Rogue DHCP server</b> = "a DHCP server on a network which is not under the administrative control of the network staff" (Wikipedia). It can be an <b>accident</b> (someone plugs a home router into the office network) or an <b>attack</b>: it hands out the attacker's machine as the gateway or DNS server, so traffic passes through the attacker (man-in-the-middle).</li>
+        <li><b>DHCP starvation</b>: an attacker "floods an Ethernet LAN with DHCP requests from spoofed (counterfeit) MAC addresses" (Juniper docs) until the pool is empty, so real users get no address. Often done before setting up a rogue server.</li>
+        <li><b>Defence: DHCP snooping</b> on switches. Ports are <b>trusted</b> (where the real server is) or <b>untrusted</b>; the switch "filters any DHCP server messages from untrusted ports" (Cisco Press). Rate limits and MAC limiting stop starvation. Details: <b>Lesson 39</b>.</li>
+        <li><b>IPv6:</b> devices can build their own address with <b>SLAAC</b> (Lesson 12) or use <b>DHCPv6</b> (RFC 8415: clients listen on UDP 546, servers and relays on 547). "DHCP" in this lesson means DHCP for IPv4.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>10. Real-world example: your phone joins the college Wi-Fi</h2>
+      <ol>
+        <li>Wi-Fi connects (layer 2). The phone has <b>no IP address</b>.</li>
+        <li><b>Discover</b> (broadcast). The college's DHCP server is on another subnet, so the router's <b>relay agent</b> forwards it.</li>
+        <li><b>Offer</b>: 10.20.5.77, mask /22, gateway 10.20.4.1, DNS servers, lease 2 hours (example values).</li>
+        <li><b>Request</b> (broadcast) → <b>ACK</b>. The phone is online; its Wi-Fi details page shows the address, gateway and DNS.</li>
+        <li>After 1 hour (50%) it <b>renews</b> with a unicast Request. You walk away, the lease <b>expires</b>, and the address returns to the pool for the next student.</li>
+        <li>If the DHCP server were down, the phone would show <b>"connected, no Internet"</b>, and a Windows laptop would show <b>169.254.x.x</b>.</li>
+      </ol>
+      <p><b>At home</b>, your Wi-Fi router is the DHCP server, the default gateway and usually the DNS server the clients are given (all 192.168.1.1 or 192.168.0.1), as Lesson 16 showed.</p>
+      <div class="explain"><p><b>For a software engineer:</b> in the cloud, AWS says "Network devices in your VPC use Dynamic Host Configuration Protocol (DHCP)": EC2 instances get their IP lease from Amazon's DHCP servers, and <b>DHCP option sets</b> control their DNS servers, domain name and NTP servers. A test server or Raspberry Pi on a dynamic address may come back on a <b>different IP</b> after a reboot: give it a <b>reservation</b> or reach it by a DNS name. And <code>ipconfig /all</code> tells you in seconds whether DHCP worked (valid IP + gateway + DNS) or failed (169.254).</p></div>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>11. Important differences</h2>
+      <h3>DHCP vs static IP <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>DHCP (dynamic)</th><th>Static IP</th></tr>
+        <tr><td>Configuration</td><td>Automatic, from a server</td><td>Typed by hand on each device</td></tr>
+        <tr><td>Address</td><td>Leased; may change</td><td>Fixed</td></tr>
+        <tr><td>Effort and errors</td><td>Low; the server prevents duplicates</td><td>High; typos and conflicts</td></tr>
+        <tr><td>Best for</td><td>Phones, laptops, most clients</td><td>Routers, servers, the DHCP/DNS servers</td></tr>
+        <tr><td>Middle way</td><td colspan="2"><b>Reservation</b>: a fixed address that is still handed out by DHCP</td></tr>
+      </table>
+      <h3>DHCP vs DNS vs ARP (a GATE 2016 trap) <span class="pill imp">🟡</span></h3>
+      <table>
+        <tr><th>Protocol</th><th>Job</th><th>Translates one address form to another?</th></tr>
+        <tr><td><b>DHCP</b></td><td><b>Gives</b> a device its IP, mask, gateway, DNS</td><td><b>No</b>: it assigns</td></tr>
+        <tr><td><b>DNS</b> (Lesson 29)</td><td>Name → IP address</td><td>Yes</td></tr>
+        <tr><td><b>ARP</b> (Lesson 13)</td><td>IP → MAC address on the local network</td><td>Yes</td></tr>
+        <tr><td><b>RARP</b> <span class="pill aware">🟢</span></td><td>MAC → IP (obsolete; replaced by BOOTP, then DHCP)</td><td>Yes</td></tr>
+      </table>
+      <p>DHCP tells your device <b>which</b> DNS server to use; DNS then does the name lookups. Different protocols.</p>
+      <h3>Renewing vs rebinding <span class="pill aware">🟢</span></h3>
+      <table>
+        <tr><th></th><th>Renewing (T1, 50%)</th><th>Rebinding (T2, 87.5%)</th></tr>
+        <tr><td>Sent to</td><td>The <b>same</b> server that gave the lease</td><td><b>Any</b> server</td></tr>
+        <tr><td>How</td><td><b>Unicast</b> Request</td><td><b>Broadcast</b> Request</td></tr>
+        <tr><td>Why</td><td>Normal renewal</td><td>The first server did not answer</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"DHCP, the Dynamic Host Configuration Protocol, is a client-server protocol that automatically gives a device its IP address, subnet mask, default gateway and DNS servers for a limited time called a lease. It runs over UDP, on port 67 for the server and 68 for the client, and works in four steps called DORA: Discover, Offer, Request and Acknowledge."</p>
+      <h3>🗣️ 30-second answer: "How does DHCP work?"</h3>
+      <p class="say">"When a device joins a network it has no IP address and doesn't know where the DHCP server is, so it broadcasts a Discover message from 0.0.0.0 to 255.255.255.255. A DHCP server replies with an Offer: a free address from its pool plus the subnet mask, gateway, DNS server and lease time. The client broadcasts a Request to accept that offer, which also tells any other servers they weren't chosen, and the server confirms with an Acknowledge. That's DORA. It uses UDP because the client has to broadcast and TCP can't. The address is only leased, so the client renews it at half the lease time. If the server is on another subnet, a relay agent on the router forwards the messages, and if no server answers at all, Windows falls back to a 169.254 APIPA address with no Internet."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is DHCP? Why is it used? (15 sites, incl. PrepInsta's Infosys section)</summary>Dynamic Host Configuration Protocol: a client-server, application-layer protocol over UDP that automatically gives devices an IP address, subnet mask, default gateway and DNS servers as a time-limited lease, from a pool (scope). Why: no manual typing, no duplicate addresses (IP conflicts), addresses are reused when devices leave, settings are controlled centrally. (Sections 1–2.)</details>
+      <details class="qa"><summary>Q2. How does DHCP work? Explain the DORA process. (8 sites; "DHCP DORA" in underratedcoder's company table)</summary>Discover: the client broadcasts "any DHCP server?" from 0.0.0.0 to 255.255.255.255 (UDP 68 → 67). Offer: a server offers a free address plus mask, gateway, DNS, lease time. Request: the client broadcasts that it accepts this offer from this server. Acknowledge: the server confirms and records the lease. Then the client configures itself. (Section 3.)</details>
+      <details class="qa"><summary>Q3. What information does DHCP provide besides the IP address? (PyNet Labs, Final Round AI, IndiaBIX; inside 4 more answers)</summary>Subnet mask, default gateway (router), DNS server(s) and the lease time; optionally more "options" such as a domain name or time server.</details>
+      <details class="qa"><summary>Q4. DHCP vs static IP? What is a DHCP reservation? (SoftwareTestingHelp, Unstop, placementpreparation.io, PyNet Labs, Final Round AI)</summary>DHCP: automatic, leased, may change; static: typed by hand on the device, fixed, more effort and conflict risk. A reservation makes the DHCP server always give one MAC address the same IP, so the device stays a DHCP client but keeps a fixed address (e.g. a printer). (Section 7.)</details>
+      <details class="qa"><summary>Q5. Which ports and transport does DHCP use? Why UDP? Why is the Discover a broadcast? (EDUCBA, underratedcoder follow-up, IndiaBIX, GATE CSE 2026)</summary>UDP: server port 67, client port 68. The client has no IP address and doesn't know the server, so it must broadcast; TCP needs a connection between two known endpoints and cannot broadcast. (Section 4.)</details>
+      <details class="qa"><summary>Q6. What is a DHCP lease? How is it renewed? (PyNet Labs, EDUCBA, EduRev; in underratedcoder, Masai, Tecmint answers)</summary>A time-limited loan of the address (Windows Server default 8 days). At 50% (T1) the client renews with a unicast Request to the same server; at 87.5% (T2) it broadcasts to any server (rebinding); at expiry it must stop using the address and start DORA again. It can release early with DHCPRELEASE. (Section 5.)</details>
+      <details class="qa"><summary>Q7. What is APIPA? What does a 169.254.x.x address mean? (GeeksforGeeks Q33, PyNet Labs, EDUCBA)</summary>Automatic Private IP Addressing: when no DHCP server answers, Windows assigns itself an address from 169.254.0.0/16. It works only on the local link, there is no gateway, so no Internet. Seeing it means DHCP failed. (Section 8.)</details>
+      <details class="qa"><summary>Q8. What is a DHCP relay agent? (PyNet Labs Q5, Final Round AI Q8)</summary>A router feature (Cisco: ip helper-address) that forwards DHCP messages between clients and a server on another subnet, because routers don't forward broadcasts. It puts its own address in the giaddr field and unicasts to the server; the server uses giaddr to pick an address from the right subnet's pool. (Section 6.)</details>
+      <details class="qa"><summary>Q9. Troubleshooting: "limited connectivity", IP but no websites, server down, pool exhausted (placementpreparation.io, PyNet Labs, Tecmint, Final Round AI)</summary>Check the address first (ipconfig /all). 169.254 = DHCP failed → check link, router DHCP, pool; release and renew. Valid IP but no websites = gateway or DNS problem, not DHCP. New clients fail while old ones work = pool exhausted. If the server is down, existing clients keep working until their leases expire. (Section 8 table.)</details>
+      <details class="qa"><summary>Q10. Which commands release and renew an IP address? (EDUCBA Q13–14, SoftwareTestingHelp Q22)</summary><code>ipconfig /release</code> sends a DHCPRELEASE and drops the address; <code>ipconfig /renew</code> asks DHCP again; <code>ipconfig /all</code> shows the DHCP server and lease times.</details>
+      <details class="qa"><summary>Q11. 🟢 What is DHCP snooping / a rogue DHCP server? (Unstop Q78, Final Round AI Q14–15, Q24)</summary>A rogue server is an unauthorized DHCP server that hands out wrong (or malicious) gateway/DNS settings. DHCP snooping on switches allows DHCP server replies only from trusted ports. (Section 9, Lesson 39.)</details>
+      <details class="qa"><summary>Q12. 🟢 What are DHCPNAK, DHCPDECLINE and DHCPINFORM? (PyNet Labs Q6, Q19, Q22; EDUCBA Q7)</summary>NAK: server tells the client its address is wrong (e.g. moved to a new subnet) or the lease expired. DECLINE: client tells the server the address is already in use. INFORM: a client with a manually set address asks only for other settings. (Section 5.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why does the first message have to be a broadcast? (underratedcoder)</summary>The client has no IP address and doesn't know the server's address, so it can't unicast. It asks everyone on the local network.</details>
+      <details class="qa"><summary>Why is the Request also broadcast, if the client already knows which server it wants?</summary>It still has no IP address of its own, and the broadcast tells the other servers whose offers were not chosen to return those addresses to their pools.</details>
+      <details class="qa"><summary>What source and destination addresses does the Discover use?</summary>IP 0.0.0.0 → 255.255.255.255; MAC: the client's own → FF:FF:FF:FF:FF:FF; UDP 68 → 67.</details>
+      <details class="qa"><summary>What happens if the DHCP server goes down?</summary>Existing clients keep their addresses until their leases expire (they try to renew at 50% and rebind at 87.5%). New clients get no address and fall back to APIPA. That's why companies run a backup (failover) server.</details>
+      <details class="qa"><summary>What if two DHCP servers answer?</summary>The client gets two offers, accepts one and names that server in its broadcast Request; the other server takes its offer back.</details>
+      <details class="qa"><summary>Can DHCP work across routers?</summary>Not by itself, because broadcasts stop at the router. Yes with a relay agent (ip helper-address).</details>
+      <details class="qa"><summary>What stops two clients from getting the same IP?</summary>The server's lease table; the server may ping a reused address before offering it (RFC 2131); the client checks with ARP after the ACK and sends DECLINE if the address is taken.</details>
+      <details class="qa"><summary>Where does DHCP sit in the TCP/IP model?</summary>Application layer, over UDP (transport). It configures the network layer (IP) of the client.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying DHCP uses <b>TCP</b>. It uses <b>UDP</b> (67/68).</li>
+        <li>Swapping the ports: <b>67 = server</b>, <b>68 = client</b>.</li>
+        <li>Getting the order wrong: it is <b>D-O-R-A</b>, and the <b>client</b> starts.</li>
+        <li>Saying the server broadcasts the Discover. The <b>client</b> broadcasts Discover and Request.</li>
+        <li>Saying DHCP translates names or addresses. That is DNS / ARP. DHCP <b>assigns</b>.</li>
+        <li>Thinking DHCP gives <b>only</b> an IP address. It also gives the <b>mask, gateway and DNS</b>.</li>
+        <li>Thinking a lease lasts forever, or that the address changes every few seconds. It is renewed, usually silently, at half the lease.</li>
+        <li>Thinking 169.254.x.x is a normal address. It means <b>DHCP failed</b>.</li>
+        <li>Saying a reservation is the same as a static IP. A reservation is <b>given by DHCP</b>; a static IP is <b>typed on the device</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Full form</b>: Dynamic Host Configuration Protocol. RFC 2131. Based on BOOTP. <b>Application layer, over UDP</b>.</li>
+        <li><b>Ports</b>: server <b>67</b>, client <b>68</b> (UDP). DHCPv6: client 546, server 547.</li>
+        <li><b>DORA order</b>: Discover → Offer → Request → Acknowledge. Discover and Request from a new client are <b>broadcast</b>: source <b>0.0.0.0</b>, destination <b>255.255.255.255</b>, destination MAC <b>FF:FF:FF:FF:FF:FF</b> (IndiaBIX).</li>
+        <li><b>GATE CSE 2026 Set 2</b> (as published on examside): "Which one of the following protocols may need to broadcast some of its messages?" SMTP / FTP / DHCP / HTTP → <b>DHCP</b>.</li>
+        <li><b>GATE CSE 2016 Set 1</b>: "Which one of the following protocols is NOT used to resolve one form of address to another one?" DNS / ARP / DHCP / RARP → <b>DHCP</b> (it assigns; the others translate).</li>
+        <li><b>ISRO CS 2016</b>: "Which network protocol allows hosts to dynamically get a unique IP number on each bootup?" DHCP / BOOTP / RARP / ARP → <b>DHCP</b>.</li>
+        <li><b>Lease timers</b>: T1 = 0.5 × lease (renew, unicast), T2 = 0.875 × lease (rebind, broadcast). Lease 8 days → T1 = <b>4 days</b>, T2 = <b>7 days</b>. Lease 24 h → <b>12 h</b> and <b>21 h</b>. Lease 16 days → 8 and 14 days (Microsoft's capture).</li>
+        <li><b>Message types</b> (RFC 2132, option 53): 1 DISCOVER, 2 OFFER, 3 REQUEST, 4 DECLINE, 5 ACK, 6 NAK, 7 RELEASE, 8 INFORM.</li>
+        <li><b>Option codes</b> (RFC 2132): 1 subnet mask, 3 router (gateway), 6 DNS servers, 51 lease time, 53 message type, 54 server identifier.</li>
+        <li><b>Allocation types</b>: automatic (permanent), dynamic (limited time), manual (admin assigns = reservation).</li>
+        <li><b>APIPA</b>: 169.254.0.0/16 when no DHCP server answers. <b>Relay</b>: fills <b>giaddr</b>; Cisco <code>ip helper-address</code>.</li>
+        <li><b>Pool arithmetic</b> (with Lesson 11): a /24 has 254 usable host addresses; if the router keeps .1, a pool .2–.254 can lease <b>253</b>. A /26 has 62 usable; minus the gateway → <b>61</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-server/troubleshoot/dynamic-host-configuration-protocol-basics" target="_blank" rel="noopener">Microsoft Learn: DHCP (Dynamic Host Configuration Protocol) Basics</a></td><td>A real packet capture of all four DORA messages: source 0.0.0.0, destination 255.255.255.255, the offered address, lease time, T1 and T2, and a NAK. Section 3's table follows it.</td></tr>
+        <tr><td><a href="https://learn.microsoft.com/en-us/windows-server/troubleshoot/troubleshoot-dhcp-issue" target="_blank" rel="noopener">Microsoft Learn: Troubleshooting guide for DHCP</a></td><td>A short page: broadcast-based DORA, renew at 50%, rebind at 87.5%, relay agent / IP Helper, APIPA, UDP 67 and 68.</td></tr>
+        <tr><td><a href="https://networklessons.com/ip-services/introduction-to-dhcp" target="_blank" rel="noopener">Network Lessons: Introduction to DHCP</a></td><td>Diagrams of each DORA message and a Wireshark capture of a Discover (0.0.0.0 → 255.255.255.255, UDP 68 → 67). The rest of the page needs a free account.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc2131" target="_blank" rel="noopener">RFC 2131: Dynamic Host Configuration Protocol</a></td><td>The standard. See Table 2 (message types), section 3.1 (the four steps) and section 4.4.5 (T1 and T2).</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=DHCP+DORA+process+explained+animation" target="_blank" rel="noopener">YouTube search: "DHCP DORA process explained animation"</a></td><td>Many short animated explanations. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>DHCP</b> = automatic network settings: <b>IP, mask, gateway, DNS</b> + <b>lease time</b>, from a server's pool. Client-server, application layer, <b>UDP 67 (server) / 68 (client)</b>.</li>
+        <li><b>DORA</b>: Discover (client broadcast, 0.0.0.0 → 255.255.255.255) → Offer (server) → Request (client broadcast, names the chosen server) → Ack (server). Broadcast because there is no IP yet and the server is unknown; UDP because TCP can't broadcast.</li>
+        <li><b>Lease</b>: renew at 50% (unicast), rebind at 87.5% (broadcast), expire → start again. Release = give it back (<code>ipconfig /release</code>). NAK = server says no; DECLINE = address already in use.</li>
+        <li><b>Relay agent</b> (router, <code>ip helper-address</code>) carries DHCP to a server on another subnet (giaddr). <b>Reservation</b> = MAC → fixed IP, given by DHCP; <b>static</b> = typed on the device.</li>
+        <li><b>169.254.x.x (APIPA)</b> = DHCP failed → no Internet. Check with <code>ipconfig /all</code>; retry with <code>/release</code> and <code>/renew</code>. Rogue DHCP and starvation → DHCP snooping (Lesson 39).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is DHCP? Name four settings a DHCP server gives a client, and the ports DHCP uses.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">DHCP (Dynamic Host Configuration Protocol) is a client-server protocol that automatically configures devices on a network. It gives an IP address, subnet mask, default gateway and DNS server(s), plus a lease time. It runs over UDP: server port 67, client port 68.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Process)</b> Explain the DORA process. For each message, say who sends it and whether it is a broadcast.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Discover: client, broadcast (0.0.0.0 → 255.255.255.255), "is there a DHCP server?". Offer: server, offers a free address with mask, gateway, DNS and lease time (broadcast or unicast to the client's MAC). Request: client, broadcast, "I accept this address from this server" (other servers withdraw their offers). Acknowledge: server, confirms and records the lease. Then the client configures itself.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why is the DHCP Discover a broadcast, and why does DHCP use UDP instead of TCP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The client has no IP address and doesn't know the server's address, so it can't send a unicast; it must ask everyone on the local network. TCP needs a connection between two known endpoints (a handshake) and cannot broadcast; UDP can send a single datagram to everyone without a connection. DHCP handles loss itself by retrying.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A user's Windows laptop shows the address 169.254.10.7 and "No Internet". What does it mean, what would you check, and which commands would you run?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It is an APIPA (link-local) address: the laptop got no answer from any DHCP server and assigned itself one, so it has no gateway and no Internet. Check the Wi-Fi/cable link, whether the router's or server's DHCP service is running, whether the pool is exhausted, and (in a company) the relay agent. Run ipconfig /all to confirm, then ipconfig /release and ipconfig /renew to retry.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> What is the difference between a DHCP reservation and a static IP? Which would you choose for an office printer, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A reservation is set on the DHCP server: the printer's MAC address always gets the same IP, and the printer stays a DHCP client, so it also gets the mask, gateway and DNS from DHCP. A static IP is typed on the device itself, with no DHCP. For a printer, a reservation is usually better: managed in one place, never given to another device, and gateway/DNS changes reach it automatically. (A static IP must be kept outside the pool to avoid conflicts.)</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> On which UDP port does a DHCP server listen?
+        <div class="opts"><button data-k="a">(a) 53</button><button data-k="b">(b) 67</button><button data-k="c">(c) 68</button><button data-k="d">(d) 80</button></div>
+        <div class="feedback explain">Answer: <b>(b) 67</b>. Clients use 68; 53 is DNS and 80 is HTTP.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> What is the correct order of DHCP messages when a client gets a new address?
+        <div class="opts"><button data-k="a">(a) Discover, Request, Offer, Acknowledge</button><button data-k="b">(b) Discover, Offer, Request, Acknowledge</button><button data-k="c">(c) Offer, Discover, Acknowledge, Request</button><button data-k="d">(d) Request, Offer, Discover, Acknowledge</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b> DORA: the client discovers, a server offers, the client requests, the server acknowledges.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> A DHCP lease is 8 days long. With the default timers, when does the client first try to renew it?
+        <div class="opts"><button data-k="a">(a) After 1 day</button><button data-k="b">(b) After 4 days</button><button data-k="c">(c) After 7 days</button><button data-k="d">(d) Only when it expires after 8 days</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. T1 = 0.5 × 8 days = 4 days (unicast renew). T2 = 0.875 × 8 = 7 days is when it rebinds by broadcast.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../29-dns/">← Lesson 29</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../31-http/"><b>Lesson 31: HTTP: Methods, Status Codes, Headers →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

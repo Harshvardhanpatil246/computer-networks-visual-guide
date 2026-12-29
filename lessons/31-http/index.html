@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 31: HTTP: Methods, Status Codes, Headers (and HTTP versions) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 31</h4>
+    <a href="#what">1. What is HTTP? How does it work?</a>
+    <a href="#stateless">2. "Stateless": what it means</a>
+    <a href="#message">3. Inside a request and a response</a>
+    <a href="#methods">4. The methods</a>
+    <a href="#getpost">5. GET vs POST</a>
+    <a href="#idempotent">6. Safe, idempotent; PUT vs PATCH</a>
+    <a href="#status">7. Status codes</a>
+    <a href="#gateway">8. 502 vs 503 vs 504</a>
+    <a href="#headers">9. Common headers</a>
+    <a href="#versions">10. HTTP/1.0, 1.1, 2 and 3</a>
+    <a href="#example">11. Real-world example</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 31: HTTP: Methods, Status Codes, Headers (and HTTP versions)</h1>
+      <p class="oneliner">In one line: <b>HTTP</b> (HyperText Transfer Protocol) is the web's <b>request-response</b> protocol at the application layer. A client sends a <b>request</b> (a <b>method</b> like GET or POST, a path, <b>headers</b>, maybe a body) and the server sends back a <b>response</b> (a <b>status code</b> like 200 or 404, headers, usually a body). It runs over TCP (port 80; HTTPS uses 443), and it is <b>stateless</b>: every request stands on its own.</p>
+      <p style="color:var(--muted)">Recap: Lesson 3 introduced the client-server model. Lesson 5 showed a first HTTP exchange ("GET /index.html" → "200 OK") and the port table (HTTP 80, HTTPS 443). Lesson 15 showed how a browser connects to port 80 or 443. Lesson 26 showed the TCP connection HTTP rides on, and Lesson 27 showed QUIC, which carries HTTP/3. This lesson opens HTTP itself and starts <b>Module 6 · Application Layer &amp; Web</b>. Next come HTTPS (Lesson 32), cookies and sessions (Lesson 33) and REST APIs (Lesson 35).</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened, Dec 2026):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Capgemini:</b> "How does HTTP work? What is HTTPS?" (placementpreparation.io, Technical Round, Computer Networks sample question 3)</li>
+          <li><b>TCS, Infosys, Wipro, Cognizant, Capgemini, Accenture:</b> underratedcoder lists "HTTP vs HTTPS" as an interview focus for these "mass service recruiters", and "HTTP/2 vs HTTP/3/QUIC" for product companies (Amazon, Microsoft, Flipkart and others).</li>
+          <li><b>CN interview lists:</b> "What is HTTP, and what port does it use?" (SoftwareTestingHelp Q9) · "Explain what is HTTP and which port does it use?" (Edureka Q18) · "What is HTTP and HTTPS?" (GUVI Q12, Unstop Q32) · "Which HTTP methods and status codes should I know?" and "What are HTTP/1.1, HTTP/2 and HTTP/3?" (Masai School Q25, Q26) · "Compare HTTP/1.1, HTTP/2, and HTTP/3" (GeeksforGeeks Q48) · "What is HTTP/2 and HTTP/3 at a high level?" (underratedcoder Q21).</li>
+          <li><b>Web and API lists:</b> "What are HTTP request methods?", "What are HTTP error codes?", "What is the HTTP status code 502…?", "Describe the HTTP session state." (Indeed) · "What is the difference between a GET and a POST request?", "Explain the concept of idempotency in HTTP methods." (Final Round AI) · "What is the difference between PUT and PATCH?", "What is the difference between 401 and 403?" (DataCamp; placementpreparation.io REST for freshers Q6, Q10) · plus roadmap.sh, PapersAdda, tpointtech and Javarevisited.</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites, not the companies themselves. <b>HTTP vs HTTPS</b> is the single most asked HTTP question on fresher CN lists; it is answered briefly here and fully in Lesson 32.</p></div>
+      <div class="explain" style="margin-top:10px"><b>🧭 Honest importance note:</b> In service-company CN rounds (TCS, Infosys, Wipro…), HTTP mostly appears as "What is HTTP, which port?" and "HTTP vs HTTPS". <b>Methods, status codes and idempotency</b> come up in web, backend and API interviews and when you explain your own project. They are worth learning well because you will use them every day as a developer. IBPS SO (IT) lists "HTTP &amp; HTTPS" in its Mains Computer Networks syllabus (Oliveboard), and GATE asks about stateless protocols and persistent vs non-persistent connections (section 13).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="what">
+      <h2>1. What is HTTP? How does it work? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="reqres"></div>
+      <p class="sub"><b>Why does it exist?</b> Your browser is made by one company, the website's server software by another, and they run on different operating systems. To ask for a page and get it back, both sides need one shared set of rules: how to ask, how to answer, and how to say "not found" or "error". For the web, that set of rules is <b>HTTP</b>. Every web page, and almost every mobile-app API call (food delivery, banking, UPI apps), is an HTTP request.</p>
+      <ul>
+        <li><b>HTTP = HyperText Transfer Protocol.</b> <b>Hypertext</b> means text with links (HTML pages). Today HTTP carries anything: HTML, images, CSS, JavaScript, JSON data, video chunks.</li>
+        <li>It is an <b>application layer</b> protocol (layer 7 in OSI, Lesson 6; application layer in TCP/IP, Lesson 7). RFC 9110 calls it "a stateless application-level protocol".</li>
+        <li><b>Request-response, client-server:</b> the <b>client</b> (browser, app, <code>curl</code>) always starts by sending a <b>request</b>; the <b>server</b> answers each request with a <b>response</b>. The server never sends a page nobody asked for.</li>
+        <li><b>It runs over TCP</b> (HTTP/1.1 and HTTP/2). TCP gives a reliable byte stream (Lesson 26); HTTP decides only what to ask and what to answer. <b>HTTP/3</b> runs over QUIC, which runs over UDP (Lesson 27).</li>
+        <li><b>Default ports:</b> <code>http://</code> → TCP <b>80</b>; <code>https://</code> → TCP <b>443</b> (RFC 9110: port 80 is "the reserved port for WWW services"). <b>HTTPS</b> is HTTP sent inside an encrypted TLS connection: Lesson 32.</li>
+      </ul>
+      <h3>How it works, step by step</h3>
+<pre>
+ You open  http://example.com/index.html
+   1. DNS turns example.com into an IP address ............ Lesson 29
+   2. The browser opens a TCP connection to port 80 ........ Lesson 26 (3-way handshake)
+   3. Browser → server:  GET /index.html HTTP/1.1  (+ headers)          ← the REQUEST
+   4. Server → browser:  HTTP/1.1 200 OK  (+ headers + the HTML page)   ← the RESPONSE
+   5. The HTML needs a logo, CSS, scripts → more requests, often on the same connection
+   6. The browser draws the page              (full end-to-end walk: Lesson 36)</pre>
+      <h3>The parts of a URL that HTTP uses <span class="pill imp">🟡</span></h3>
+<pre>
+   http://example.com:8080/search?q=tcp
+   └┬─┘   └────┬────┘ └┬─┘└──┬──┘└──┬─┘
+  scheme     host    port  path  query      (no port written → 80 for http, 443 for https)
+
+   → TCP connection to example.com, port 8080
+   → request line:  GET /search?q=tcp HTTP/1.1      → header:  Host: example.com:8080</pre>
+      <div class="explain"><p><b>Everyday picture:</b> HTTP is like ordering at a restaurant counter. You (client) always speak first: "One masala dosa" (request: method + item). The counter replies: "Here you go" (200 OK + food), or "Sorry, not on the menu" (404), or "Kitchen is closed right now" (503). The counter does not remember your last order unless you show your token (that is "stateless", next section).</p></div>
+      <p style="color:var(--muted)"><b>Not the same thing:</b> <b>HTML</b> is the language a page is written in; a <b>URL</b> is the page's address; <b>HTTP</b> is the protocol that carries the request and the page. The <b>World Wide Web</b> is the whole collection of linked pages; HTTP is how you fetch them (Indeed asks "Are HTTP and WWW the same?").</p>
+    </section>
+
+    <section class="block" id="stateless">
+      <h2>2. "HTTP is stateless": what it means <span class="pill must">🔴 Must learn</span></h2>
+      <ul>
+        <li><b>Stateless</b> = the server does <b>not need to remember</b> anything about earlier requests to understand this one. RFC 9110: "each request message's semantics can be understood in isolation". MDN: "there is no link between two requests being successively carried out on the same connection."</li>
+        <li><b>Why designed like this?</b> Servers stay simple, and <b>any</b> server can answer <b>any</b> request. RFC 9110 notes that many systems "depend on HTTP's stateless design in order to reuse proxied connections or dynamically load balance requests across multiple servers" (load balancers: Lesson 41).</li>
+        <li><b>But apps must remember you</b> (login, cart). So the state is added <b>on top</b>: the server gives the browser a <b>cookie</b> (<code>Set-Cookie</code> header), or the app holds a <b>token</b>, and it is sent again with <b>every</b> request (<code>Cookie</code> or <code>Authorization</code> header). MDN's heading says it well: "HTTP is stateless, but not sessionless". How cookies, sessions and tokens work: <a href="../33-cookies-sessions-tokens/">Lesson 33</a>.</li>
+      </ul>
+<pre>
+ Request 1:  POST /login  (phone + OTP)        → 200 OK,  Set-Cookie: session=abc123
+ Request 2:  GET /cart                          → server has no memory of request 1 by itself…
+             GET /cart   Cookie: session=abc123 → …but the cookie in THIS request says who you are → 200 OK + your cart</pre>
+      <div class="mistake"><p><b>⚠️ Stateless is not the same as connectionless.</b> Some prep answers (Edureka Q18, Indeed) call HTTP "connectionless". That describes old HTTP/1.0, which closed the TCP connection after each response. Since HTTP/1.1 the TCP connection stays open by default (keep-alive, section 10), yet HTTP is still <b>stateless</b>: reusing the connection does not mean the server remembers your previous request. Say: "HTTP is stateless; it runs over TCP connections, which HTTP/1.1 keeps open and reuses."</p></div>
+      <p>🎯 <b>GATE 2016 (Set 1)</b> asked: "Which of the following is/are example(s) of stateful application layer protocols? (i) HTTP (ii) FTP (iii) TCP (iv) POP3" → <b>(ii) and (iv) only</b>. HTTP is stateless; FTP and POP3 keep per-session state; TCP keeps state but is a transport protocol.</p>
+    </section>
+
+    <section class="block" id="message">
+      <h2>3. Inside a request and a response <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="message"></div>
+      <p>RFC 9112 (HTTP/1.1) defines every message as: a <b>start line</b>, then <b>header lines</b>, then an <b>empty line</b>, then an optional <b>body</b>. Requests and responses differ only in the start line.</p>
+      <table>
+        <tr><th>Part</th><th>In a request</th><th>In a response</th></tr>
+        <tr><td><b>Start line</b></td><td><b>Request line</b>: method, path (request target), version<br><code>GET /index.html HTTP/1.1</code></td><td><b>Status line</b>: version, status code, reason phrase<br><code>HTTP/1.1 200 OK</code></td></tr>
+        <tr><td><b>Headers</b></td><td>About the request and the client: <code>Host</code>, <code>User-Agent</code>, <code>Accept</code>, <code>Authorization</code>, <code>Cookie</code></td><td>About the response and the body: <code>Content-Type</code>, <code>Content-Length</code>, <code>Cache-Control</code>, <code>Set-Cookie</code>, <code>Location</code></td></tr>
+        <tr><td><b>Empty line</b></td><td colspan="2">Marks the end of the headers</td></tr>
+        <tr><td><b>Body</b> (optional)</td><td>Data sent to the server: form fields, JSON, a file. Usually empty for GET.</td><td>The page, image or JSON. Empty for HEAD, 204 and 304.</td></tr>
+      </table>
+      <h3>A real exchange (run on 29 Dec 2026 with <code>curl -v --http1.1 http://example.com/</code>)</h3>
+<pre>
+> GET / HTTP/1.1                                  ← request line (method, path, version)
+> Host: example.com                               ← request headers
+> User-Agent: curl/8.19.0
+> Accept: */*
+>                                                 ← empty line: end of headers (a GET has no body)
+< HTTP/1.1 200 OK                                 ← status line (version, code, reason)
+< Date: Tue, 29 Dec 2026 05:38:39 GMT
+< Content-Type: text/html; charset=utf-8
+< Transfer-Encoding: chunked                      ← body sent in pieces instead of with Content-Length
+< Connection: keep-alive                          ← the TCP connection stays open (section 10)
+< Server: cloudflare
+< Last-Modified: Thu, 24 Dec 2026 19:13:32 GMT
+< Allow: GET, HEAD                                ← methods this page accepts
+< Age: 9694                                       ← seconds this copy has been in a cache
+< alt-svc: h3=":443"; ma=86400                    ← "I also speak HTTP/3 on UDP port 443" (section 10)
+<                                                 ← empty line, then the HTML body
+* Connection #0 to host example.com:80 left intact</pre>
+      <p style="color:var(--muted);font-size:.9rem">In curl's verbose output, <code>&gt;</code> lines are sent and <code>&lt;</code> lines are received. Trimmed for this page: the connection lines (they show this computer's own address), three Cloudflare-specific headers and the HTML body. example.com is a domain reserved for documentation examples.</p>
+      <h3>A request with a body: a form sent with POST <span class="pill imp">🟡</span></h3>
+<pre>
+POST / HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded   ← what the body is
+Content-Length: 13                                 ← how many bytes the body has
+
+say=Hi&amp;to=Mom                                      ← the body (13 bytes)</pre>
+      <p style="color:var(--muted)">(Adapted from MDN's "Sending form data" guide; for JSON the type would be <code>application/json</code>.) <span class="pill aware">🟢</span> HTTP/2 and HTTP/3 carry exactly the same parts, but as <b>binary frames</b>: the request line becomes special "pseudo-headers" such as <code>:method</code>, <code>:path</code> and <code>:authority</code> (which replaces Host).</p>
+    </section>
+
+    <section class="block" id="methods">
+      <h2>4. The methods: what you ask the server to do <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="methods"></div>
+      <p>The <b>method</b> is the first word of the request. It says what to do with the <b>resource</b> (the thing named by the path: a page, a user, an order). Method names are case-sensitive and written in capitals by convention (RFC 9110).</p>
+      <table>
+        <tr><th>Method</th><th>What it asks (RFC 9110 / RFC 5789)</th><th>Request body?</th><th>Typical success reply</th><th>Example</th></tr>
+        <tr><td><b>GET</b></td><td>"Transfer a current representation of the target resource": <b>read</b> it</td><td>No</td><td>200 OK + data</td><td>Open a page, load a product list</td></tr>
+        <tr><td><b>POST</b></td><td>"Perform resource-specific processing on the request content": submit data, most often to <b>create</b></td><td>Yes</td><td><b>201 Created</b> + Location, or 200</td><td>Sign up, place an order, upload a photo, log in</td></tr>
+        <tr><td><b>PUT</b></td><td>"Replace all current representations of the target resource with the request content": <b>replace</b> (or create at that exact URL)</td><td>Yes (the full resource)</td><td>200 or 204 (201 if newly created)</td><td>Save the whole profile</td></tr>
+        <tr><td><b>PATCH</b></td><td>"Apply partial modifications to a resource" (RFC 5789): <b>update part</b></td><td>Yes (only the changes)</td><td>200 or 204</td><td>Change only the phone number</td></tr>
+        <tr><td><b>DELETE</b></td><td>"Remove all current representations of the target resource"</td><td>Usually no</td><td>204 No Content (or 200)</td><td>Remove an item from the cart</td></tr>
+        <tr><td><b>HEAD</b></td><td>"Same as GET, but do not transfer the response content": headers only</td><td>No</td><td>200 (no body)</td><td>Check if a file exists or changed, or its size</td></tr>
+        <tr><td><b>OPTIONS</b></td><td>"Describe the communication options for the target resource"</td><td>No</td><td>200/204 + <code>Allow</code> header</td><td>Which methods are allowed? (browsers also use it for CORS "preflight" checks, Lesson 35)</td></tr>
+        <tr><td>CONNECT 🟢</td><td>"Establish a tunnel to the server identified by the target resource"</td><td colspan="3">Used through proxies to tunnel HTTPS (Lesson 38)</td></tr>
+        <tr><td>TRACE 🟢</td><td>"Perform a message loop-back test along the path to the target resource"</td><td colspan="3">Debugging only (the request is echoed back)</td></tr>
+      </table>
+      <ul>
+        <li><b>CRUD mapping</b> (used in REST APIs, Lesson 35): <b>C</b>reate = POST · <b>R</b>ead = GET · <b>U</b>pdate = PUT (whole) / PATCH (part) · <b>D</b>elete = DELETE.</li>
+        <li>RFC 9110: "All general-purpose servers MUST support the methods GET and HEAD. All other methods are OPTIONAL." A method the resource does not support gets <b>405 Method Not Allowed</b>.</li>
+        <li><b>Seen for real:</b> in our curl test, example.com answered GET with <code>Allow: GET, HEAD</code>, and a POST to it got <code>HTTP/1.1 405 Method Not Allowed</code>.</li>
+        <li>9 standard methods in total: the 8 of RFC 9110 (GET, HEAD, POST, PUT, DELETE, CONNECT, OPTIONS, TRACE) + PATCH from RFC 5789. Indeed's list says the same: "The nine HTTP request methods…".</li>
+      </ul>
+    </section>
+
+    <section class="block" id="getpost">
+      <h2>5. GET vs POST <span class="pill must">🔴 Most asked comparison</span></h2>
+      <table>
+        <tr><th>Point</th><th>GET</th><th>POST</th></tr>
+        <tr><td>Purpose</td><td><b>Read / fetch</b> data</td><td><b>Send data</b> to be processed (create, submit a form, log in)</td></tr>
+        <tr><td>Where the data goes</td><td>In the <b>URL query string</b>: <code>/search?q=tcp&amp;page=2</code></td><td>In the <b>request body</b> (with <code>Content-Type</code> and <code>Content-Length</code>)</td></tr>
+        <tr><td>Visible in address bar, browser history, bookmarks, server logs</td><td><b>Yes</b>, because it is part of the URL. MDN: never send a password with GET.</td><td>Not in the URL (but still readable in DevTools, and not encrypted without HTTPS)</td></tr>
+        <tr><td>Size</td><td>Limited by URL length. The standard sets <b>no fixed limit</b>, but browsers and servers impose one; RFC 9110 recommends supporting at least 8,000 octets.</td><td>Large data and file uploads (servers set their own limit)</td></tr>
+        <tr><td>Data types</td><td>Text only (URL-encoded)</td><td>Any: form data, JSON, files (multipart)</td></tr>
+        <tr><td>Safe? Idempotent?</td><td><b>Safe and idempotent</b>: repeating it changes nothing</td><td><b>Neither</b>: repeating it can create a second order</td></tr>
+        <tr><td>Cacheable</td><td><b>Yes</b>, normally</td><td>Only with explicit freshness information; most caches do not cache POST</td></tr>
+        <tr><td>Reload / back button</td><td>Can be repeated freely</td><td>Browsers warn before re-sending (RFC 9110 asks user agents to make users aware of unsafe actions)</td></tr>
+        <tr><td>Examples</td><td>Search, open a product page, load a feed</td><td>Login, sign up, payment, comment, upload</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "GET is for reading: its parameters go in the URL, so they are visible, can be bookmarked and cached, and GET is safe and idempotent. POST is for sending data to be processed, like a login or an order: the data goes in the request body, it can be large or binary, and POST is not idempotent, so repeating it can create a duplicate. For passwords I'd use POST, and over HTTPS, because POST by itself is not encryption."</p></div>
+      <div class="mistake"><p><b>⚠️ "POST is secure, GET is not."</b> Over plain HTTP, both travel as readable text. POST only keeps data out of the URL, history and logs. Real protection comes from <b>HTTPS</b> (Lesson 32). Also: "GET can never have a body" is not quite right; RFC 9110 says a body in a GET "has no generally defined semantics" and some servers reject it, so don't use one.</p></div>
+    </section>
+
+    <section class="block" id="idempotent">
+      <h2>6. Safe and idempotent methods; PUT vs PATCH vs POST <span class="pill must">🔴 Asked in API interviews</span></h2>
+      <div data-scene="idempotent"></div>
+      <ul>
+        <li><b>Safe</b> = read-only. RFC 9110: "the client does not request, and does not expect, any state change on the origin server". Safe methods: <b>GET, HEAD, OPTIONS, TRACE</b>.</li>
+        <li><b>Idempotent</b> = doing it many times has the <b>same effect</b> as doing it once. RFC 9110: "the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request". Idempotent methods: <b>PUT, DELETE</b> and all safe methods.</li>
+        <li>Every safe method is idempotent; not every idempotent method is safe (DELETE changes data, but deleting twice = deleting once).</li>
+        <li><b>Idempotent is about the effect, not the reply.</b> The second DELETE may get 404 instead of 204, but the resource is still gone. RFC 9110: "repeating the request will have the same intended effect, even if the original request succeeded, though the response might differ."</li>
+      </ul>
+      <table>
+        <tr><th>Method</th><th>Safe</th><th>Idempotent</th><th>Cacheable</th></tr>
+        <tr><td>GET</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>HEAD</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        <tr><td>OPTIONS</td><td>✅</td><td>✅</td><td>❌</td></tr>
+        <tr><td>TRACE</td><td>✅</td><td>✅</td><td>❌</td></tr>
+        <tr><td>PUT</td><td>❌</td><td>✅</td><td>❌</td></tr>
+        <tr><td>DELETE</td><td>❌</td><td>✅</td><td>❌</td></tr>
+        <tr><td>POST</td><td>❌</td><td>❌</td><td>only with explicit freshness info</td></tr>
+        <tr><td>PATCH</td><td>❌</td><td>❌ (not guaranteed)</td><td>only with explicit freshness info</td></tr>
+      </table>
+      <p style="color:var(--muted)">Table: RFC 9110 sections 9.2.1–9.2.3 and RFC 5789; the same table is on MDN's "HTTP request methods" page.</p>
+      <h3>Why it matters</h3>
+      <ul>
+        <li><b>Retries:</b> if the connection breaks before the reply, an idempotent request "can be repeated automatically" (RFC 9110). A client "SHOULD NOT automatically retry" a non-idempotent one, and "a proxy MUST NOT automatically retry non-idempotent requests".</li>
+        <li><b>Payments:</b> a POST that places an order or a payment can't simply be retried. APIs give each order a unique key (often sent in an <code>Idempotency-Key</code> header) so the server can spot the duplicate and return the first result instead of charging twice (DataCamp and roadmap.sh both describe this).</li>
+        <li><b>Search engines and prefetching</b> follow links with GET because GET is safe. So never make a GET link that deletes something (RFC 9110 gives the example <code>page?do=delete</code>).</li>
+      </ul>
+      <h3>PUT vs PATCH <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th></th><th>PUT</th><th>PATCH</th></tr>
+        <tr><td>Sends</td><td>The <b>complete</b> new version of the resource</td><td>Only the <b>changes</b> ("a set of instructions", RFC 5789)</td></tr>
+        <tr><td>Missing fields</td><td>Replaced too: a field you leave out may be removed or reset</td><td>Untouched</td></tr>
+        <tr><td>Idempotent</td><td><b>Yes</b></td><td><b>Not guaranteed</b>. RFC 5789: "PATCH is neither safe nor idempotent", though "a PATCH request can be issued in such a way as to be idempotent"</td></tr>
+        <tr><td>Example</td><td><code>PUT /users/42</code> {name, city, plan, email}</td><td><code>PATCH /users/42</code> {plan: "Pro"}</td></tr>
+      </table>
+      <p><b>Why PATCH is "not guaranteed":</b> <code>{"plan": "Pro"}</code> gives the same result however many times it runs, but <code>{"op": "add 100 to balance"}</code> adds 100 each time. Some prep pages say "PATCH is idempotent" and others say it is not; the standard's answer is: not by definition, it depends on the patch.</p>
+      <h3>PUT vs POST <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>POST</b> <code>/users</code>: "here is a new user, <b>you</b> (the server) decide where it lives" → 201 Created + <code>Location: /users/43</code>. Two identical POSTs → two users.</li>
+        <li><b>PUT</b> <code>/users/42</code>: "store this exactly <b>at this URL</b>". Two identical PUTs → the same single record.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="status">
+      <h2>7. Status codes: the five classes and the codes to know <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="status"></div>
+      <p>A status code is a <b>three-digit number</b> (100 to 599) at the start of every response. RFC 9110: "The first digit of the status code defines the class of response. The last two digits do not have any categorization role."</p>
+      <table>
+        <tr><th>Class</th><th>Meaning (RFC 9110 wording)</th><th>Whose "fault"?</th></tr>
+        <tr><td><b>1xx Informational</b></td><td>"The request was received, continuing process"</td><td>Nobody; an interim reply</td></tr>
+        <tr><td><b>2xx Successful</b></td><td>"The request was successfully received, understood, and accepted"</td><td>All good</td></tr>
+        <tr><td><b>3xx Redirection</b></td><td>"Further action needs to be taken in order to complete the request"</td><td>Go somewhere else / use your cache</td></tr>
+        <tr><td><b>4xx Client Error</b></td><td>"The request contains bad syntax or cannot be fulfilled"</td><td><b>The client</b> must change the request</td></tr>
+        <tr><td><b>5xx Server Error</b></td><td>"The server failed to fulfill an apparently valid request"</td><td><b>The server</b></td></tr>
+      </table>
+      <h3>The codes interviewers expect you to know</h3>
+      <table>
+        <tr><th>Code</th><th>Name</th><th>Meaning in plain words</th><th>Typical situation</th></tr>
+        <tr><td><b>200</b></td><td>OK</td><td>Success; the body has the result</td><td>Page loaded, GET returned data</td></tr>
+        <tr><td><b>201</b></td><td>Created</td><td>Success, and a new resource was created; its address is in the <code>Location</code> header</td><td>POST /users created user 43</td></tr>
+        <tr><td><b>204</b></td><td>No Content</td><td>Success, nothing to send back</td><td>DELETE done; PUT saved</td></tr>
+        <tr><td><b>301</b></td><td>Moved Permanently</td><td>The resource has a new permanent URL (in <code>Location</code>); update your links</td><td><code>http://google.com/</code> → <code>http://www.google.com/</code> (our curl test)</td></tr>
+        <tr><td><b>302</b></td><td>Found</td><td>Temporarily at another URL; keep using the old one in future</td><td>After login, send the user to the dashboard</td></tr>
+        <tr><td><b>304</b></td><td>Not Modified</td><td>"Your cached copy is still valid": the reply has no body, saving bandwidth</td><td>Browser asks "changed since this date?" (<code>If-Modified-Since</code> / <code>If-None-Match</code>) and it hasn't</td></tr>
+        <tr><td><b>400</b></td><td>Bad Request</td><td>The server can't process it because of a client error (malformed syntax, bad framing)</td><td>Broken JSON in the body; missing Host header in HTTP/1.1</td></tr>
+        <tr><td><b>401</b></td><td>Unauthorized</td><td>No valid <b>authentication</b> (missing, wrong or expired credentials); the reply must include <code>WWW-Authenticate</code></td><td>Calling an API without a token, or with an expired one</td></tr>
+        <tr><td><b>403</b></td><td>Forbidden</td><td>Understood, but <b>refused</b>; logging in again won't help</td><td>Normal user tries an admin-only action</td></tr>
+        <tr><td><b>404</b></td><td>Not Found</td><td>Nothing found at this URL (or the server won't say it exists)</td><td>Typo in the URL; deleted product</td></tr>
+        <tr><td><b>405</b></td><td>Method Not Allowed</td><td>The method is known but not supported by this resource (response should list allowed methods in <code>Allow</code>)</td><td>POST to a page that only allows GET, HEAD (our curl test)</td></tr>
+        <tr><td><b>409</b></td><td>Conflict</td><td>Conflicts with the current state of the resource; the user may fix it and resubmit</td><td>Two people save conflicting edits to the same document (RFC 9110's example)</td></tr>
+        <tr><td><b>429</b></td><td>Too Many Requests</td><td>"Rate limiting": too many requests in a given time; may include <code>Retry-After</code> (RFC 6585)</td><td>Too many OTP requests in a minute</td></tr>
+        <tr><td><b>500</b></td><td>Internal Server Error</td><td>"An unexpected condition" on the server</td><td>Unhandled exception / bug in the server code</td></tr>
+        <tr><td><b>502</b></td><td>Bad Gateway</td><td>A gateway or proxy got an <b>invalid response</b> from the server behind it</td><td>App server crashed behind nginx or a load balancer</td></tr>
+        <tr><td><b>503</b></td><td>Service Unavailable</td><td>Temporarily overloaded or under maintenance; may include <code>Retry-After</code></td><td>Sale-day traffic spike, planned maintenance</td></tr>
+        <tr><td><b>504</b></td><td>Gateway Timeout</td><td>A gateway or proxy got <b>no timely response</b> from the server behind it</td><td>Slow database query behind a load balancer</td></tr>
+      </table>
+      <p style="color:var(--muted)"><span class="pill aware">🟢</span> Also good to know: <b>100 Continue</b> (keep sending the body), <b>101 Switching Protocols</b> (used when a connection upgrades to WebSocket, Lesson 35), <b>307/308</b> = temporary/permanent redirects that must keep the same method (a 302 may turn a POST into a GET, RFC 9110), <b>422</b> (well-formed but invalid content; asked by DataCamp), <b>408</b> Request Timeout. A client that gets an unknown code treats it like the x00 of its class: RFC 9110's example is 471 → treat as 400.</p>
+      <h3>401 vs 403 <span class="pill must">🔴 Often asked</span></h3>
+      <table>
+        <tr><th></th><th>401 Unauthorized</th><th>403 Forbidden</th></tr>
+        <tr><td>Really means</td><td><b>Not authenticated</b>: "who are you?" MDN: "semantically this response means 'unauthenticated'"</td><td><b>Not allowed</b>: "I understood, but no"</td></tr>
+        <tr><td>Fix</td><td>Send valid credentials (log in, refresh the token), then retry</td><td>Logging in again won't help; you need permission (MDN: "authenticating or re-authenticating makes no difference")</td></tr>
+        <tr><td>Required header</td><td><code>WWW-Authenticate</code> (how to authenticate)</td><td>None</td></tr>
+        <tr><td>Example</td><td>API call with no token, or an expired token</td><td>Logged-in user without the admin role tries to delete another user</td></tr>
+      </table>
+      <p style="color:var(--muted);font-size:.9rem">Careful with words: the official name of 401 is "Unauthorized", even though it means "unauthenticated". Some prep answers (for example DataCamp's) describe 403 as "unauthorized"; in an interview, say "401 = not authenticated, 403 = authenticated or not, but not permitted". A server may also answer 404 instead of 403 to hide that a resource exists (RFC 9110, MDN).</p>
+      <h3>Other pairs that confuse people</h3>
+      <ul>
+        <li><b>301 vs 302:</b> permanent vs temporary move. Both carry the new URL in <code>Location</code>. A 301 is cacheable by default (RFC 9110: "heuristically cacheable"), so a browser may remember it; a 302 says "keep using the old URL in future".</li>
+        <li><b>200 vs 201 vs 204:</b> success with data · success and something was created · success with no body.</li>
+        <li><b>400 vs 500:</b> 4xx = the request is wrong, the client must change it · 5xx = the request looked valid but the server failed.</li>
+        <li><b>404 vs 405:</b> nothing at this URL · the URL exists but not for this method.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="gateway">
+      <h2>8. 502 vs 503 vs 504: when a gateway sits in the middle <span class="pill imp">🟡 Often asked for backend roles</span></h2>
+      <div data-scene="gateway"></div>
+      <p>Big sites put a <b>gateway</b> (a reverse proxy such as nginx, or a load balancer, Lesson 41) between the browser and the app servers. The gateway is the one that reports these codes about the <b>upstream</b> server behind it.</p>
+      <table>
+        <tr><th>Code</th><th>RFC 9110 definition</th><th>Remember it as</th><th>Common causes</th></tr>
+        <tr><td><b>502 Bad Gateway</b></td><td>The gateway or proxy "received an invalid response from an inbound server"</td><td><b>Bad answer</b> from upstream</td><td>App server crashed or restarted, refused the connection, or sent a broken reply; the gateway points to the wrong address or port</td></tr>
+        <tr><td><b>504 Gateway Timeout</b></td><td>The gateway or proxy "did not receive a timely response from an upstream server"</td><td><b>No answer in time</b></td><td>Slow database query, overloaded app, network problem between gateway and app</td></tr>
+        <tr><td><b>503 Service Unavailable</b></td><td>The server "is currently unable to handle the request due to a temporary overload or scheduled maintenance"</td><td><b>Busy or closed, try later</b></td><td>Traffic spike, maintenance mode; may send <code>Retry-After</code></td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "Both 502 and 504 come from a gateway or proxy in front of the app server. 502 means the gateway got an invalid response from upstream, for example the app crashed. 504 means it got no response in time, for example a slow database query. 503 means the server is temporarily overloaded or in maintenance. All are 5xx, so the client's request was fine and the fix is on the server side."</p></div>
+      <p style="color:var(--muted);font-size:.9rem">Indeed asks "What is the HTTP status code 502 and how do you fix it?"; their answer covers the user side (refresh, clear cache). As a developer, you check the upstream: is the app running, and is the gateway pointing at the right address and port? For a 504, find what is slow (MDN: fixing it "likely requires investigation and debugging by server administrators").</p>
+    </section>
+
+    <section class="block" id="headers">
+      <h2>9. Common headers <span class="pill must">🔴 Know these 10</span></h2>
+      <p>A <b>header</b> is one line of <b>metadata</b> (data about the message): <code>Name: value</code>. Header names are <b>case-insensitive</b> (RFC 9110), so <code>content-type</code> = <code>Content-Type</code>.</p>
+      <table>
+        <tr><th>Header</th><th>Sent in</th><th>What it does</th><th>Example</th></tr>
+        <tr><td><b>Host</b></td><td>Request</td><td>Which website (host and port) you want. <b>Required in HTTP/1.1</b>; a request without it gets 400. It lets one IP address serve many websites (virtual hosting).</td><td><code>Host: example.com</code></td></tr>
+        <tr><td><b>User-Agent</b></td><td>Request</td><td>Which browser, app or tool is asking (used for compatibility fixes and analytics)</td><td><code>User-Agent: curl/8.19.0</code></td></tr>
+        <tr><td><b>Accept</b></td><td>Request</td><td>Which response formats the client prefers; the server picks one ("content negotiation")</td><td><code>Accept: application/json</code></td></tr>
+        <tr><td><b>Content-Type</b></td><td>Both</td><td>The <b>media type</b> of the body, so the receiver knows how to read it</td><td><code>text/html</code>, <code>application/json</code>, <code>multipart/form-data</code></td></tr>
+        <tr><td><b>Content-Length</b></td><td>Both</td><td>Size of the body in bytes, so the receiver knows where the message ends</td><td><code>Content-Length: 13</code></td></tr>
+        <tr><td><b>Authorization</b></td><td>Request</td><td>Credentials that prove who the client is, usually after a 401</td><td><code>Authorization: Bearer &lt;token&gt;</code></td></tr>
+        <tr><td><b>Cache-Control</b></td><td>Both</td><td>Caching rules: <code>max-age=3600</code> (fresh for an hour), <code>no-cache</code> (may store, but must re-check before reuse), <code>no-store</code> (don't store at all). Depth: Lesson 41.</td><td><code>Cache-Control: public, max-age=2592000</code> (Google's 301, our test)</td></tr>
+        <tr><td><b>Set-Cookie</b> / <b>Cookie</b></td><td>Response / Request</td><td>The server asks the browser to store a small value; the browser sends it back on later requests. This is how sessions survive statelessness: Lesson 33.</td><td><code>Set-Cookie: session=abc123</code></td></tr>
+        <tr><td><b>Location</b></td><td>Response</td><td>The URL to go to (3xx redirects) or of the newly created resource (201)</td><td><code>Location: http://www.google.com/</code></td></tr>
+        <tr><td>Connection 🟡</td><td>Both</td><td>Keep the TCP connection open or close it after this response (HTTP/1.x only)</td><td><code>Connection: keep-alive</code> / <code>close</code></td></tr>
+      </table>
+      <p style="color:var(--muted)">Also seen in our curl output: <code>Date</code>, <code>Server</code>, <code>Allow</code>, <code>Last-Modified</code> and <code>ETag</code> (used for 304 checks), <code>Retry-After</code> (with 429/503), <code>alt-svc</code> (advertises HTTP/3). Apps can define their own headers too (for example API keys).</p>
+    </section>
+
+    <section class="block" id="versions">
+      <h2>10. HTTP versions: 1.0 vs 1.1 vs 2 vs 3 <span class="pill imp">🟡 Common follow-up</span></h2>
+      <div data-scene="versions"></div>
+      <p>The <b>meaning</b> of HTTP (methods, status codes, headers) is shared by all versions; RFC 9110 defines "aspects of the protocol that are shared by all versions". What changed is <b>how the messages travel</b>.</p>
+      <table>
+        <tr><th></th><th>HTTP/1.0</th><th>HTTP/1.1</th><th>HTTP/2</th><th>HTTP/3</th></tr>
+        <tr><td>Standard</td><td>RFC 1945 (May 1996)</td><td>RFC 2068 (Jan 1997), RFC 2616; today RFC 9112 (2022)</td><td>RFC 7540 (May 2015); today RFC 9113 (2022)</td><td>RFC 9114 (June 2022)</td></tr>
+        <tr><td>Format</td><td>Text</td><td>Text</td><td><b>Binary frames</b></td><td>Binary frames</td></tr>
+        <tr><td>Connections</td><td><b>Non-persistent</b>: by default a new TCP connection per request ("closed by the server after sending the response", RFC 1945)</td><td><b>Persistent by default</b> (keep-alive): many requests on one connection</td><td>One connection, <b>multiplexed</b>: many requests and responses at the same time as separate <b>streams</b></td><td>Multiplexed streams over a <b>QUIC</b> connection</td></tr>
+        <tr><td>Key additions</td><td>Headers, status line, methods beyond GET</td><td><code>Host</code> required (many sites on one IP), pipelining, chunked transfer</td><td>Header compression (HPACK), stream priorities, optional server push</td><td>QUIC: TLS 1.3 built in, faster setup, header compression (QPACK)</td></tr>
+        <tr><td>Transport</td><td>TCP</td><td>TCP</td><td>TCP (used mostly with TLS)</td><td><b>QUIC over UDP</b></td></tr>
+        <tr><td>Head-of-line blocking</td><td colspan="2">A slow response blocks the ones behind it on the same connection, so browsers open several connections per site (MDN: commonly 6)</td><td>Solved at the HTTP level, but <b>one lost TCP packet stalls every stream</b> (RFC 9113: "TCP head-of-line blocking is not addressed")</td><td>A loss stalls <b>only its own stream</b></td></tr>
+      </table>
+      <ul>
+        <li><b>Head-of-line blocking</b> = the first item in a queue holds up everything behind it, like one slow car on a single-lane road.</li>
+        <li><b>Pipelining</b> (HTTP/1.1) = sending several requests without waiting for each response. Responses must still come back <b>in order</b> (RFC 9112), and MDN notes that "HTTP pipelining is not activated by default in modern browsers". HTTP/2 multiplexing replaced it.</li>
+        <li><b>How a browser finds HTTP/3:</b> the server advertises it in a header. Our curl test of example.com returned <code>alt-svc: h3=":443"; ma=86400</code>: "HTTP/3 is available on UDP port 443; remember this for 86,400 seconds" (RFC 9114, RFC 7838).</li>
+        <li><span class="pill aware">🟢</span> Before 1.0 there was HTTP/0.9 (developed 1989–1991, MDN): a one-line GET request, no headers, no status codes; ByteByteGo's summary gives 2019 for HTTP/3, but its official standard is RFC 9114 from June 2022.</li>
+      </ul>
+      <div class="explain"><p><b>🗣️ 30-second answer: "Compare HTTP/1.1, HTTP/2 and HTTP/3."</b> "All three have the same methods, status codes and headers. HTTP/1.1 is text-based and keeps the TCP connection open for many requests, but they are answered one after another, so browsers open several connections. HTTP/2 is binary and multiplexes many requests on one TCP connection with compressed headers, but a lost TCP packet still stalls every stream. HTTP/3 runs on QUIC over UDP: streams are independent, TLS 1.3 is built in, and connection setup is faster."</p></div>
+      <h3>Persistent vs non-persistent connections (the GATE view) <span class="pill gate">🎯</span></h3>
+<pre>
+ A page = 1 HTML file + N small images on the same server. RTT = one round trip time (Lesson 40).
+ Non-persistent (HTTP/1.0 style): each object = 1 RTT TCP setup + 1 RTT request/response  → 2 RTT per object
+ Persistent, no pipelining      : 2 RTT for the HTML, then 1 RTT per image on the same connection
+ Persistent, with pipelining    : 2 RTT for the HTML, then about 1 RTT for all images together
+ (Transmission time of the files is ignored when the objects are "very small".)</pre>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example: one food order, many HTTP requests</h2>
+      <table>
+        <tr><th>What you do in the app</th><th>HTTP request (illustrative)</th><th>Typical reply</th></tr>
+        <tr><td>Open the app, see restaurants</td><td><code>GET /restaurants?city=pune</code> + <code>Accept: application/json</code></td><td><b>200 OK</b> + JSON list, <code>Cache-Control: max-age=60</code></td></tr>
+        <tr><td>Log in with OTP</td><td><code>POST /login</code> + body {phone, otp}</td><td><b>200 OK</b> + a token or <code>Set-Cookie</code></td></tr>
+        <tr><td>Ask for OTP 10 times in a minute</td><td><code>POST /otp</code></td><td><b>429 Too Many Requests</b> + <code>Retry-After</code></td></tr>
+        <tr><td>Add a dosa to the cart</td><td><code>POST /cart/items</code></td><td><b>201 Created</b> + <code>Location: /cart/items/7</code></td></tr>
+        <tr><td>Change quantity to 2</td><td><code>PATCH /cart/items/7</code> {qty: 2}</td><td><b>200 OK</b></td></tr>
+        <tr><td>Remove it</td><td><code>DELETE /cart/items/7</code></td><td><b>204 No Content</b></td></tr>
+        <tr><td>Token expired, open cart</td><td><code>GET /cart</code> with an old token</td><td><b>401 Unauthorized</b> → the app refreshes the token or asks you to log in</td></tr>
+        <tr><td>Place the order; network drops; app retries</td><td><code>POST /orders</code> + <code>Idempotency-Key: …</code></td><td><b>201 Created</b> once; the retry returns the same order, not a second one</td></tr>
+        <tr><td>Dinner-time rush</td><td>any</td><td><b>503</b> (overloaded) or <b>504</b> (payment service too slow behind the gateway)</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> press <b>F12 → Network</b> in Chrome or Edge to see every request a page makes, with its method, status code, headers and timing; the "Protocol" column (right-click the column header to add it) shows h2 or h3. On the command line, <code>curl -v URL</code> prints the raw request and response, and <code>curl -I URL</code> sends a HEAD request. Tools like Postman let you send any method with any headers. When an API fails, the <b>status code is the first clue</b>: 4xx → check your request; 5xx → check the server and its logs.</p></div>
+      <p style="color:var(--muted);font-size:.9rem">The endpoints above are made up to show the pattern; real apps choose their own paths. REST API design itself is Lesson 35.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"HTTP, the HyperText Transfer Protocol, is the application-layer request-response protocol of the web. A client such as a browser sends a request with a method, a path and headers, and the server replies with a status code, headers and usually a body. It runs over TCP on port 80 by default, HTTPS uses 443, and it is stateless, so each request is independent."</p>
+      <h3>🗣️ 30-second answer: "How does HTTP work?" (Capgemini's wording)</h3>
+      <p class="say">"When I open a URL, the browser finds the server's IP with DNS and opens a TCP connection, port 80 for HTTP. It sends a request: a method like GET, the path, the version, and headers like Host and User-Agent. The server replies with a status line like 200 OK or 404 Not Found, headers like Content-Type, and the body, for example the HTML. The browser then requests the images and scripts, usually on the same connection, since HTTP/1.1 keeps it open. HTTP is stateless, so logins are kept with cookies or tokens. HTTPS is the same HTTP inside an encrypted TLS connection on port 443."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is HTTP? How does it work? (10 pages: Capgemini, SoftwareTestingHelp Q9, Edureka Q18, GUVI Q12, Unstop Q32, Indeed, Final Round AI, tpointtech, PapersAdda, Javarevisited)</summary>An application-layer, request-response, client-server protocol for the web. The client sends a request (method, path, version, headers, optional body) over a TCP connection; the server replies with a status line, headers and a body. Stateless: each request is independent. (Sections 1 and 3.)</details>
+      <details class="qa"><summary>Q2. What are the HTTP methods? (9 pages: Indeed, Final Round AI Q3, DataCamp, roadmap.sh Q10, tpointtech, PapersAdda Q2, Javarevisited, Masai School Q25, placementpreparation.io REST Q5)</summary>GET read · POST submit/create · PUT replace · PATCH partly update · DELETE remove · HEAD = GET without body · OPTIONS = allowed methods · (CONNECT tunnel, TRACE loop-back). Servers must support GET and HEAD. (Section 4.)</details>
+      <details class="qa"><summary>Q3. What are HTTP status codes? Name the important ones. (9 pages: Indeed, Final Round AI Q9, DataCamp, roadmap.sh Q14–15, tpointtech, PapersAdda Q3, Javarevisited, Masai School Q25, placementpreparation.io REST Q9)</summary>Three-digit result codes; the first digit is the class: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error. Know 200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 405, 409, 429, 500, 502, 503, 504. (Section 7.)</details>
+      <details class="qa"><summary>Q4. Which port does HTTP use? HTTPS? (SoftwareTestingHelp Q9–10, Edureka Q18, Masai School Q19, Unstop Q59, GeeksforGeeks Q66, Testbook MCQ)</summary>HTTP: TCP 80. HTTPS: TCP 443. HTTP/3 usually uses UDP 443. These are defaults; a URL can name another port, like <code>:8080</code>.</details>
+      <details class="qa"><summary>Q5. What are HTTP headers? Give examples. (Indeed, Final Round AI Q5, PapersAdda Q4, Javarevisited, placementpreparation.io REST Q11)</summary>Name: value lines of metadata about the request or response. Request: Host, User-Agent, Accept, Authorization, Cookie. Response: Content-Type, Content-Length, Cache-Control, Set-Cookie, Location. (Section 9.)</details>
+      <details class="qa"><summary>Q6. Compare HTTP/1.1, HTTP/2 and HTTP/3. (underratedcoder Q21, Masai School Q26, GeeksforGeeks Q48, PapersAdda Q25–26, Javarevisited)</summary>Same meaning. 1.1: text, persistent connection, one response after another (head-of-line blocking). 2: binary, multiplexed streams on one TCP connection, header compression; a lost TCP packet stalls all streams. 3: over QUIC/UDP, independent streams, TLS 1.3 built in, faster setup. (Section 10.)</details>
+      <details class="qa"><summary>Q7. Why is HTTP called stateless? (Indeed, tpointtech, Javarevisited, PapersAdda; GATE 2016)</summary>Each request is understood on its own; the server doesn't need memory of earlier requests. That keeps servers simple and easy to load-balance. State such as a login is added with cookies, sessions or tokens sent in every request (Lesson 33). (Section 2.)</details>
+      <details class="qa"><summary>Q8. What is idempotency? Safe vs idempotent methods? (Final Round AI Q15, DataCamp, roadmap.sh Q12 and Q24, placementpreparation.io REST Q15)</summary>Idempotent: many identical requests have the same effect as one (PUT, DELETE, and all safe methods). Safe: read-only, no change requested (GET, HEAD, OPTIONS, TRACE). POST and PATCH are not idempotent by definition, so they aren't retried automatically. (Section 6.)</details>
+      <details class="qa"><summary>Q9. What is the difference between 401 and 403? (DataCamp, placementpreparation.io REST Q10, PapersAdda FAQ, roadmap.sh Q25)</summary>401: not authenticated (no or invalid credentials); log in and retry; comes with WWW-Authenticate. 403: understood but refused; re-authenticating won't help, you lack permission.</details>
+      <details class="qa"><summary>Q10. Describe the structure of an HTTP request and response. (Indeed, Final Round AI Q4, roadmap.sh Q6–7, tpointtech)</summary>Start line (request line: method, path, version / status line: version, code, reason), header lines, an empty line, optional body. (Section 3.)</details>
+      <details class="qa"><summary>Q11. What is the difference between GET and POST? (Final Round AI Q7, PapersAdda Q6, Javarevisited Q3)</summary>GET reads, data in the URL (visible, bookmarkable, cacheable, length-limited), safe and idempotent. POST sends data in the body (any size and type), creates or processes, not idempotent, not cached by default. Neither is encrypted without HTTPS. (Section 5.)</details>
+      <details class="qa"><summary>Q12. What do HEAD and OPTIONS do? (Indeed "GET and HEAD", Final Round AI Q23, DataCamp)</summary>HEAD returns the same headers as GET but no body (check existence, size, last change). OPTIONS returns the methods allowed for a URL (Allow header); browsers use it for CORS preflight.</details>
+      <details class="qa"><summary>Q13. What is the difference between PUT and PATCH? PUT and POST? (DataCamp, placementpreparation.io REST Q6; roadmap.sh Q17)</summary>PUT sends the full resource and replaces it (idempotent). PATCH sends only changes (not guaranteed idempotent). POST asks the server to create something under a collection, and the server picks the new URL (201 + Location); PUT stores at the exact URL you name.</details>
+      <details class="qa"><summary>Q14. What are persistent connections (keep-alive)? (tpointtech Q5, PapersAdda Q8; GATE 2014, 2020, 2023, 2026)</summary>One TCP connection carries many requests and responses instead of one per object. Default since HTTP/1.1; HTTP/1.0 closed the connection after each response. Saves a TCP handshake (and TLS setup) per object.</details>
+      <details class="qa"><summary>Q15. What is HTTP 502, and how is it different from 504? (Indeed asks about 502)</summary>Both come from a gateway/proxy. 502: got an invalid response from upstream (app crashed). 504: got no response in time (app too slow). (Section 8.)</details>
+      <details class="qa"><summary>Q16. How do redirects work? 301 vs 302? (Final Round AI Q25)</summary>The server replies 3xx with a Location header and the browser requests that URL. 301 = moved permanently (update bookmarks); 302 = temporarily elsewhere (keep using the old URL).</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>What is the difference between HTTP and HTTPS? (short; full answer in Lesson 32)</summary>HTTPS is HTTP sent inside a TLS-encrypted connection, default port 443 instead of 80. The server proves its identity with a certificate, and data can't be read or changed on the way. Methods, status codes and headers are the same.</details>
+      <details class="qa"><summary>What is the difference between HTTP and TCP? (Indeed)</summary>TCP (transport layer) reliably delivers bytes between two programs. HTTP (application layer) defines what those bytes mean: requests, responses, methods, status codes. HTTP/1.1 and HTTP/2 run on top of TCP.</details>
+      <details class="qa"><summary>Is HTTP connectionless?</summary>Older answers say so because HTTP/1.0 closed the connection after each response. HTTP runs over TCP connections, and since HTTP/1.1 they are kept open by default. The correct word for HTTP is <b>stateless</b>.</details>
+      <details class="qa"><summary>Why is the Host header required in HTTP/1.1?</summary>One IP address can host many websites. The Host header tells the server which site you want. RFC 9112: a server must reply 400 to an HTTP/1.1 request without it.</details>
+      <details class="qa"><summary>Does "idempotent" mean the same response every time?</summary>No, the same <b>effect</b> on the server. A second DELETE may return 404 instead of 204, but the resource stays deleted.</details>
+      <details class="qa"><summary>Is POST more secure than GET?</summary>Only slightly: it keeps data out of the URL, history and logs. Both are readable in plain HTTP; encryption needs HTTPS.</details>
+      <details class="qa"><summary>What does 304 Not Modified save?</summary>The body. The browser sends a conditional GET (If-Modified-Since or If-None-Match with an ETag); if nothing changed, the server sends 304 with no body and the browser uses its cached copy.</details>
+      <details class="qa"><summary>Why didn't HTTP/2 fully fix head-of-line blocking?</summary>It removed blocking between HTTP messages, but all streams share one TCP byte stream; TCP delivers in order, so one lost packet makes every stream wait. HTTP/3 moves to QUIC, where streams are independent.</details>
+      <details class="qa"><summary>A client gets status code 471, which it doesn't know. What should it do?</summary>Treat it as the x00 code of its class: 400 Bad Request (RFC 9110's own example). Clients must understand the class even if not the exact code.</details>
+      <details class="qa"><summary>Which status code for: wrong method on a URL? Too many requests? Duplicate username?</summary>405 Method Not Allowed (with Allow header) · 429 Too Many Requests (maybe Retry-After) · 409 Conflict.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"HTTP is connectionless." Say <b>stateless</b>; HTTP runs over TCP connections, kept open since HTTP/1.1.</li>
+        <li>"401 means you are not allowed." 401 = <b>not authenticated</b>; 403 = not allowed.</li>
+        <li>"POST is secure." Only HTTPS encrypts.</li>
+        <li>"PATCH is always idempotent" or "PUT creates a duplicate on retry." PUT is idempotent; PATCH is not guaranteed.</li>
+        <li>"Idempotent means the same response." It means the same <b>effect</b>.</li>
+        <li>"5xx means the user did something wrong." 4xx is the client's problem; 5xx is the server's.</li>
+        <li>"502 and 504 are the same." 502 = invalid answer from upstream; 504 = no answer in time.</li>
+        <li>"HTTP/2 runs over UDP." HTTP/2 uses TCP; only HTTP/3 uses QUIC over UDP.</li>
+        <li>"HTTP/2 changed the methods and status codes." The meaning is the same in every version; only the wire format and delivery changed.</li>
+        <li>"GET requests are limited to 2048 characters by HTTP." There is no limit in the standard; browsers and servers set their own.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Basics MCQs:</b> HTTP = application layer, TCP port <b>80</b>; HTTPS = <b>443</b>; HTTP/3 over QUIC/UDP. "Which method is typically used to download a web page?" → <b>GET</b> (Testbook). HTTP is <b>stateless</b>; FTP and POP3 are stateful (GATE 2016 Set 1, answer (ii) and (iv)).</li>
+        <li><b>GATE 2014 (Set 2):</b> a static HTML page with exactly one embedded image, both on server S, no caching → "Q needs to send at least 2 HTTP requests to S, but a single TCP connection to server S is sufficient" (option B). The browser learns about the image only after reading the HTML; HTTP/1.1 persistence lets both requests share one connection.</li>
+        <li><b>GATE 2020 (numerical):</b> non-persistent HTTP, empty cache, page = text + 5 very small images → minimum TCP connections = <b>6</b> (1 for the HTML + 5).</li>
+        <li><b>GATE 2023 (Q42):</b> empty caches, DNS iterative over a 3-level hierarchy (3 RTT), page with 10 small objects on the same server → <b>6 RTTs</b> with persistent HTTP and pipelining (3 DNS + 1 TCP + 1 HTML + 1 for all objects) and <b>9 RTTs</b> with non-persistent HTTP and 5 parallel connections (3 + 1 + 1 + 2 batches × 2 RTT). Answer key: C and D (GATE Overflow).</li>
+        <li><b>GATE 2026 (Set 1):</b> "true with respect to … HTTP 1.1": multiple objects of one page over one TCP connection <b>if on the same server</b> ✅; even if on different servers ❌ (a TCP connection goes to one server); requesting the next object without waiting for the previous one (pipelining) ✅; multiple web pages from the same server over one connection ✅. (Explanation from ExamSide; not an official key.)</li>
+        <li><b>Order of events</b> (GATE 2014 Set 1, Testbook): resolve the name with <b>DNS</b> → open the <b>TCP</b> connection → send the <b>HTTP request</b> → the server sends the page. GATE 2024 (Set 1) asks the packet order: DNS request → TCP SYN → HTTP GET for the page → HTTP GET for the image.</li>
+        <li><b>RTT formulas</b> (small objects, transmission ignored): non-persistent = <b>2 RTT per object</b>; persistent without pipelining = 2 RTT for the base page + 1 RTT per object; persistent with pipelining = 2 RTT + about 1 RTT for all referenced objects. Add DNS time if the question includes it.</li>
+        <li><b>Facts for MCQs:</b> status codes are 3 digits in 100–599, five classes · GET and HEAD must be supported by every general-purpose server · safe = GET, HEAD, OPTIONS, TRACE · idempotent = those + PUT, DELETE · PATCH (RFC 5789) and 429 (RFC 6585) are later additions · Host header mandatory in HTTP/1.1 · HTTP/2 = binary framing + multiplexing + header compression (HPACK).</li>
+        <li><b>Testbook MCQ:</b> "Which pair of protocols can both use multiple TCP connections between the same client and server?" → <b>HTTP, FTP</b> (HTTP: several parallel connections; FTP: control + data connections).</li>
+        <li><b>IBPS SO (IT):</b> the Mains Computer Networks syllabus lists "HTTP &amp; HTTPS" (Oliveboard). Expect port numbers, methods, status-code classes and HTTP vs HTTPS.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview" target="_blank" rel="noopener">MDN: Overview of HTTP</a></td><td>Diagrams of a page fetch and the client-proxy-server chain, plus real request and response text. Includes "HTTP is stateless, but not sessionless".</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods" target="_blank" rel="noopener">MDN: HTTP request methods</a></td><td>Every method in one line each, with the safe / idempotent / cacheable table used in section 6.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status" target="_blank" rel="noopener">MDN: HTTP response status codes</a></td><td>The full list by class, with a page per code (401, 403, 502, 504 pages were used for this lesson).</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP" target="_blank" rel="noopener">MDN: Evolution of HTTP</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x" target="_blank" rel="noopener">Connection management in HTTP/1.x</a></td><td>From HTTP/0.9 to HTTP/3; short-lived vs persistent connections, pipelining and parallel connections, with timing diagrams.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ddos/glossary/hypertext-transfer-protocol-http/" target="_blank" rel="noopener">Cloudflare Learning: What is HTTP?</a></td><td>A simple explainer of requests and responses with pictures. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://bytebytego.com/guides/http1-http2-http3/" target="_blank" rel="noopener">ByteByteGo: HTTP/1 → HTTP/2 → HTTP/3</a></td><td>One visual diagram comparing the versions (persistent connections, multiplexing, HPACK, QUIC).</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/DNS_HTTP_delay.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: DNS and HTTP delays</a></td><td>Auto-generated practice: count RTTs for non-persistent, persistent and parallel HTTP, exactly the GATE pattern. Found by search; the UMass site often times out.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc9110" target="_blank" rel="noopener">RFC 9110: HTTP Semantics</a></td><td>The official standard. Section 9 (methods, safe, idempotent) and section 15 (status codes) are short and readable.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=ByteByteGo+HTTP+1+vs+HTTP+2+vs+HTTP+3" target="_blank" rel="noopener">YouTube search: "ByteByteGo HTTP 1 vs HTTP 2 vs HTTP 3"</a></td><td>An animated ~8-minute comparison of the versions (listed on a mirror site as published Aug 2024). ⚠️ <b>Search link</b>: the YouTube page itself was not opened.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=HTTP+methods+and+status+codes+explained" target="_blank" rel="noopener">YouTube search: "HTTP methods and status codes explained"</a></td><td>Many short explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>HTTP</b> = application-layer, <b>request-response</b>, client-server protocol of the web; over TCP, port <b>80</b> (HTTPS 443); <b>stateless</b> (state comes from cookies/tokens, Lesson 33).</li>
+        <li><b>Message</b> = start line (request line: method + path + version / status line: version + code + reason) → headers → empty line → optional body.</li>
+        <li><b>Methods</b>: GET read · POST create/submit · PUT replace · PATCH partial update · DELETE remove · HEAD headers only · OPTIONS allowed methods. <b>Safe</b>: GET, HEAD, OPTIONS, TRACE. <b>Idempotent</b>: those + PUT, DELETE. GET vs POST: URL vs body, safe/idempotent vs neither.</li>
+        <li><b>Status classes</b>: 1xx info · 2xx success · 3xx redirect · 4xx client error · 5xx server error. Know 200, 201, 204, 301, 302, 304, 400, 401 (not authenticated), 403 (not allowed), 404, 405, 409, 429, 500, 502 (bad answer from upstream), 503 (busy), 504 (no answer in time).</li>
+        <li><b>Versions</b>: 1.0 new connection per object · 1.1 persistent (keep-alive), Host required · 2 binary, multiplexed, compressed headers, still TCP · 3 QUIC over UDP, independent streams. Same meaning in all.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is HTTP? Why is it called stateless, and how do websites still remember that you are logged in?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">HTTP (HyperText Transfer Protocol) is the application-layer request-response protocol of the web: the client sends a request (method, path, headers, optional body) and the server returns a response (status code, headers, body), over TCP port 80 (HTTPS 443). It is stateless because each request is understood on its own; the server does not need to remember earlier requests. Login state is added on top: the server sets a cookie (Set-Cookie) or gives a token, and the client sends it with every request (Cookie or Authorization header).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Structure)</b> Write the request a browser would send for <code>http://example.com/search?q=tcp</code> (with two headers), and a possible response. Label the four parts of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Request: request line <code>GET /search?q=tcp HTTP/1.1</code>; headers <code>Host: example.com</code>, <code>Accept: text/html</code>; empty line; no body. Response: status line <code>HTTP/1.1 200 OK</code>; headers <code>Content-Type: text/html</code>, <code>Content-Length: 5120</code>; empty line; body = the HTML of the results page. Parts: start line, headers, empty line, optional body.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Difference)</b> Give five differences between GET and POST. Which would you use for a login form, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">GET reads, POST submits/creates. GET data is in the URL (visible in history, logs, bookmarks), POST data is in the body. GET is length-limited by URL limits; POST can carry large or binary data. GET is safe and idempotent; POST is neither. GET is cacheable; POST normally isn't. Login: POST, so the password isn't in the URL, history or logs, and over HTTPS so it is encrypted.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> Which status code fits? (a) A new user account was created. (b) An API call has no token. (c) A logged-in normal user opens the admin delete page. (d) A page moved forever to a new URL. (e) The load balancer got no reply from the app server in time. (f) A client sent 100 OTP requests in a minute.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) 201 Created (with Location). (b) 401 Unauthorized (not authenticated). (c) 403 Forbidden (authenticated but not permitted). (d) 301 Moved Permanently (with Location). (e) 504 Gateway Timeout. (f) 429 Too Many Requests (maybe with Retry-After).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Concept)</b> Explain safe and idempotent with one example each. Why is PUT idempotent but POST not, and why does this matter for payments?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Safe = read-only, requests no change (GET a product page). Idempotent = repeating has the same effect as doing it once (DELETE /orders/7: deleted once or twice, it stays deleted). PUT stores the given full resource at one URL, so a repeat writes the same thing again. POST asks the server to create or process something new, so a repeat can create a second order. For payments, a retry after a timeout could charge twice, so APIs use a unique idempotency key per order and return the first result for a duplicate.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> Which HTTP method is NOT safe but IS idempotent?
+        <div class="opts"><button data-k="a">(a) GET</button><button data-k="b">(b) POST</button><button data-k="c">(c) DELETE</button><button data-k="d">(d) PATCH</button></div>
+        <div class="feedback explain">Answer: <b>(c) DELETE</b>. It changes data (not safe), but deleting twice has the same effect as deleting once. GET is safe and idempotent; POST and PATCH are neither (by definition).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A load balancer forwards a request, and the app server behind it sends back an invalid response because it crashed. Which code does the browser get?
+        <div class="opts"><button data-k="a">(a) 500 Internal Server Error</button><button data-k="b">(b) 502 Bad Gateway</button><button data-k="c">(c) 503 Service Unavailable</button><button data-k="d">(d) 504 Gateway Timeout</button></div>
+        <div class="feedback explain">Answer: <b>(b) 502</b>: the gateway received an invalid response from upstream. 504 would mean no response in time.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M3.</b> A browser with an empty cache uses non-persistent HTTP. The page has one HTML file and 4 very small images on the same server. Minimum number of TCP connections?
+        <div class="opts"><button data-k="a">(a) 1</button><button data-k="b">(b) 4</button><button data-k="c">(c) 5</button><button data-k="d">(d) 8</button></div>
+        <div class="feedback explain">Answer: <b>(c) 5</b>: non-persistent HTTP uses one TCP connection per object, 1 HTML + 4 images. (Same pattern as GATE 2020, where 5 images gave 6.)</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../30-dhcp/">← Lesson 30</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../32-https-tls/"><b>Lesson 32: HTTPS, SSL/TLS →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

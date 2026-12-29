@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 33: Cookies, Sessions and Tokens (JWT) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 33</h4>
+    <a href="#stateless">1. The problem: HTTP forgets you</a>
+    <a href="#cookie">2. What is a cookie?</a>
+    <a href="#attributes">3. Cookie attributes</a>
+    <a href="#types">4. Types of cookies</a>
+    <a href="#session">5. Server-side sessions</a>
+    <a href="#jwt">6. Tokens and JWT</a>
+    <a href="#token">7. Token login: Bearer, access and refresh tokens</a>
+    <a href="#compare">8. Cookie vs session vs token</a>
+    <a href="#storage">9. Cookies vs localStorage vs sessionStorage</a>
+    <a href="#security">10. Security: XSS, CSRF, where to keep tokens</a>
+    <a href="#example">11. Real-world example and "Login with Google"</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT (🔴 for web / full-stack roles)</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 33: Cookies, Sessions and Tokens (JWT)</h1>
+      <p class="oneliner">In one line: HTTP <b>forgets</b> every request (it is <b>stateless</b>). To remember that you logged in, the server gives your browser a <b>cookie</b>: a small <code>name=value</code> that the browser <b>sends back automatically</b> on every request to that site. The cookie usually carries either a <b>session ID</b> (your data stays <b>on the server</b>: a "stateful" login) or a <b>signed token</b> such as a <b>JWT</b> (your identity travels <b>inside the token</b>, so the server stores nothing: a "stateless" login).</p>
+      <p style="color:var(--muted)">Recap: Lesson 31 showed that HTTP is <b>stateless</b> and introduced the <code>Set-Cookie</code> (response) and <code>Cookie</code> (request) headers. Lesson 32 showed <b>HTTPS</b>, which the <code>Secure</code> cookie flag depends on. This lesson answers: <b>how does a website remember that you are logged in?</b> REST APIs, where tokens travel in headers, are Lesson 35; attacks like XSS and CSRF are covered properly in Lesson 39.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened, Dec 2026):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Accenture:</b> "Describe the steps to implement user authentication using JSON Web Tokens (JWT) in a web application." (placementpreparation.io, Topic 6 Web Development, Q5)</li>
+          <li><b>Tech Mahindra:</b> "What is the difference between session storage and local storage?" and "Explain the concept of authentication versus authorization." (placementpreparation.io, T6 Web Development, Q5 and Q6)</li>
+          <li><b>Cognizant GenC:</b> "Explain how to use local storage in a web application to store user preferences." (placementpreparation.io, Topic 7 Web Development, Q5)</li>
+          <li><b>CN list:</b> "What are cookies, and how are they different from sessions?" (Masai School Q27)</li>
+          <li><b>Exams:</b> GATE CS 2015 (Set 2) "Which one of the following statements is NOT correct about HTTP cookies?"; RRB NTPC CBT-I 2021 "A small text file created by a website…" (both on Testbook)</li>
+        </ul>
+        <p style="margin:6px 0 0">Web and backend lists asking it: GUVI web developer Q19, Q32, Q49 · KnowledgeHut Q8, Q9 · Internshala backend Q10 · Unstop backend Q14, Q16, Q17, Q18, Q34 · GeeksforGeeks backend Q6, Q25, Full Stack Q20, Q117, Q140 · Simplilearn web development Q32 · Edureka web developer Q8 · roadmap.sh backend · Final Round AI JWT Q1–3, Q26 · Interview Coder JWT Q3, Q24, Q28. These are third-party prep sites, not the companies themselves.</p></div>
+      <p class="sub"><b>⚖️ Honest importance check:</b> in the <b>11 networking (CN) question lists</b> we opened, only <b>one</b> (Masai School) asks about cookies or sessions. In <b>web-development and backend</b> lists it is one of the most common topics, and three company prep pages ask it in their <b>web development</b> sections. So: <b>🟡 for a pure CN interview, 🔴 if your resume has a web project or you apply for web / full-stack roles.</b> In exams it shows up only as basic cookie MCQs (section 13).</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="stateless">
+      <h2>1. The problem: HTTP forgets you <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="stateless"></div>
+      <p class="sub"><b>Why does this topic exist?</b> You log in once, then click 20 pages. Each click is a <b>separate HTTP request</b>. If the server cannot tell that request 2 comes from the same person as request 1, you would have to type your password on every page, and your shopping cart would empty on every click.</p>
+      <ul>
+        <li><b>Stateless</b> = the server treats every request as <b>new</b>; it does not remember earlier requests, even from the same browser. RFC 9110, the HTTP standard, calls HTTP "a stateless application-level protocol" (Lesson 31).</li>
+        <li>This keeps servers simple and scalable, but a website still needs <b>memory</b>: who is logged in, what is in the cart, which language you chose.</li>
+        <li>The fix is something the browser <b>sends with every request</b> to say "it's me". Three words come up:</li>
+      </ul>
+      <table>
+        <tr><th>Word</th><th>What it is</th><th>Where it lives</th></tr>
+        <tr><td><b>Cookie</b></td><td>A small piece of data (<code>name=value</code>) the server asks the browser to store and send back with later requests (MDN)</td><td>In the <b>browser</b> (the "cookie jar")</td></tr>
+        <tr><td><b>Session</b></td><td>The user's login data kept <b>on the server</b>, found by a long random <b>session ID</b>; the ID usually travels in a cookie</td><td>Data on the <b>server</b> (memory, database, Redis); only the ID is in the browser</td></tr>
+        <tr><td><b>Token</b></td><td>A string the server gives after login that <b>proves who you are</b>; a <b>JWT</b> is a <b>signed</b> token that carries your user info inside it</td><td>In the client (a cookie, or JavaScript storage); sent in a cookie or the <code>Authorization</code> header</td></tr>
+      </table>
+      <div class="explain"><p><b>💡 The key insight:</b> a cookie is a <b>way to carry data</b> in the browser. A session and a token are <b>two ways to remember the logged-in user</b>. A session ID usually rides <b>in</b> a cookie, and a JWT can also ride in a cookie. So "cookie vs session vs token" is not three competing things; it is "<b>what</b> is remembered, and <b>where</b>".</p></div>
+    </section>
+
+    <section class="block" id="cookie">
+      <h2>2. What is a cookie? <code>Set-Cookie</code> and <code>Cookie</code> <span class="pill must">🔴 Must learn</span></h2>
+      <p><b>MDN:</b> "A cookie (also known as a web cookie or browser cookie) is a small piece of data a server sends to a user's web browser. The browser may store cookies, create new cookies, modify existing ones, and send them back to the same server with later requests."</p>
+      <pre>
+ Browser (Asha)                                       Server (shop.example)
+   │── POST /login  (username, password) ─────────────►│ checks the password ✔
+   │◄── 200 OK                                         │
+   │    Set-Cookie: SID=31d4d96e407aad42; Path=/; Secure; HttpOnly
+   │    (browser saves SID in its cookie jar for shop.example)
+   │                                                   │
+   │── GET /cart                                       │
+   │    Cookie: SID=31d4d96e407aad42  ────────────────►│ "SID 31d4… = Asha" ✔
+   │◄── 200 OK  (Asha's cart, 2 items)                 │
+ (example cookie from RFC 6265, section 3.1)</pre>
+      <ul>
+        <li><b><code>Set-Cookie</code></b> is a <b>response</b> header (server → browser), one header <b>per cookie</b>. <b><code>Cookie</code></b> is a <b>request</b> header (browser → server) that carries <b>all</b> matching cookies: <code>Cookie: SID=31d4…; theme=dark</code>.</li>
+        <li>RFC 6265, the cookie standard: "Using the Set-Cookie header field, an HTTP server can pass name/value pairs and associated metadata (called cookies) to a user agent. When the user agent makes subsequent requests to the server, the user agent uses the metadata and other information to determine whether to return the name/value pairs in the Cookie header."</li>
+        <li>The browser sends cookies <b>automatically</b> to the site that set them, on <b>every</b> matching request: pages, images, form posts, <code>fetch()</code> calls. It never sends shop.example's cookie to news.example.</li>
+        <li><b>Three uses</b> (MDN): <b>session management</b> (login, cart), <b>personalization</b> (language, theme) and <b>tracking</b> (analysing behaviour).</li>
+        <li><b>Size:</b> about <b>4 KB per cookie</b>. RFC 6265 asks browsers to support at least 4096 bytes per cookie, 50 cookies per domain and 3000 in total; MDN says "usually 4KB". So cookies hold <b>small</b> values like an ID.</li>
+        <li><b>JavaScript</b> can read and write cookies with <code>document.cookie</code>, <b>unless</b> the cookie is <code>HttpOnly</code>.</li>
+        <li><b>Delete a cookie:</b> send the same cookie again with <code>Max-Age=0</code> or an <code>Expires</code> date in the past (MDN: "A zero or negative number will expire the cookie immediately").</li>
+      </ul>
+    </section>
+
+    <section class="block" id="attributes">
+      <h2>3. Cookie attributes: lifetime, scope, Secure, HttpOnly, SameSite <span class="pill must">🔴 Asked as "security attributes"</span></h2>
+      <div data-scene="attributes"></div>
+      <pre>
+Set-Cookie: SID=31d4d96e407aad42; Path=/; Secure; HttpOnly; SameSite=Lax
+Set-Cookie: theme=dark; Max-Age=31536000; Path=/
+            └ name=value ┘ └─────── attributes = instructions for the browser ───────┘</pre>
+      <table>
+        <tr><th>Attribute</th><th>What it tells the browser</th><th>Remember it as</th></tr>
+        <tr><td><code>Expires=&lt;date&gt;</code></td><td>Delete the cookie at that date and time</td><td>Persistent until a date</td></tr>
+        <tr><td><code>Max-Age=&lt;seconds&gt;</code></td><td>Delete after N seconds (<code>31536000</code> = 1 year). If both are set, <b>Max-Age wins</b> (RFC 6265, MDN)</td><td>Persistent for N seconds</td></tr>
+        <tr><td><i>(neither)</i></td><td>A <b>session cookie</b>: deleted when the browser session ends</td><td>Gone when you close the browser</td></tr>
+        <tr><td><code>Domain=example.com</code></td><td>Also send to <b>subdomains</b> (shop.example.com, api.example.com). If omitted, only the <b>exact host</b> that set it gets it ("host-only cookie", MDN)</td><td>Who receives it</td></tr>
+        <tr><td><code>Path=/cart</code></td><td>Only send for URLs under <code>/cart</code></td><td>Which pages receive it</td></tr>
+        <tr><td><code>Secure</code></td><td>Only send over <b>HTTPS</b> (Lesson 32), never plain HTTP</td><td>Never in clear text</td></tr>
+        <tr><td><code>HttpOnly</code></td><td><b>JavaScript cannot read it</b> (<code>document.cookie</code> won't show it); it is still sent with requests</td><td>Safe from being stolen by a script (XSS)</td></tr>
+        <tr><td><code>SameSite=Strict</code></td><td>Only send when the request comes <b>from the same site</b>. Even following a link from another site arrives <b>without</b> it</td><td>Strictest CSRF protection</td></tr>
+        <tr><td><code>SameSite=Lax</code></td><td>Same site, <b>plus</b> cross-site <b>top-level navigations</b> with a <b>safe method</b> (MDN: the address bar URL changes, and not POST, PUT or DELETE), e.g. clicking a link to the site</td><td>Balanced; Chrome's default when SameSite is missing</td></tr>
+        <tr><td><code>SameSite=None</code></td><td>Send on <b>all</b> cross-site requests. <b>Must</b> also be <code>Secure</code></td><td>Needed for third-party use</td></tr>
+      </table>
+      <ul>
+        <li><b>SameSite default:</b> Chrome has treated a cookie <b>without</b> SameSite as <code>Lax</code> since 2020 (introduced in Chrome 80 and fully rolled out later that year); MDN says "some browsers" do this. OWASP: set it explicitly and do "not rely on the browser-default value".</li>
+        <li><b>A good login cookie</b> (OWASP Session Management Cheat Sheet): <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Strict</code> or <code>Lax</code>, no <code>Domain</code>, a narrow <code>Path</code>, and non-persistent unless "remember me" is needed.</li>
+        <li>🟢 Cookie names starting with <code>__Host-</code> must be <code>Secure</code>, have <code>Path=/</code> and no <code>Domain</code> (MDN): a "locked-down" cookie.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="types">
+      <h2>4. Types of cookies <span class="pill imp">🟡</span> <span class="pill aware">🟢 third-party</span></h2>
+      <table>
+        <tr><th>Type</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td><b>Session cookie</b></td><td>No <code>Expires</code> / <code>Max-Age</code>; deleted when the browser session ends (MDN: browsers with "session restoring" may keep it)</td><td>A banking login cookie</td></tr>
+        <tr><td><b>Persistent (permanent) cookie</b></td><td>Has <code>Expires</code> or <code>Max-Age</code>; survives closing the browser</td><td>"Remember me", theme, language</td></tr>
+        <tr><td><b>First-party cookie</b> 🟢</td><td>Set by the site <b>in the address bar</b> (MDN: domain and scheme match the page)</td><td>shop.example's own login cookie</td></tr>
+        <tr><td><b>Third-party cookie</b> 🟢</td><td>Set by a <b>different</b> site embedded in the page: ads, trackers, widgets</td><td>An ad network's cookie seen on many sites</td></tr>
+      </table>
+      <ul>
+        <li>🟢 <b>Third-party cookies today:</b> Firefox, Safari and Brave block or isolate them <b>by default</b>; Chrome does <b>not</b> block them by default, only in Incognito or if the user turns it on (MDN). Google dropped its plan to remove them from Chrome in 2024–2025 and kept a user choice.</li>
+      </ul>
+      <div class="mistake"><p><b>⚠️ "Session cookie" ≠ "server-side session".</b> A session cookie is about <b>lifetime</b> (it dies with the browser session). A server-side session (next section) is about <b>where the data is stored</b>. A session ID is often kept in a session cookie, which is why the words get mixed up.</p></div>
+    </section>
+
+    <section class="block" id="session">
+      <h2>5. Server-side sessions: the data stays on the server <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="session"></div>
+      <pre>
+ 1. Login OK      → server creates a session:  SID 31d4d96e407aad42 → { user: "Asha", cart: 2 items }
+                                                 (stored in memory, a database or Redis)
+ 2. Response      → Set-Cookie: SID=31d4d96e407aad42; Secure; HttpOnly; SameSite=Lax
+ 3. Every request → Cookie: SID=31d4…  → server looks up the SID in the store → "Asha"
+ 4. Logout        → server DELETES the session (and clears the cookie)
+                    → the old SID is now useless, even if someone copied it</pre>
+      <ul>
+        <li><b>Session ID</b> = a long, <b>random</b>, <b>meaningless</b> string. OWASP: at least <b>64 bits of entropy</b>, and "meaningless to prevent information disclosure attacks". It contains no user data; it is only a key.</li>
+        <li><b>Stateful:</b> the server must <b>store</b> every active session and look it up on <b>every</b> request.</li>
+        <li><b>Logout = delete the session on the server.</b> OWASP: "the web application must invalidate the session at least on server side." Deleting only the browser cookie is not enough.</li>
+        <li><b>New ID after login</b> 🟡: the server regenerates the session ID at login. OWASP calls this "mandatory to prevent session fixation attacks" (an attacker planting a known ID before you log in).</li>
+        <li><b>Timeouts</b> 🟡: sessions also end after inactivity. OWASP's typical idle timeouts: <b>2–5 minutes</b> for high-value apps (banking), <b>15–30 minutes</b> for low-risk apps.</li>
+        <li><b>Real cookie names</b> 🟢: PHP <code>PHPSESSID</code> (php.net), Java servlets <code>JSESSIONID</code> (Jakarta Servlet spec), Node.js Express <code>connect.sid</code> (express-session).</li>
+        <li><b>Many servers?</b> If sessions live in one server's memory, the next request may hit <b>another</b> server that doesn't know you. Two fixes (roadmap.sh): <b>sticky sessions</b> (the load balancer keeps each user on one server) or a <b>shared session store</b> such as <b>Redis</b> that every server reads. express-session warns that its default in-memory store "is purposely not designed for a production environment". Load balancers: Lesson 41.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="jwt">
+      <h2>6. Tokens and JWT: header.payload.signature <span class="pill must">🔴 Web roles</span></h2>
+      <div data-scene="jwt"></div>
+      <ul>
+        <li><b>Token</b> = a string the server issues after login. The client sends it with each request, and the server <b>checks it</b> instead of looking up a session.</li>
+        <li><b>JWT</b> (JSON Web Token, RFC 7519): "a compact, URL-safe means of representing claims to be transferred between two parties." A <b>claim</b> = one fact about the user, like <code>"sub": "user42"</code> or <code>"role": "student"</code>. RFC 7519 suggests saying JWT like the word "jot"; most people say "J-W-T".</li>
+      </ul>
+      <pre>
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9 . eyJzdWIiOiJ1c2VyNDIi…fQ . y-DyZVZTSX7NbXAUDKzuPitwyMmL_0AKFjPhdZVd6RY
+└──────────── header ───────────────┘   └──── payload ────┘    └─────────────── signature ───────────────┘
+
+header  (decoded): {"alg":"HS256","typ":"JWT"}             ← which algorithm signed it
+payload (decoded): {"sub":"user42","name":"Asha","role":"student",
+                    "iat":1767225600,"exp":1767226500}     ← claims: issued 1 Jan 2026 00:00 UTC, expires 15 min later
+signature        : HMAC-SHA256( header + "." + payload, secret key )   ← proves nobody changed the first two parts
+(a real token computed for this lesson with a demo secret; the payload is shortened here)</pre>
+      <table>
+        <tr><th>Part</th><th>Contains</th><th>Who can read it?</th></tr>
+        <tr><td><b>Header</b></td><td><code>alg</code> (e.g. <code>HS256</code>), <code>typ</code> (<code>JWT</code>)</td><td><b>Anyone</b>: it is only encoded</td></tr>
+        <tr><td><b>Payload</b></td><td>Claims: <code>sub</code> (who), <code>iat</code> (issued at), <code>exp</code> (expires), <code>iss</code> (issuer), <code>aud</code> (audience), plus your own (<code>role</code>)</td><td><b>Anyone</b>: it is only encoded</td></tr>
+        <tr><td><b>Signature</b></td><td>A cryptographic signature over header + payload</td><td>Only the key holder can <b>create</b> a valid one</td></tr>
+      </table>
+      <ul>
+        <li><b>Base64URL is encoding, NOT encryption.</b> OWASP JWT Cheat Sheet: "The payload is only base64url encoded, not encrypted, so anyone who obtains the token can read every claim." So <b>never put passwords or secrets in a JWT</b>. (Encrypted JWTs exist, called <b>JWE</b> 🟢, but a normal JWT is only signed.)</li>
+        <li><b>Signed = tamper-proof.</b> Change <code>"role":"student"</code> to <code>"admin"</code> and the signature no longer matches, so the server <b>rejects</b> the token. Signing protects <b>integrity</b>, not <b>secrecy</b>.</li>
+        <li><b>Algorithms</b> <span class="pill imp">🟡</span>: <b>HS256</b> = "HMAC using SHA-256" (one shared <b>secret</b> signs and verifies). <b>RS256</b> = RSA signature with SHA-256 (a <b>private</b> key signs, the <b>public</b> key verifies; good when many services must verify). Both from RFC 7518. Keys and hashing: Lesson 37.</li>
+        <li>🟢 <b><code>alg: none</code></b>: RFC 7519 allows "Unsecured JWTs" with no signature. A server must <b>never</b> accept them for login.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="token">
+      <h2>7. Token login: Bearer header, stateless check, access and refresh tokens <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="token"></div>
+      <pre>
+ 1. POST /login (username, password) ──────────────► Auth server: password OK
+ 2. ◄── { access_token: "eyJ…", refresh_token: "…" }   (access token = a JWT, expires in 15 min)
+ 3. GET /api/orders
+    Authorization: Bearer eyJhbGciOi…  ─────────────► API server: signature ✔, exp ✔
+                                                       → no database lookup needed (stateless)
+ 4. 15 min later, same token ──────────────────────► 401 Unauthorized (expired)
+ 5. POST /refresh  (refresh_token) ────────────────► Auth server → new access token</pre>
+      <ul>
+        <li><b><code>Authorization: Bearer &lt;token&gt;</code></b> (RFC 6750). <b>Bearer</b> = "any party in possession of the token" can use it, like cash. So clients "MUST always use TLS (https)", and tokens should be short-lived: "one hour or less" (RFC 6750). REST APIs use this header everywhere (Lesson 35).</li>
+        <li><b>Stateless:</b> the server verifies the <b>signature</b> and <code>exp</code>; it stores and looks up nothing. Any server with the key can verify, so <b>scaling</b> is easy.</li>
+        <li><b>The big drawback: logout / revocation.</b> A signed JWT stays valid <b>until it expires</b>, even after logout. Fixes: short-lived <b>access tokens</b> + a <b>refresh token</b> the server can revoke, or a <b>denylist</b> of revoked token IDs (the <code>jti</code> claim). Each brings back a little state.</li>
+      </ul>
+      <table>
+        <tr><th>Access token</th><th>Refresh token</th></tr>
+        <tr><td>Sent with <b>every</b> API request</td><td>Sent <b>only</b> to the auth server's refresh endpoint (RFC 6749: "never sent to resource servers")</td></tr>
+        <tr><td><b>Short-lived</b> (minutes; RFC 6750: one hour or less)</td><td><b>Longer-lived</b> (days or weeks); can be <b>revoked</b> on the server</td></tr>
+        <tr><td>RFC 6749: "credentials used to access protected resources"</td><td>RFC 6749: "used to obtain a new access token when the current access token becomes invalid or expires"</td></tr>
+        <tr><td>If stolen: works only until it expires</td><td>If stolen: dangerous, so store it most carefully</td></tr>
+      </table>
+      <p><b>401 vs 403</b> (RFC 9110; status codes are Lesson 31): <b>401 Unauthorized</b> = "lacks valid authentication credentials" (not logged in, or token expired). <b>403 Forbidden</b> = "understood the request but refuses to fulfill it" (logged in, but not allowed).</p>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>8. Cookie vs session vs token <span class="pill must">🔴 Most asked comparison</span></h2>
+      <table>
+        <tr><th></th><th>Cookie</th><th>Session (server-side)</th><th>Token (JWT)</th></tr>
+        <tr><td>What is it?</td><td>Small <code>name=value</code> stored by the browser</td><td>User data on the server, keyed by a session ID</td><td>Signed string that carries the user's claims</td></tr>
+        <tr><td>Where is the data?</td><td>Browser</td><td><b>Server</b> (memory, DB, Redis)</td><td><b>Inside the token</b>, held by the client</td></tr>
+        <tr><td>What the browser holds</td><td>The cookie itself</td><td>Only the <b>session ID</b> (usually in a cookie)</td><td>The <b>whole token</b> (cookie or JS storage)</td></tr>
+        <tr><td>How it is sent</td><td>Automatically, <code>Cookie</code> header</td><td>Session ID in the <code>Cookie</code> header</td><td><code>Authorization: Bearer …</code> (or in a cookie)</td></tr>
+        <tr><td>State on the server?</td><td>—</td><td><b>Stateful</b>: stores every session</td><td><b>Stateless</b>: only verifies the signature</td></tr>
+        <tr><td>Size</td><td>~4 KB max</td><td>ID is small; data is not limited by the cookie</td><td>Grows with the claims (our example: 189 characters)</td></tr>
+        <tr><td>Logout / revoke</td><td>Delete or expire the cookie</td><td><b>Easy</b>: delete the session</td><td><b>Hard</b>: valid until <code>exp</code>; short expiry, refresh tokens or a denylist</td></tr>
+        <tr><td>Many servers</td><td>—</td><td>Needs a shared store (Redis) or sticky sessions</td><td>Easy: any server with the key verifies</td></tr>
+        <tr><td>Can the client read the data?</td><td>Yes (JS can't if HttpOnly)</td><td>No, data stays on the server</td><td><b>Yes</b>: the payload is only encoded</td></tr>
+        <tr><td>Typical use</td><td>Preferences; carrying session IDs or tokens</td><td>Classic websites, banking portals</td><td>APIs, mobile apps, microservices, single sign-on</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "A cookie is where the browser keeps data and sends it back automatically. A session keeps my data on the server and puts only a random ID in that cookie, so it's stateful and logout is easy. A JWT puts my identity inside a signed token, so the server just checks the signature: stateless and easy to scale, but hard to revoke before it expires. The right choice depends on the app."</p></div>
+      <h3>Authentication vs authorization <span class="pill imp">🟡 Tech Mahindra, GUVI, GeeksforGeeks, Unstop</span></h3>
+      <table>
+        <tr><th>Authentication (AuthN)</th><th>Authorization (AuthZ)</th></tr>
+        <tr><td><b>Who are you?</b> Verifies identity</td><td><b>What are you allowed to do?</b> Checks permissions</td></tr>
+        <tr><td>Password, OTP, "Login with Google"</td><td>"Only admins can delete users"</td></tr>
+        <tr><td>Comes first; result = a session or a token</td><td>Comes after; uses the role or claims in the session or token</td></tr>
+        <tr><td>Failure → <b>401 Unauthorized</b></td><td>Failure → <b>403 Forbidden</b></td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="storage">
+      <h2>9. Cookies vs localStorage vs sessionStorage <span class="pill must">🔴 Web interviews</span></h2>
+      <div data-scene="storage"></div>
+      <table>
+        <tr><th></th><th>Cookies</th><th>localStorage</th><th>sessionStorage</th></tr>
+        <tr><td>Size</td><td>~4 KB per cookie</td><td>~5 MiB per origin (MDN)</td><td>~5 MiB per origin (MDN)</td></tr>
+        <tr><td>Lifetime</td><td>Session, or until <code>Expires</code>/<code>Max-Age</code></td><td><b>Until deleted</b> (survives closing the browser)</td><td>Until the <b>tab</b> is closed</td></tr>
+        <tr><td>Shared across tabs?</td><td>Yes (same site)</td><td>Yes (same origin)</td><td><b>No</b>: one tab (MDN: "partitioned by browser tabs and by origin")</td></tr>
+        <tr><td>Sent to the server?</td><td><b>Yes, automatically</b></td><td><b>No</b> (your JS must send it)</td><td><b>No</b></td></tr>
+        <tr><td>Readable by JavaScript?</td><td>Yes, <b>unless HttpOnly</b></td><td>Yes, always</td><td>Yes, always</td></tr>
+        <tr><td>Set by</td><td>Server (<code>Set-Cookie</code>) or JS</td><td>JS only: <code>localStorage.setItem()</code></td><td>JS only: <code>sessionStorage.setItem()</code></td></tr>
+        <tr><td>Good for</td><td>Session IDs, auth tokens (HttpOnly), small server-needed data</td><td>Harmless preferences: theme, language</td><td>Temporary one-tab data: a multi-step form</td></tr>
+      </table>
+      <ul>
+        <li>MDN: modern apps should use <b>Web Storage</b> (localStorage, sessionStorage) or IndexedDB for general client-side storage, because they "never send data to the server"; cookies were used for this only "when there was no other option".</li>
+        <li><b>OWASP HTML5 Cheat Sheet:</b> "Do not store session identifiers in local storage as the data is always accessible by JavaScript." and "Cookies can mitigate this risk using the httpOnly flag." Prefer sessionStorage over localStorage when the data need not persist.</li>
+        <li><b>Cognizant's question</b> ("use local storage to store user preferences"):</li>
+      </ul>
+      <pre>
+// when the user picks a theme
+localStorage.setItem('theme', 'dark');
+
+// when the page loads
+const theme = localStorage.getItem('theme') || 'light';   // null if never saved
+document.body.className = theme;
+
+// several settings: store one JSON string
+localStorage.setItem('prefs', JSON.stringify({ theme: 'dark', lang: 'hi' }));
+const prefs = JSON.parse(localStorage.getItem('prefs') || '{}');</pre>
+      <p class="sub">Fine for a theme or language. <b>Never</b> for passwords or login tokens: any script on the page can read localStorage.</p>
+    </section>
+
+    <section class="block" id="security">
+      <h2>10. Security awareness: XSS, CSRF and where to keep tokens <span class="pill aware">🟢 Awareness (Lesson 39)</span></h2>
+      <div data-scene="csrf"></div>
+      <ul>
+        <li><b>XSS (cross-site scripting):</b> an attacker gets <b>their JavaScript to run on your page</b> (GUVI: "untrusted data executes as code in another user's browser"). That script can read localStorage, sessionStorage and <b>non-HttpOnly</b> cookies, and send your token to the attacker. Defence: escape output and validate input (Lesson 39), and keep session IDs in <b>HttpOnly</b> cookies.</li>
+        <li><b>CSRF (cross-site request forgery):</b> OWASP: a malicious site "tricks an authenticated user's web browser into performing an unwanted action on a trusted site". It works because the browser attaches cookies <b>automatically</b>; RFC 6265 calls this "ambient authority". Defences: <b>CSRF tokens</b> (OWASP: the synchronizer token pattern is "one of the most popular and recommended methods") plus <b>SameSite=Lax/Strict</b>, which OWASP calls "useful as a defense-in-depth control but it does not replace a proper CSRF defense".</li>
+        <li><b>Tokens in the <code>Authorization</code> header</b> are not attached by the browser automatically (OWASP: "browser requests automatically include all cookies"), so a forged cross-site request does not carry them. Okta: "CSRF attacks are only possible with cookie-based session handling". But a token kept in localStorage is exposed to <b>XSS</b>.</li>
+      </ul>
+      <table>
+        <tr><th>Keep the token in…</th><th>Can XSS read it?</th><th>CSRF risk?</th></tr>
+        <tr><td>localStorage / sessionStorage</td><td><b>Yes</b></td><td>No (not sent automatically)</td></tr>
+        <tr><td>An HttpOnly + Secure + SameSite cookie</td><td><b>No</b> (JS can't read it)</td><td>Reduced by SameSite; add a CSRF token</td></tr>
+      </table>
+      <div class="explain"><p><b>Common advice</b> (OWASP, Interview Coder): there is <b>no perfect place</b>. Prefer an <b>HttpOnly, Secure, SameSite</b> cookie for session IDs and long-lived tokens, keep access tokens short-lived, and above all <b>prevent XSS</b>: OWASP warns that "Cross-Site Scripting (XSS) can defeat all CSRF mitigation techniques", and a script on your page can still send requests as you.</p></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example, and "Login with Google" <span class="pill aware">🟢 OAuth</span></h2>
+      <table>
+        <tr><th>Situation</th><th>What is used</th></tr>
+        <tr><td>You log in to a shopping website and add items to your cart</td><td>A <b>session</b> in the server's store (e.g. Redis); <code>Set-Cookie: SID=…; Secure; HttpOnly; SameSite=Lax</code>; every click sends <code>Cookie: SID=…</code></td></tr>
+        <tr><td>You click Logout</td><td>The server <b>deletes the session</b>; the cookie becomes useless</td></tr>
+        <tr><td>A mobile banking or UPI-style app calls its APIs</td><td>Common pattern: a short-lived <b>access token</b> in <code>Authorization: Bearer …</code> over HTTPS, plus a <b>refresh token</b> to renew it (we did not check any specific bank's app)</td></tr>
+        <tr><td>A blog remembers your dark mode</td><td><b>localStorage</b>: survives restarts, never sent to the server</td></tr>
+        <tr><td>You see the same ad following you on many sites</td><td><b>Third-party cookies</b> (tracking), blocked by default in Firefox, Safari and Brave</td></tr>
+        <tr><td>You click "Login with Google"</td><td><b>OAuth 2.0 + OpenID Connect</b>: Google gives the app tokens; the app never sees your password</td></tr>
+      </table>
+      <ul>
+        <li><b>OAuth 2.0</b> (RFC 6749) "enables a third-party application to obtain limited access to an HTTP service". It is about <b>authorization</b> (what the app may access, e.g. your contacts).</li>
+        <li>"Login with Google" uses <b>OpenID Connect</b>, "a simple identity layer on top of the OAuth 2.0 protocol". It also gives the app an <b>ID token</b>, which "is represented as a JSON Web Token (JWT)".</li>
+      </ul>
+      <div class="explain"><p><b>Everyday picture:</b> a <b>session</b> is a <b>cloakroom ticket</b>: you hold a number, your coat (data) stays with the cloakroom (server), and the cloakroom can cancel the ticket any time. A <b>JWT</b> is a <b>signed, laminated ID card</b>: your details are printed on it and anyone can read them, but nobody can change them without breaking the official seal, and the guard checks the seal, not a register. A <b>cookie</b> is the <b>pocket</b> your browser keeps these in, which it shows automatically at every visit to that shop.</p></div>
+      <p><b>For a software engineer:</b> open DevTools → <b>Application → Storage → Cookies</b> to see Name, Value, Domain, Path, Expires / Max-Age, Size, HttpOnly, Secure and SameSite for every cookie (Chrome DevTools docs); the same panel shows Local storage and Session storage. Common bugs: no <code>Secure</code>, no <code>HttpOnly</code>, tokens in localStorage "because it's easy", secrets in a JWT payload, not deleting the session on logout, not regenerating the session ID after login, and <code>SameSite=None</code> without <code>Secure</code>.</p>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"HTTP is stateless, so websites use cookies, sessions or tokens to remember a user. A cookie is a small piece of data the server stores in the browser with Set-Cookie, and the browser sends it back on every request. A session keeps the user's data on the server and gives the browser only a random session ID, usually in a cookie. A token, like a JWT, is a signed string that carries the user's identity itself, so the server can verify it without storing anything."</p>
+      <h3>🗣️ 30-second answer: "What is the difference between cookies, sessions and tokens?"</h3>
+      <p class="say">"They solve the same problem: HTTP doesn't remember users. A cookie is browser-side storage: the server sets it with a Set-Cookie header and the browser sends it back automatically, up to about 4 KB, with flags like HttpOnly, Secure and SameSite for security. A session is server-side: after login the server stores my data, say in Redis, and puts only a random session ID in a cookie. It's stateful, so logout is easy: just delete the session. A token, usually a JWT, is header dot payload dot signature. The payload is only Base64 encoded, so anyone can read it, but the signature stops anyone changing it. The client sends it in the Authorization Bearer header and the server just verifies the signature, so it's stateless and scales well, but it can't be revoked easily before it expires. That's why we use short-lived access tokens with refresh tokens."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between a cookie and a session? (8 pages: Masai School Q27, KnowledgeHut Q8, Internshala Q10, Unstop backend Q16, roadmap.sh, GeeksforGeeks Node.js Q61, a dev.to interview story, a Testbook MCQ)</summary>Cookie: small data (~4 KB) stored in the <b>browser</b>, sent automatically with every request, readable by the user. Session: data stored on the <b>server</b>, found by a random session ID that is usually kept in a cookie; holds more, not visible to the client, and logout simply deletes it on the server. (Sections 2 and 5.)</details>
+      <details class="qa"><summary>Q2. Cookies vs localStorage vs sessionStorage? / sessionStorage vs localStorage? (7 pages: Tech Mahindra, Cognizant GenC, GUVI Q19, GeeksforGeeks Full Stack Q140, Simplilearn Q32, Edureka Q8, KnowledgeHut Q9)</summary>Cookies: ~4 KB, sent with every request, can be HttpOnly, expiry set by the server. localStorage: ~5 MiB, persists until deleted, never sent, any JS can read it. sessionStorage: ~5 MiB, one tab only, cleared when the tab closes. Session ID → HttpOnly cookie; theme → localStorage; one-tab form data → sessionStorage. (Section 9.)</details>
+      <details class="qa"><summary>Q3. What is JWT? Describe token-based authentication. (6 pages: Accenture, GeeksforGeeks backend Q25, Unstop backend Q18 and Q34, Final Round AI Q1–3, Interview Coder Q1–2, the dev.to story)</summary>A signed token <code>header.payload.signature</code> (RFC 7519). Login → server checks the password and signs a JWT with claims (sub, role, exp) → client sends it with every request as <code>Authorization: Bearer …</code> → server verifies the signature and expiry with no lookup → when it expires, a refresh token gets a new one. (Sections 6 and 7.)</details>
+      <details class="qa"><summary>Q4. What is a cookie? (Unstop backend Q17, GeeksforGeeks backend Q6, Full Stack Q117, JavaScript Q150; plus GATE 2015 and RRB NTPC 2021 MCQs)</summary>A small <code>name=value</code> the server sends with <code>Set-Cookie</code>; the browser stores it and returns it in the <code>Cookie</code> header. Used for session management, personalization and tracking. Data, not code. (Section 2.)</details>
+      <details class="qa"><summary>Q5. Session-based vs JWT authentication? Stateful vs stateless? (GUVI Q49, Final Round AI Q26, Interview Coder Q24, the dev.to story, roadmap.sh)</summary>Session: the server stores state, every request is a lookup, logout is immediate, scaling needs Redis or sticky sessions. JWT: no server state, every request is a signature check, easy to scale, payload readable, revocation hard. "It depends on the app." (Section 8.)</details>
+      <details class="qa"><summary>Q6. Authentication vs authorization? (Tech Mahindra, GUVI Q49, GeeksforGeeks Full Stack Q20, Unstop backend Q14, GeeksforGeeks Node.js Q62)</summary>Authentication = who you are (login); authorization = what you may do (permissions). Failure: 401 Unauthorized vs 403 Forbidden. (Section 8.)</details>
+      <details class="qa"><summary>Q7. How do you log out or revoke a JWT? (Interview Coder Q19 and Q27, Final Round AI Q21, GUVI Q67)</summary>Deleting it on the client doesn't invalidate it; it stays valid until <code>exp</code>. Use short-lived access tokens and revoke the refresh token on logout, or check a denylist of revoked <code>jti</code> values. (Section 7.)</details>
+      <details class="qa"><summary>Q8. What are XSS and CSRF? 🟢 (GUVI Q47 and Q48, KnowledgeHut Q16, Interview Coder Q29–30)</summary>XSS: the attacker's script runs on your page and reads tokens that JS can see → HttpOnly cookies, escaping. CSRF: another site makes your browser send a request with your cookies → SameSite + CSRF tokens. Full detail in Lesson 39. (Section 10.)</details>
+      <details class="qa"><summary>Q9. What security attributes can be added to cookies? (GUVI Q32, Interview Coder Q31)</summary><code>Secure</code> (HTTPS only), <code>HttpOnly</code> (no JS access), <code>SameSite</code> Strict / Lax / None (None needs Secure); also no <code>Domain</code>, a narrow <code>Path</code>, short or no <code>Max-Age</code> for login cookies. (Section 3.)</details>
+      <details class="qa"><summary>Q10. Where should you store a JWT on the client? (Final Round AI Q16, Interview Coder Q28)</summary>Trade-off: localStorage is open to XSS; an HttpOnly + Secure + SameSite cookie can't be read by scripts but needs CSRF protection. Common advice: the HttpOnly cookie, plus short-lived access tokens. (Section 10.)</details>
+      <details class="qa"><summary>Q11. Access token vs refresh token? (Final Round AI Q10, Q13, Q23; Interview Coder Q22)</summary>Access: sent with every API call, short-lived. Refresh: longer-lived, sent only to the auth server to get a new access token, revocable. (Section 7.)</details>
+      <details class="qa"><summary>Q12. Is the JWT payload encrypted? (Interview Coder Q3, Final Round AI Q7)</summary>No. Only Base64URL-encoded; anyone can decode it. It is signed, so it can't be changed unnoticed. Never put secrets in it. (Section 6.)</details>
+      <details class="qa"><summary>Q13. What is OAuth? 🟢 (GUVI Q50, Unstop backend Q31)</summary>Delegated authorization (RFC 6749): an app gets limited access to your account through a token, without your password. "Login with Google" adds OpenID Connect, which returns an ID token (a JWT). (Section 11.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why is HTTP stateless, and is that bad?</summary>Each request is independent, which keeps servers simple and scalable. State is added on top with cookies, sessions or tokens.</details>
+      <details class="qa"><summary>Can a JWT be stored in a cookie?</summary>Yes. The cookie is the carrier; the JWT is the content. "Session vs token" and "cookie vs header vs JS storage" are the real comparisons.</details>
+      <details class="qa"><summary>What if the user disables cookies?</summary>Session tracking can fall back to putting the ID in the URL (URL rewriting, e.g. Java's <code>jsessionid</code>), but OWASP warns that IDs in URLs "might disclose the session ID" and recommends cookies only. Token apps can use the Authorization header.</details>
+      <details class="qa"><summary>Why must a session ID be random?</summary>A guessable ID (1, 2, 3…) would let an attacker try other users' sessions. OWASP: at least 64 bits of entropy, from a secure random generator.</details>
+      <details class="qa"><summary>Why regenerate the session ID after login?</summary>To stop session fixation: an attacker plants a known ID before you log in, then shares your logged-in session. OWASP calls regeneration mandatory.</details>
+      <details class="qa"><summary>What happens if a JWT is stolen?</summary>It's a bearer token: the thief can use it until it expires. Hence HTTPS only, short expiry, HttpOnly storage and revocable refresh tokens.</details>
+      <details class="qa"><summary>Is JWT more secure than sessions?</summary>Not automatically. It is a different trade-off: stateless and scalable versus easily revocable. Both must be protected in transit and in storage.</details>
+      <details class="qa"><summary>HS256 vs RS256?</summary>HS256: one shared secret signs and verifies (HMAC with SHA-256). RS256: a private key signs, a public key verifies (RSA with SHA-256), good when many services verify.</details>
+      <details class="qa"><summary>What is a third-party cookie?</summary>A cookie from a different site than the one in the address bar (ads, trackers). Firefox, Safari and Brave block or isolate them by default; Chrome lets the user choose.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"The JWT is encrypted." It is <b>signed</b> and only <b>Base64URL-encoded</b>; anyone can read the payload.</li>
+        <li>"Base64 is encryption." It is a reversible <b>encoding</b> with no key.</li>
+        <li>"Session data is stored in the cookie." Only the <b>session ID</b> is; the data is on the server.</li>
+        <li>"Session cookie = server-side session." One is about <b>lifetime</b>, the other about <b>where data lives</b>.</li>
+        <li>"Cookies vs tokens: pick one." A token can be stored <b>in</b> a cookie.</li>
+        <li>"Deleting the JWT on the client logs the user out everywhere." It stays valid until <code>exp</code>.</li>
+        <li>"localStorage is sent to the server like cookies." It is <b>never</b> sent automatically.</li>
+        <li>"sessionStorage is shared by all tabs." It is <b>per tab</b>.</li>
+        <li>"HttpOnly encrypts the cookie." It only hides it from <b>JavaScript</b>; <code>Secure</code> keeps it off plain HTTP.</li>
+        <li>"SameSite=None works alone." It <b>must</b> be combined with <code>Secure</code>.</li>
+        <li>"A cookie is a program or virus." It is <b>data</b>, not code (GATE 2015).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p class="sub">This topic is <b>mainly for interviews</b>. In exams it appears as <b>basic cookie MCQs</b>. We found <b>no</b> JWT or session question in the exam pages we opened, and no cookie question in the IBPS SO IT pages we opened.</p>
+      <ul>
+        <li><b>GATE CS 2015 (Set 2):</b> "Which one of the following statements is NOT correct about HTTP cookies?" → <b>"A cookie is a piece of code that has the potential to compromise the security of an Internet user."</b> Cookies are data, not code. True statements: a cookie enters through an <b>HTTP header</b>, has an <b>expiry date and time</b>, and <b>can track browsing</b> at a site.</li>
+        <li><b>RRB NTPC CBT-I (8 Jan 2021):</b> "A small text file created by a website that is stored in the user's computer temporarily for that session is called ___" → <b>cookie</b> (options: malware, bug, cookie, cache).</li>
+        <li><b>Testbook cookie MCQs</b> (no exam named on the page): "___ cookies remain even after the web browser is closed" → <b>Permanent</b>; "The ___ technique is used to identify a user who revisits a website" → <b>Cookies</b>; "Cookies are used to do which of the following?" (store ID/password for later logons, shopping carts, track web activity) → <b>All of the above</b>; false statement: "Maximum storage capacity of a cookie is <b>16kb</b>" (it is about <b>4 KB</b>).</li>
+        <li><b>Facts:</b> HTTP is <b>stateless</b>; cookies are set by the <b><code>Set-Cookie</code> response header</b> and returned in the <b><code>Cookie</code> request header</b>; standard <b>RFC 6265</b>; at least <b>4096 bytes</b> per cookie, 50 per domain, 3000 total (RFC minimums); <b>Max-Age beats Expires</b>; no Expires/Max-Age → <b>session cookie</b>.</li>
+        <li><b>JWT facts:</b> 3 parts, <b>2 dots</b>; <b>Base64URL</b> (no <code>=</code> padding, <code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>); <b>HS256 = HMAC with SHA-256</b>; JWT = <b>RFC 7519</b>; Bearer tokens = <b>RFC 6750</b>; OAuth 2.0 = <b>RFC 6749</b>.</li>
+        <li><b>Small numericals:</b> <code>Max-Age=86400</code> → <b>1 day</b> (24 × 60 × 60). <code>iat = 1767225600</code>, <code>exp = 1767226500</code> → lifetime <b>900 s = 15 min</b>. Base64 = 6 bits per character: a 32-byte HMAC-SHA256 signature = 256 bits → ⌈256 ÷ 6⌉ = <b>43 characters</b> (our example signature has 43); the 27-byte header <code>{"alg":"HS256","typ":"JWT"}</code> → 216 ÷ 6 = <b>36 characters</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies" target="_blank" rel="noopener">MDN: Using HTTP cookies</a></td><td>The clearest reference: real <code>Set-Cookie</code> / <code>Cookie</code> headers, lifetimes, Secure, HttpOnly, SameSite and third-party cookies. Most of sections 2–4 is checked against it.</td></tr>
+        <tr><td><a href="https://jwt.io/" target="_blank" rel="noopener">jwt.io debugger</a></td><td>Interactive: paste a JWT and see the decoded header and payload at once, and check the signature with a secret. Try our example token. ⚠️ Paste only sample tokens, never a real login token.</td></tr>
+        <tr><td><a href="https://web.dev/articles/samesite-cookies-explained" target="_blank" rel="noopener">web.dev: SameSite cookies explained</a></td><td>Strict vs Lax vs None, with the "follow a link from another site" example.</td></tr>
+        <tr><td><a href="https://developer.chrome.com/docs/devtools/application/cookies" target="_blank" rel="noopener">Chrome DevTools: view, add, edit and delete cookies</a></td><td>How to see every cookie of a site with its HttpOnly, Secure and SameSite columns. Do it on any site you use.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=UBUNrFtufWo" target="_blank" rel="noopener">YouTube: Fireship, "Session vs Token Authentication in 100 Seconds"</a></td><td>A fast animated comparison of session cookies and JWTs. Title and channel checked; we did not watch it in full.</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=T0k-3Ze4NLo" target="_blank" rel="noopener">YouTube: Hussein Nasser, "JWT - JSON Web Token Crash Course (NodeJS &amp; Postgres)"</a></td><td>A longer, hands-on JWT crash course with code. Title and channel checked; we did not watch it. Optional, deeper than interviews need.</td></tr>
+        <tr><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Session Management Cheat Sheet</a></td><td>The security rules quoted in section 5: random IDs, cookie flags, logout, timeouts.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>HTTP is stateless</b> → websites remember you with <b>cookies</b>: browser-side, <code>Set-Cookie</code> → <code>Cookie</code>, ~4 KB, sent automatically.</li>
+        <li><b>Attributes:</b> <code>Expires</code>/<code>Max-Age</code> (persistent; neither = session cookie; Max-Age wins), <code>Domain</code>, <code>Path</code>, <b><code>Secure</code></b> (HTTPS only), <b><code>HttpOnly</code></b> (no JS access), <b><code>SameSite</code></b> Strict / Lax / None (None needs Secure).</li>
+        <li><b>Session</b> = data on the <b>server</b>, a random <b>session ID</b> in a cookie; <b>stateful</b>; logout = delete the session; scale with Redis or sticky sessions.</li>
+        <li><b>JWT</b> = <code>header.payload.signature</code>, <b>Base64URL-encoded, signed, NOT encrypted</b>; sent as <code>Authorization: Bearer</code>; <b>stateless</b>; hard to revoke → short <b>access token</b> + <b>refresh token</b>.</li>
+        <li><b>Storage:</b> cookies (sent automatically, HttpOnly possible) vs <b>localStorage</b> (persists, JS-only) vs <b>sessionStorage</b> (one tab). XSS steals what JS can read; CSRF abuses auto-sent cookies (SameSite + CSRF tokens; Lesson 39).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a cookie? Which header sets it and which header sends it back? Name three cookie attributes that improve security and say what each does.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A cookie is a small name=value the server asks the browser to store (about 4 KB). The server sets it with the <code>Set-Cookie</code> response header; the browser returns it automatically in the <code>Cookie</code> request header. Secure: only sent over HTTPS. HttpOnly: JavaScript cannot read it, so XSS cannot steal it. SameSite (Strict/Lax): not sent on cross-site requests, which protects against CSRF (None must be Secure).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> HTTP is stateless. Explain what that means, and how a server-side session uses a cookie to remember a logged-in user. What must the server do when the user logs out?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Stateless: each request is independent; the server does not remember earlier requests. After login, the server creates a session (user data stored on the server, e.g. in Redis) under a long random session ID and sends only that ID in a cookie (Secure, HttpOnly, SameSite). On each request the browser sends the cookie and the server looks up the ID to find the user. On logout the server must delete (invalidate) the session on the server side, not just clear the cookie.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Structure)</b> A JWT has three parts. Name them, say what each contains, and explain why anyone can read the payload but nobody can change it without being caught.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">header.payload.signature. Header: algorithm and type (e.g. HS256, JWT). Payload: claims such as sub, role, iat, exp. Signature: computed over header.payload with the server's secret (or private key). Header and payload are only Base64URL-encoded, so anyone can decode them. Changing them breaks the signature, and only the key holder can create a new valid one, so the server rejects a modified token.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You are building (a) a classic shopping website with one backend server and (b) a mobile app that calls ten microservices. Sessions or JWTs for each? Give one reason and one drawback.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(a) Sessions with the ID in an HttpOnly, Secure, SameSite cookie: automatic, safe from script theft, logout and banning are instant. Drawback: the server stores and looks up every session (needs Redis or sticky sessions if more servers are added). (b) Short-lived JWT access tokens plus refresh tokens: every service verifies the signature itself with no shared store; easy for mobile apps via Authorization: Bearer. Drawback: revocation is not instant and the payload is readable.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare cookies, localStorage and sessionStorage: size, lifetime, sent to the server or not, readable by JavaScript or not. Where would you keep a dark-mode setting, and where should a session ID go?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Cookies: ~4 KB, lifetime set by Expires/Max-Age or the browser session, sent automatically with every request, readable by JS unless HttpOnly. localStorage: ~5 MiB, stays until deleted, never sent automatically, always readable by JS. sessionStorage: ~5 MiB, one tab, cleared when the tab closes, never sent, readable by JS. Dark mode → localStorage. Session ID → a Secure, HttpOnly, SameSite cookie (never localStorage).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which cookie attribute stops JavaScript (for example <code>document.cookie</code>) from reading the cookie?
+        <div class="opts"><button data-k="a">(a) Secure</button><button data-k="b">(b) HttpOnly</button><button data-k="c">(c) SameSite=Strict</button><button data-k="d">(d) Path=/</button></div>
+        <div class="feedback explain">Answer: <b>(b) HttpOnly</b>. Secure = HTTPS only; SameSite = cross-site sending; Path = which URLs get it.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> The payload of a standard signed JWT is:
+        <div class="opts"><button data-k="a">(a) encrypted with AES, so only the server can read it</button><button data-k="b">(b) hashed, so it cannot be read back</button><button data-k="c">(c) Base64URL-encoded, so anyone holding the token can read it</button><button data-k="d">(d) compressed, and must be unzipped with the secret key</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. Base64URL is an encoding, not encryption. The signature protects it from changes, not from being read.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> A user closes one browser tab and opens the same site in a new tab. Which data from the old tab is gone?
+        <div class="opts"><button data-k="a">(a) localStorage</button><button data-k="b">(b) sessionStorage</button><button data-k="c">(c) a persistent cookie with Max-Age=86400</button><button data-k="d">(d) all three</button></div>
+        <div class="feedback explain">Answer: <b>(b) sessionStorage</b>. It belongs to one tab and is destroyed when that tab closes (MDN). localStorage persists until deleted; the cookie lives for one day.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../32-https-tls/">← Lesson 32</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../34-ftp-smtp-ssh/"><b>Lesson 34: FTP, SMTP, POP3, IMAP, SSH →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

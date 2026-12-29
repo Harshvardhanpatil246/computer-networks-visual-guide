@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 36: What happens when you type a URL and press Enter | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 36</h4>
+    <a href="#overview">1. The whole journey: 12 steps</a>
+    <a href="#parse">2. Step 1: parse the URL, check HSTS</a>
+    <a href="#dns">3. Steps 2–3: caches, then DNS</a>
+    <a href="#nexthop">4. Steps 4 + 8: gateway, ARP, NAT, routing</a>
+    <a href="#connect">5. Steps 5–6: TCP, then TLS (or QUIC)</a>
+    <a href="#request">6. Step 7: the HTTP request</a>
+    <a href="#server">7. Steps 9–10: server side and response</a>
+    <a href="#render">8. Step 11: the browser renders</a>
+    <a href="#reuse">9. Step 12: keep-alive, next visit, close</a>
+    <a href="#fail">10. Where can it fail?</a>
+    <a href="#example">11. Real-world example: real headers</a>
+    <a href="#answer">12. Say it: 60-second and 2-minute answers</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 36: What happens when you type a URL and press Enter</h1>
+      <p class="oneliner">In one line: the browser <b>parses the URL</b>, finds the server's <b>IP address</b> (caches, then <b>DNS</b>), sends packets out through the <b>default gateway</b> (ARP, NAT), opens a <b>TCP</b> connection and a <b>TLS</b> session, sends an <b>HTTP request</b>, the server side (CDN, load balancer, app server, database) builds a <b>response</b> with a <b>status code</b>, and the browser <b>renders</b> the HTML into the page, reusing the connection for the CSS, scripts and images.</p>
+      <p style="color:var(--muted)">This lesson adds no new protocol. It puts the pieces from earlier lessons <b>in the right order</b>: URL and ports (Lessons 5, 15), subnet check (11), ARP (13), NAT (14), routing (22), traceroute (24), TCP (26), QUIC (27), and the web lessons DNS (29), HTTP (31), HTTPS/TLS (32), cookies (33) and CDN / load balancer (41). Each step below is kept short and links to the lesson that teaches it in depth.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened, Dec 2026):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>TCS:</b> "What happens when you type www.google.com in a browser?" (PrepInsta, "TCS Computer Network Questions" Q6)</li>
+          <li><b>TCS:</b> "What happens when you type a website address into a browser?" (heynatively TCS technical interview guide). Its model answer: "DNS lookup, a TCP connection, TLS, the HTTP request and the response, in order."</li>
+          <li><b>Accenture:</b> "What happens when you type a URL in the browser?" freshershunt says it "appeared across multiple Accenture experiences" (candidate-reported, Mar 2026).</li>
+          <li><b>Zoho, Oracle, LTIMindtree, Persistent, Cisco, product SaaS firms:</b> practice task "trace packet from browser URL to HTTP response path" (underratedcoder company table, "Mid-tier &amp; backend-focused").</li>
+          <li><b>GATE CSE 2014 Set 1</b> and <b>GATE CSE 2024 Set 1</b> ask the <b>order</b> (DNS → TCP → HTTP) as an MCQ (section 14).</li>
+        </ul>
+        <p style="margin:6px 0 0">General lists asking it: underratedcoder Q17 ("What exactly happens when you type a URL in a browser?") · Masai School Q21 ("What happens when you type a URL and press Enter?", which it calls "the most asked question here, so practise saying it in 60 seconds") · GeeksforGeeks Q46 ("Explain What Happens When You Enter a URL in a Browser") · Hyring Q23 · AlgoMaster Q1 · Bosscoder Q6 and Q31 ("What happens when you open google.com in your browser? Explain end-to-end."). The GitHub project <i>alex/what-happens-when</i> calls it "the age-old interview question". These are third-party prep sites, not the companies themselves.</p></div>
+      <div class="mistake" style="margin-top:10px"><p><b>How it is asked (honest note):</b> it is an <b>open "walk me through it" question</b>, so there is no single correct list. Interviewers check that your steps are <b>in the right order</b>, that you <b>name the protocol</b> at each step, and that you can <b>go deeper</b> on any step they pick. The general networking lists we checked (GUVI, Guru99, Unstop, Simplilearn, SoftwareTestingHelp, Edureka, Tecmint) do not ask it as a question; it comes from CS-fundamentals lists, company guides and interview reports. In MCQ tests it appears only as an <b>ordering</b> question and as <b>URL parts</b>.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="overview">
+      <h2>1. The whole journey: 12 steps on one map <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="overview"></div>
+      <p class="sub"><b>Why this question?</b> Opening a website uses almost every layer you have studied. If you can walk through it in order, you show that you understand how the pieces <b>fit together</b>, not just what each one is. Example used everywhere below: you type <code>www.google.com</code> and press Enter.</p>
+      <table>
+        <tr><th>#</th><th>Step</th><th>What happens (one line)</th><th>Learn it in</th></tr>
+        <tr><td>1</td><td><b>Parse the URL</b></td><td>URL or search? Scheme <code>https</code> → port 443; host <code>www.google.com</code>; path <code>/</code>. HSTS list check → force HTTPS.</td><td>§2 below</td></tr>
+        <tr><td>2</td><td><b>Check caches</b></td><td>Browser DNS cache → OS cache (and the hosts file). A hit means no DNS query at all.</td><td>§3 below</td></tr>
+        <tr><td>3</td><td><b>DNS lookup</b></td><td>Query (usually UDP 53) to the resolver → root → <code>.com</code> → Google's authoritative servers → IP address.</td><td><a href="../29-dns/">Lesson 29</a></td></tr>
+        <tr><td>4</td><td><b>Next hop</b></td><td>IP not on my network → default gateway. ARP for the router's MAC. The home router does NAT.</td><td><a href="../11-subnetting-cidr/">11</a>, <a href="../13-mac-address-arp/#gateway">13</a>, <a href="../14-nat/#how">14</a></td></tr>
+        <tr><td>5</td><td><b>TCP handshake</b></td><td>SYN → SYN-ACK → ACK to port 443 (1 round trip). HTTP/3 uses QUIC over UDP instead.</td><td><a href="../26-tcp-handshake/#handshake">26</a>, <a href="../27-udp-tcp-vs-udp/#quic">27</a></td></tr>
+        <tr><td>6</td><td><b>TLS handshake</b></td><td>Hellos, certificate check (CA, name, date), keys agreed → everything after is encrypted.</td><td><a href="../32-https-tls/">Lesson 32</a></td></tr>
+        <tr><td>7</td><td><b>HTTP request</b></td><td><code>GET /</code> with <code>Host</code>, <code>Cookie</code>, <code>Accept</code> and other headers.</td><td><a href="../31-http/">31</a>, <a href="../33-cookies-sessions-tokens/">33</a></td></tr>
+        <tr><td>8</td><td><b>Routing</b></td><td>Router by router across the Internet, often to a CDN edge near you.</td><td><a href="../22-routing-basics/#routing">22</a>, <a href="../24-icmp-ping-traceroute/#traceroute">24</a></td></tr>
+        <tr><td>9</td><td><b>Server side</b></td><td>CDN edge (if cached) or load balancer → app server → cache / database.</td><td><a href="../03-network-architecture/#tiers">3</a>, <a href="../41-load-balancer-cdn-caching/">41</a></td></tr>
+        <tr><td>10</td><td><b>HTTP response</b></td><td>Status code (200, 301, 404, 500…), headers (<code>Content-Type</code>, <code>Set-Cookie</code>, <code>Cache-Control</code>), the HTML.</td><td><a href="../31-http/">Lesson 31</a></td></tr>
+        <tr><td>11</td><td><b>Render</b></td><td>HTML → DOM, CSS → CSSOM, JavaScript, render tree → layout → paint. Extra requests for CSS, JS, images.</td><td>§8 below</td></tr>
+        <tr><td>12</td><td><b>Reuse and close</b></td><td>Keep-alive / HTTP/2 reuse the connection; idle connections close with FIN/ACK.</td><td>§9, <a href="../26-tcp-handshake/#close">26</a></td></tr>
+      </table>
+      <div class="explain"><p><b>One honest detail about the order:</b> step 4 (gateway, ARP, NAT) is needed by <b>every</b> packet that leaves your network, including the DNS query of step 3. So ARP really happens before the DNS query leaves (usually the router's MAC is already in the ARP cache). We list it after DNS because that is when the browser first sends to the <b>website's</b> IP, and it is how most answers tell the story.</p></div>
+    </section>
+
+    <section class="block" id="parse">
+      <h2>2. Step 1: the browser parses the URL, then checks HSTS <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="parse"></div>
+      <p class="sub"><b>Why?</b> The browser cannot do anything until it knows <b>which protocol</b>, <b>which server</b>, <b>which port</b> and <b>which resource</b>. All four are inside the URL (Uniform Resource Locator).</p>
+      <pre>
+ https  ://  www.google.com  :443  /search  ?q=networks  #top
+ └ scheme    └ host            └ port └ path   └ query      └ fragment</pre>
+      <table>
+        <tr><th>Part</th><th>Example</th><th>What it does</th></tr>
+        <tr><td><b>Scheme</b></td><td><code>https</code></td><td>Which protocol to use (MDN: "the protocol that the browser must use to request the resource"). <code>https</code> means HTTP over TLS.</td></tr>
+        <tr><td><b>Host</b> (domain name)</td><td><code>www.google.com</code></td><td>Which server. DNS turns it into an IP address (an IP can also be typed directly, but rarely is).</td></tr>
+        <tr><td><b>Port</b></td><td><code>:443</code> (usually not typed)</td><td>The "door" on the server. Left out when it is the default: <b>80 for HTTP, 443 for HTTPS</b> (MDN; Lesson 15).</td></tr>
+        <tr><td><b>Path</b></td><td><code>/search</code></td><td>Which page or file on that server.</td></tr>
+        <tr><td><b>Query</b></td><td><code>?q=networks</code></td><td>Extra <code>key=value</code> pairs for the server, joined by <code>&amp;</code>.</td></tr>
+        <tr><td><b>Fragment</b></td><td><code>#top</code></td><td>A spot inside the page. MDN: it "is never sent to the server with the request".</td></tr>
+      </table>
+      <ul>
+        <li><b>URL or search?</b> 🟢 The address bar first decides whether you typed an address or search words (the GitHub guide <i>alex/what-happens-when</i> lists "Is it a URL or a search term?" as a step). <code>best phones</code> goes to your search engine; <code>www.google.com</code> is treated as an address.</li>
+        <li><b>No scheme typed?</b> Chrome tries <b>HTTPS first</b>: since 2023 it "will automatically upgrade all http:// navigations to https://", and falls back to http only if HTTPS fails (Chromium blog, "Towards HTTPS by default").</li>
+      </ul>
+      <h3>HSTS: the "always use HTTPS with me" list <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>HSTS = HTTP Strict Transport Security.</b> A site sends the response header <code>Strict-Transport-Security: max-age=…</code> over HTTPS. From then on, for <code>max-age</code> seconds, the browser uses only HTTPS for that host.</li>
+        <li><b>When is it checked?</b> In step 1, before any connection. MDN: "Before loading an http URL, the browser checks the domain name against its HSTS hosts list", replaces the scheme with https and changes port 80 to 443. No plain HTTP request leaves, so nobody on the network can tamper with it.</li>
+        <li><b>The first visit gap and the preload list:</b> HSTS only works after one secure visit. Browsers also ship a built-in <b>preload list</b> (Google runs <code>hstspreload.org</code>; MDN says all browsers use it). We checked on 29 Dec 2026: <code>github.com</code> is "preloaded", and its header is <code>max-age=31536000; includeSubdomains; preload</code>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="dns">
+      <h2>3. Steps 2–3: caches first, then the DNS lookup <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="dns"></div>
+      <p class="sub"><b>Why?</b> Packets are addressed with <b>IP addresses</b>, not names. The browser must turn <code>www.google.com</code> into an IP, and it tries the cheapest places first.</p>
+      <table>
+        <tr><th>Order</th><th>Where it looks</th><th>Notes</th></tr>
+        <tr><td>1</td><td><b>Browser's DNS cache</b></td><td>Recent answers kept by the browser itself.</td></tr>
+        <tr><td>2</td><td><b>Operating system's cache</b> + <b>hosts file</b></td><td>On Windows, hosts-file entries "are loaded into the cache when the DNS Client service is started" (Microsoft Learn); see it with <code>ipconfig /displaydns</code>. Linux reads <code>/etc/hosts</code> in the order set in <code>/etc/nsswitch.conf</code>. Hosts file on Windows: <code>C:\Windows\System32\drivers\etc\hosts</code>.</td></tr>
+        <tr><td>3</td><td><b>Recursive resolver</b> (home router, ISP or a public one like 8.8.8.8)</td><td>Query usually over <b>UDP port 53</b>. If its own cache misses, it asks a <b>root</b> server → a <b>TLD</b> (<code>.com</code>) server → the domain's <b>authoritative</b> server, which gives the IP.</td></tr>
+      </table>
+      <ul>
+        <li>Every answer is cached for its <b>TTL</b> (time to live), set by the domain owner. Microsoft: records are "kept for a time determined by the time-to-live (TTL)". So a second visit usually sends <b>no DNS packet</b>.</li>
+        <li>⚠️ <b>Don't mix up the two caches.</b> The <b>DNS cache</b> stores <i>name → IP</i>. The <b>HTTP cache</b> stores <i>copies of files</i> (images, CSS, JS) and is used later, in steps 7 and 12.</li>
+        <li>🟢 Some answers (e.g. GeeksforGeeks' article) list "browser, OS, router, ISP" caches. A home router may cache if it acts as a DNS forwarder, and the "ISP cache" is really the ISP <b>resolver's</b> cache, so the idea is the same: nearest cache first.</li>
+        <li>The full DNS story (record types, recursive vs iterative, DNS over TCP) is in <a href="../29-dns/">Lesson 29</a>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="nexthop">
+      <h2>4. Steps 4 and 8: leaving your network: gateway, ARP, NAT, then routing <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="nexthop"></div>
+      <p class="sub"><b>Why?</b> Knowing the server's IP is not enough. Your laptop can only hand a frame to a device on its <b>own</b> network. So it must find the right <b>next hop</b>, and the reply must find its way <b>back</b> to a private address.</p>
+      <ol>
+        <li><b>Local or remote?</b> The laptop compares the server's IP with its own network using the subnet mask (<a href="../11-subnetting-cidr/">Lesson 11</a>). <code>198.51.100.20</code> is not in <code>192.168.1.0/24</code> → send it to the <b>default gateway</b> (the home router).</li>
+        <li><b>ARP for the gateway's MAC:</b> check the ARP cache; if empty, broadcast "who has 192.168.1.1?" and get the router's MAC (<a href="../13-mac-address-arp/#gateway">Lesson 13</a>). It never ARPs for Google's server: ARP cannot leave the LAN.</li>
+        <li><b>The frame:</b> destination <b>MAC = router</b> (this hop only), destination <b>IP = server</b> (the whole trip).</li>
+        <li><b>NAT at the home router:</b> private <code>192.168.1.10:52000</code> becomes public <code>203.0.113.7:40001</code>, saved in the NAT table so the reply can come back (<a href="../14-nat/#how">Lesson 14</a>).</li>
+        <li><b>Routing (step 8):</b> each router looks up the destination IP in its routing table, lowers the TTL by 1 and forwards the packet in a <b>new frame</b> to the next hop (<a href="../22-routing-basics/#routing">Lesson 22</a>, <a href="../08-encapsulation-decapsulation/#hops">Lesson 8</a>). <code>tracert</code> / <code>traceroute</code> shows these hops (<a href="../24-icmp-ping-traceroute/#traceroute">Lesson 24</a>). Between ISPs, BGP picks the paths (<a href="../23-rip-ospf-bgp/">Lesson 23</a>).</li>
+      </ol>
+      <p style="color:var(--muted)">Addresses in the animation: 192.168.1.x is a private home network; 198.51.100.20 and 203.0.113.7 are documentation addresses standing in for real public IPs; the MAC 00:00:5e:00:53:01 is a documentation MAC.</p>
+    </section>
+
+    <section class="block" id="connect">
+      <h2>5. Steps 5–6: the TCP handshake, then the TLS handshake (or QUIC) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="connect"></div>
+      <p class="sub"><b>Why two handshakes?</b> <b>TCP</b> gives a reliable, ordered byte stream (<a href="../26-tcp-handshake/">Lesson 26</a>). <b>TLS</b>, on top of it, proves the server is really <code>www.google.com</code> and encrypts everything after the handshake (<a href="../32-https-tls/">Lesson 32</a>). TLS needs a working connection first, so TCP comes first.</p>
+      <ul>
+        <li><b>TCP:</b> SYN → SYN-ACK → ACK to port 443. <b>1 round trip</b> (RTT: the time for a message to reach the server and a reply to come back).</li>
+        <li><b>TLS 1.3:</b> the <b>Client Hello</b> lists TLS versions, cipher suites, a key share, the <b>server name</b> (so one IP can host many sites: RFC 6066 calls them "multiple 'virtual' servers at a single underlying network address") and the HTTP versions it speaks (e.g. <code>h2</code> = HTTP/2, RFC 9113). The server replies with a <b>Server Hello</b> (its key share), then its <b>certificate</b> and a Finished message (in TLS 1.3 these already travel encrypted).</li>
+        <li><b>Certificate check:</b> signed by a trusted certificate authority (CA)? Name matches the host? Not expired? A failure stops the page with a warning <i>before</i> any HTTP request or cookie is sent.</li>
+        <li><b>Cost:</b> MDN: "a new TCP connection and a full TLS handshake take two round trips (TLS 1.3) or three (TLS 1.2) before the browser can make the request."</li>
+        <li><b>HTTP/3:</b> QUIC runs over UDP and does the transport and TLS 1.3 handshakes <b>together</b> (RFC 9000: "a combined cryptographic and transport handshake"; its figure shows a "1-RTT handshake"). The browser usually learns that a site offers HTTP/3 from an <code>Alt-Svc</code> header (RFC 9114). Google sent <code>Alt-Svc: h3=":443"</code> in our test.</li>
+      </ul>
+      <table>
+        <tr><th>Connection type (IP already known)</th><th>Round trips before the request</th><th>Until the first byte of the page</th></tr>
+        <tr><td>HTTP over TCP (no TLS)</td><td>1</td><td>2</td></tr>
+        <tr><td>HTTPS: TCP + TLS 1.3</td><td>2</td><td>3</td></tr>
+        <tr><td>HTTPS: TCP + TLS 1.2</td><td>3</td><td>4</td></tr>
+        <tr><td>HTTP/3: QUIC (transport + TLS 1.3 together)</td><td>1</td><td>2</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="request">
+      <h2>6. Step 7: the HTTP request (headers and cookies) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why?</b> Now the browser can finally <b>ask for the page</b>. The request is plain text in HTTP/1.1 (binary frames in HTTP/2 and HTTP/3), and it travels <b>inside</b> TLS, so only the browser and the server can read it.</p>
+      <pre>
+ GET / HTTP/1.1                       ← request line: method, path, version
+ Host: www.google.com                 ← which site (one IP can serve many)
+ User-Agent: Mozilla/5.0 … Chrome/…   ← which browser
+ Accept: text/html,…                  ← formats it can read
+ Accept-Language: en-IN,en;q=0.9
+ Cookie: NID=…; AEC=…                 ← cookies saved earlier for .google.com
+                                       ← blank line; a GET has no body
+ (simplified example; values shortened)</pre>
+      <ul>
+        <li><b>Host</b> is required in HTTP/1.1: RFC 9112 says "A client MUST send a Host header field in all HTTP/1.1 request messages". HTTP/2 and HTTP/3 carry it as the <code>:authority</code> field (RFC 9113).</li>
+        <li><b>Cookies:</b> MDN: "the browser usually sends previously stored cookies for the current domain back to the server within a Cookie HTTP header". That is how the site knows you are logged in (<a href="../33-cookies-sessions-tokens/">Lesson 33</a>).</li>
+        <li><b>Method:</b> typing a URL always sends <b>GET</b>. Submitting a login form usually sends <b>POST</b> with a body (<a href="../31-http/">Lesson 31</a>).</li>
+        <li><b>Which HTTP version?</b> Agreed during TLS (the <code>h2</code> label for HTTP/2), or HTTP/3 via QUIC. All of them carry the same method, path, headers and body.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="server">
+      <h2>7. Steps 9–10: CDN edge, load balancer, app server, and the response <span class="pill must">🔴 Response 🟡 Server side</span></h2>
+      <div data-scene="server"></div>
+      <p class="sub"><b>Why so many boxes?</b> One server cannot serve millions of users, and far-away servers are slow. So big sites copy content close to users (<b>CDN</b>) and spread requests over many servers (<b>load balancer</b>).</p>
+      <ul>
+        <li><b>CDN edge</b> 🟡: MDN: a CDN is "a group of servers spread out over many locations" that "store duplicate copies of data". AWS CloudFront: "DNS routes the request to the CloudFront POP (edge location) that can best serve the request, typically the nearest". The edge returns a cached copy, or fetches from the origin and caches it. <a href="../41-load-balancer-cdn-caching/">Lesson 41</a>.</li>
+        <li><b>Load balancer</b> 🟡: AWS: "User requests to the application first go to the load balancer", which "routes each request to a single server in the server farm best suited to handle the request", using health checks.</li>
+        <li><b>App server + database</b>: the site's code runs, reads a cache or database, and builds the HTML (or JSON for an API). This is the <b>3-tier</b> design from <a href="../03-network-architecture/#tiers">Lesson 3</a>.</li>
+      </ul>
+      <h3>The response</h3>
+      <pre>
+ HTTP/1.1 200 OK                                  ← status line: version, code, reason
+ Content-Type: text/html; charset=ISO-8859-1      ← what the body is
+ Cache-Control: private, max-age=0                ← may the browser reuse it? (here: check again)
+ Set-Cookie: AEC=…; …; domain=.google.com; Secure; HttpOnly; SameSite=lax
+ Alt-Svc: h3=":443"; ma=2592000,…                 ← HTTP/3 is available on UDP 443
+                                                   ← blank line, then the body: the HTML
+ (real headers from www.google.com, 29 Dec 2026; cookie values hidden)</pre>
+      <table>
+        <tr><th>Status class</th><th>Meaning (RFC 9110)</th><th>In this journey</th></tr>
+        <tr><td><b>2xx</b> Successful</td><td>The request worked</td><td><b>200 OK</b>: here is the page</td></tr>
+        <tr><td><b>3xx</b> Redirection</td><td>Go somewhere else / use your copy</td><td><b>301</b> Moved Permanently (<code>https://google.com/</code> → <code>https://www.google.com/</code> in our test); <b>304</b> Not Modified (your cached copy is still good)</td></tr>
+        <tr><td><b>4xx</b> Client error</td><td>The request is wrong</td><td><b>404</b> Not Found (wrong path), 403 Forbidden</td></tr>
+        <tr><td><b>5xx</b> Server error</td><td>The server side failed</td><td><b>500</b> Internal Server Error; <b>502</b> Bad Gateway (a proxy got an invalid reply); <b>503</b> Service Unavailable (overload / maintenance); <b>504</b> Gateway Timeout</td></tr>
+      </table>
+      <p>On the way back, the home router uses its <b>NAT table</b> to hand the reply to your laptop (§4). Status codes in depth: <a href="../31-http/">Lesson 31</a>.</p>
+    </section>
+
+    <section class="block" id="render">
+      <h2>8. Step 11: the browser renders the page <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="render"></div>
+      <p class="sub"><b>Why?</b> HTML is just text. The browser must turn it into boxes and pixels. Interviewers for web roles often ask this part; for CN rounds, the names and the order are enough.</p>
+      <pre>
+ HTML ──parse──► DOM tree ───┐
+                             ├──► render tree ──► layout ──► paint ──► composite ──► page on screen
+ CSS  ──parse──► CSSOM tree ─┘
+ render tree = visible elements only · layout = sizes and positions · paint = pixels · composite = layers in order
+ JavaScript can change the DOM and the CSSOM</pre>
+      <ul>
+        <li><b>DOM</b> (Document Object Model): the tree of elements built from the HTML. Parsing starts as soon as the first bytes arrive.</li>
+        <li><b>More requests:</b> the HTML links to CSS, scripts, images and fonts. MDN: "The preload scanner ... requests high-priority resources like CSS, JavaScript, and web fonts." Same-host requests reuse the open connection; other hosts need their own DNS and handshakes.</li>
+        <li><b>Blocking:</b> MDN: <code>&lt;script&gt;</code> elements "particularly those without an <code>async</code> or <code>defer</code> attribute — block rendering and pause the parsing of HTML". CSS does not stop HTML parsing, but MDN: "CSS is render blocking: the browser blocks page rendering until it receives and processes all the CSS" (it also holds up scripts).</li>
+        <li><b>CSSOM</b>: the tree of styles. <b>Render tree</b>: DOM + CSSOM, visible elements only; MDN: nodes "with <code>display: none</code>" are not included.</li>
+        <li><b>Layout</b>: "the dimensions and location of all the nodes" are worked out. <b>Paint</b>: boxes become pixels. <b>Compositing</b>: layers drawn in the right order. Then the page responds to clicks.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="reuse">
+      <h2>9. Step 12: keep-alive, the next visit, and closing <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li><b>Keep-alive (persistent connection):</b> MDN: "A persistent connection is one which remains open for a period of time, and can be reused for several requests, saving the need for a new TCP handshake". RFC 9112: "HTTP/1.1 defaults to the use of 'persistent connections'". <code>Connection: close</code> ends one after the response.</li>
+        <li><b>Parallel requests:</b> with HTTP/1.1, browsers open about <b>6</b> connections per host (MDN). <b>HTTP/2</b> instead <b>multiplexes</b> many requests on one connection; HTTP/3 does the same over QUIC.</li>
+        <li><b>Closing:</b> when the connection has been idle for a while, one side closes it with <b>FIN / ACK</b> in each direction (<a href="../26-tcp-handshake/#close">Lesson 26</a>).</li>
+      </ul>
+      <table>
+        <tr><th>Step</th><th>First visit</th><th>Same site again, a minute later</th></tr>
+        <tr><td>DNS</td><td>Caches miss → full lookup</td><td>IP still cached (within TTL) → <b>no DNS query</b></td></tr>
+        <tr><td>TCP + TLS</td><td>2 round trips (TLS 1.3)</td><td>Open connection reused → <b>0</b>; a new one can use faster TLS resumption</td></tr>
+        <tr><td>HTML</td><td>Fetched</td><td>Usually fetched again (Google sends <code>Cache-Control: private, max-age=0</code>)</td></tr>
+        <tr><td>CSS, JS, images</td><td>Fetched</td><td><b>Fresh</b> in the HTTP cache → no request at all; <b>stale</b> → a conditional request; unchanged → <b>304 Not Modified</b> (MDN Caching)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="fail">
+      <h2>10. Where can it fail? Debugging step by step <span class="pill imp">🟡 Practical, asked</span></h2>
+      <p class="sub">Hyring asks: "Walk me through how you'd diagnose a 'website won't load' problem." The URL journey <b>is</b> the debugging checklist: find the first step that fails. (The ping ladder for "no internet" is in <a href="../24-icmp-ping-traceroute/#debug">Lesson 24</a>.)</p>
+      <table>
+        <tr><th>Step</th><th>What you see (Chrome error / HTTP code)</th><th>Meaning (Chromium <code>net_error_list.h</code> / RFC 9110)</th><th>Check with</th></tr>
+        <tr><td>Local network (4)</td><td><code>ERR_INTERNET_DISCONNECTED</code></td><td>"The Internet connection has been lost."</td><td>Wi-Fi, <code>ipconfig</code>, ping the gateway</td></tr>
+        <tr><td>DNS (2–3)</td><td><code>ERR_NAME_NOT_RESOLVED</code></td><td>"The host name could not be resolved."</td><td>Spelling, <code>nslookup</code>, DNS settings, hosts file</td></tr>
+        <tr><td>TCP (5)</td><td><code>ERR_CONNECTION_REFUSED</code></td><td>"A connection attempt was refused." (nothing listening: RST)</td><td>Is the service running? Right port?</td></tr>
+        <tr><td>TCP / routing (5, 8)</td><td><code>ERR_CONNECTION_TIMED_OUT</code></td><td>"A connection attempt timed out." (no reply to SYN)</td><td><code>tracert</code>, firewall, host down</td></tr>
+        <tr><td>TCP (any time)</td><td><code>ERR_CONNECTION_RESET</code></td><td>"A connection was reset (corresponding to a TCP RST)."</td><td>Server or middlebox aborted</td></tr>
+        <tr><td>TLS (6)</td><td><code>NET::ERR_CERT_DATE_INVALID</code>, <code>…COMMON_NAME_INVALID</code>, <code>…AUTHORITY_INVALID</code></td><td>Certificate expired (or your clock is wrong), wrong name, or untrusted issuer</td><td>Check the PC's date; view the certificate</td></tr>
+        <tr><td>Redirects (10)</td><td><code>ERR_TOO_MANY_REDIRECTS</code></td><td>"Attempting to load an URL resulted in too many redirects."</td><td>Redirect loop on the site; clear cookies</td></tr>
+        <tr><td>Server side (9–10)</td><td>HTTP <b>404</b> / <b>500</b> / <b>502</b> / <b>503</b> / <b>504</b></td><td>Wrong path / app error / proxy got a bad reply / overloaded / upstream too slow</td><td><code>curl -I</code>, server logs</td></tr>
+        <tr><td>Render (11)</td><td>Page loads but looks broken or blank</td><td>Usually a JavaScript error or a blocked CSS/JS file</td><td>DevTools Console and Network tabs</td></tr>
+      </table>
+      <div class="explain"><p><b>"The HTML is tiny but the page is slow. Where does the time go?"</b> (underratedcoder Q17 follow-up). Open DevTools → Network → a request → <b>Timing</b>. Chrome splits it into phases such as "DNS lookup", "Initial connection" ("including TCP handshakes or retries and negotiating an SSL"), "Waiting for server response" (Time To First Byte) and "Content download" (Chrome DevTools docs). That shows whether DNS, the handshakes, the server or the many extra files cost the time.</p></div>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example: what google.com and github.com actually answer</h2>
+      <p>We ran these from a terminal on 29 Dec 2026 (<code>curl -s -o /dev/null -D - URL</code> prints only the response headers; this curl build speaks HTTP/1.1; output shortened, cookie values hidden):</p>
+      <pre>
+ http://google.com/         →  HTTP/1.1 301 Moved Permanently
+                               Location: http://www.google.com/
+ https://google.com/        →  HTTP/1.1 301 Moved Permanently
+                               Location: https://www.google.com/
+                               Alt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+ https://www.google.com/    →  HTTP/1.1 200 OK
+                               Content-Type: text/html; charset=ISO-8859-1
+                               Cache-Control: private, max-age=0
+                               Set-Cookie: AEC=…; path=/; domain=.google.com; Secure; HttpOnly; SameSite=lax
+                               Alt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+ http://github.com/         →  HTTP/1.1 301 Moved Permanently
+                               Location: https://github.com/
+ https://github.com/        →  HTTP/1.1 200 OK
+                               Strict-Transport-Security: max-age=31536000; includeSubdomains; preload
+ hstspreload.org status of github.com → "preloaded"</pre>
+      <table>
+        <tr><th>What you see</th><th>Which step it belongs to</th></tr>
+        <tr><td><code>google.com</code> → <b>301</b> → <code>www.google.com</code></td><td>Step 10: a redirect. The browser repeats the journey for the new URL (DNS for the new name if needed, a new or reused connection, a new GET).</td></tr>
+        <tr><td><code>Alt-Svc: h3=":443"</code></td><td>Steps 5–6 of the <b>next</b> visit: the browser may switch to HTTP/3 over QUIC.</td></tr>
+        <tr><td><code>Set-Cookie … Secure; HttpOnly</code></td><td>Step 7 of later requests: the browser sends these back in <code>Cookie</code>, only over HTTPS, and hides them from JavaScript (MDN).</td></tr>
+        <tr><td><code>Cache-Control: private, max-age=0</code></td><td>Step 12: the home page is not reused from cache without checking; personal pages are rarely cached.</td></tr>
+        <tr><td>GitHub's <code>Strict-Transport-Security … preload</code></td><td>Step 1: in a browser, <code>http://github.com</code> is upgraded to HTTPS before anything is sent. curl has no HSTS list, so it got the 301 instead.</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> the same journey happens when your backend calls an API (DNS, TCP, TLS, HTTP), which is why connection pooling, timeouts, DNS TTLs and correct status codes matter. Try it yourself: open DevTools → Network, reload a page, and look at the Timing tab of the first request.</p></div>
+    </section>
+
+    <section class="block" id="answer">
+      <h2>12. Say it: the 60-second and the 2-minute answers <span class="pill must">🔴 Practise out loud</span></h2>
+      <h3>🗣️ 60-second answer (the one to memorise)</h3>
+      <p class="say">"When I type www.google.com and press Enter, the browser first parses the URL: the scheme is HTTPS, so the port is 443, and the host is www.google.com. To get the server's IP, it checks the browser and OS caches, and if they miss, asks a DNS resolver, which finds it through the root, dot-com and Google's own name servers. The packets leave through my default gateway: ARP gives the router's MAC, and the router does NAT. The browser then opens a TCP connection with the three-way handshake, and a TLS handshake checks the server's certificate and sets up encryption. It sends an HTTP GET request with the Host header and cookies. Routers carry it across the Internet, maybe to a nearby CDN edge; at the site, a load balancer passes it to an app server, which may query a database. The response comes back, say 200 OK with the HTML. The browser builds the DOM and CSSOM, fetches the CSS, JavaScript and images over the same connection, and lays out and paints the page."</p>
+      <h3>🗣️ 2-minute answer (add one fact per step)</h3>
+      <ol>
+        <li><b>Parse:</b> "It decides it's a URL, not a search; no scheme typed, so modern browsers try HTTPS; it checks the HSTS list, which can force HTTPS before anything is sent."</li>
+        <li><b>Caches + DNS:</b> "Browser cache, then the OS cache and hosts file. On a miss, a query over UDP port 53 to the recursive resolver, which asks root, then the .com TLD, then the authoritative server. The answer is cached for its TTL."</li>
+        <li><b>Next hop:</b> "The IP is not in my subnet, so the packet goes to the default gateway; ARP gives its MAC. The frame has the router's MAC but the server's IP. The home router does NAT, and routers forward it hop by hop using their routing tables."</li>
+        <li><b>TCP + TLS:</b> "SYN, SYN-ACK, ACK: one round trip. Then TLS 1.3: the Client Hello carries the server name and a key share; the server sends its certificate, which the browser checks for a trusted CA, the right name and the date. That's one more round trip, then everything is encrypted. With HTTP/3, QUIC over UDP does both handshakes in one."</li>
+        <li><b>Request:</b> "GET slash HTTP/1.1, Host www.google.com, plus User-Agent, Accept and the site's cookies."</li>
+        <li><b>Server side:</b> "Maybe a CDN edge answers from cache; otherwise a load balancer picks a healthy app server, which reads a cache or database and builds the HTML."</li>
+        <li><b>Response:</b> "A status line like 200 OK, or a 301 redirect, 404, or 500; headers like Content-Type, Set-Cookie and Cache-Control; then the HTML."</li>
+        <li><b>Render + reuse:</b> "The browser parses HTML into the DOM and CSS into the CSSOM, runs JavaScript (a script without async or defer blocks parsing), builds the render tree, then layout, paint and composite. Extra files reuse the connection through keep-alive or HTTP/2 multiplexing, and idle connections are closed with FIN and ACK."</li>
+      </ol>
+      <h3>🔍 "Go deeper on X": how to adapt</h3>
+      <table>
+        <tr><th>If they say "go deeper on…"</th><th>Add this</th><th>Lesson</th></tr>
+        <tr><td>DNS</td><td>Recursive vs iterative, root / TLD / authoritative, A vs AAAA vs CNAME records, TTL, UDP 53 (TCP for big answers)</td><td><a href="../29-dns/">29</a></td></tr>
+        <tr><td>ARP / NAT / routing</td><td>Subnet check, ARP request/reply, MAC changes per hop but IP stays, NAT table, routing table + longest prefix match</td><td><a href="../13-mac-address-arp/">13</a>, <a href="../14-nat/">14</a>, <a href="../22-routing-basics/">22</a></td></tr>
+        <tr><td>TCP</td><td>Sequence and ACK numbers in the handshake, why three steps, reliability, closing and TIME-WAIT</td><td><a href="../26-tcp-handshake/">26</a></td></tr>
+        <tr><td>TLS / HTTPS</td><td>Client Hello / Server Hello, certificate chain and CAs, asymmetric key exchange then symmetric encryption, TLS 1.3 = 1 RTT</td><td><a href="../32-https-tls/">32</a>, <a href="../37-encryption-hashing/">37</a></td></tr>
+        <tr><td>HTTP</td><td>Methods, status codes, headers, HTTP/1.1 vs HTTP/2 vs HTTP/3</td><td><a href="../31-http/">31</a></td></tr>
+        <tr><td>Cookies / login</td><td>Set-Cookie and Cookie, session ID, Secure / HttpOnly / SameSite, tokens</td><td><a href="../33-cookies-sessions-tokens/">33</a></td></tr>
+        <tr><td>Server side / scale</td><td>CDN edge and cache hit/miss, load balancer and health checks, reverse proxy, 3-tier</td><td><a href="../41-load-balancer-cdn-caching/">41</a>, <a href="../03-network-architecture/#tiers">3</a></td></tr>
+        <tr><td>Browser / rendering</td><td>DOM, CSSOM, render-blocking CSS and JS, async / defer, layout, paint, compositing</td><td>§8 (MDN)</td></tr>
+        <tr><td>Performance</td><td>Count the round trips, caching, keep-alive, HTTP/2 and HTTP/3, CDN, DevTools waterfall</td><td><a href="../40-bandwidth-latency/">40</a></td></tr>
+        <tr><td>Security</td><td>HSTS, certificate warnings, DNS spoofing, man-in-the-middle, what an ISP can and cannot see</td><td><a href="../39-network-attacks/">39</a></td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Typing a URL starts a chain: URL parsing, DNS resolution to get the IP, a TCP connection and a TLS handshake, an HTTP request and response, and finally rendering. Underneath, every packet goes through the default gateway, with ARP on the local network, NAT at the home router and routing across the Internet."</p>
+      <h3>🗣️ 30-second answer (when they want it short)</h3>
+      <p class="say">"The browser parses the URL and checks its caches for the IP address. If needed, DNS resolves the domain name to an IP. Then it opens a TCP connection with the three-way handshake to port 443 and does a TLS handshake to verify the certificate and encrypt the connection. It sends an HTTP GET request; the server, often behind a load balancer or CDN, sends back a response like 200 OK with the HTML. The browser parses the HTML, fetches the CSS, JavaScript and images, and renders the page. The full 60-second version is in section 12."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What happens when you type a URL (www.google.com) and press Enter? (9 pages: PrepInsta TCS Q6, heynatively TCS, freshershunt Accenture, underratedcoder Q17, Masai Q21, GeeksforGeeks Q46, Hyring Q23, AlgoMaster Q1, Bosscoder Q6 + Q31)</summary>Parse the URL (+ HSTS) → caches → DNS → gateway, ARP, NAT → TCP handshake (or QUIC) → TLS handshake → HTTP request → routing / CDN → load balancer → app server → database → HTTP response (status, headers, HTML) → render (DOM, CSSOM, JS, layout, paint) → reuse the connection, close later. Say it with the 60-second answer in section 12.</details>
+      <details class="qa"><summary>Q2. In what order do DNS, TCP, TLS, the request and the response happen? (heynatively TCS answer; freshershunt Accenture; GATE CSE 2014 and 2024)</summary>DNS → TCP → TLS → HTTP request → HTTP response → rendering. Each step needs the previous one: TCP needs the IP, TLS needs the TCP connection, the request goes inside TLS. GATE 2024 adds: the GET for an image comes after the GET for the index page, because the browser only learns about the image from the HTML.</details>
+      <details class="qa"><summary>Q3. What happens during the DNS lookup? (Tecmint Q3, Hyring Q22, Masai Q22)</summary>Browser cache → OS cache (hosts file) → query (UDP 53) to the recursive resolver → root → TLD → authoritative → IP; cached for the TTL at each level. Details in Lesson 29.</details>
+      <details class="qa"><summary>Q4. What does the TLS handshake achieve here? (Masai Q28, Hyring Q34, underratedcoder Q24, GeeksforGeeks Q47)</summary>It authenticates the server (certificate: trusted CA, matching name, valid dates), agrees on fresh keys, and then encrypts everything after it, including the request and cookies. TLS 1.3: 1 round trip after TCP. Details in Lesson 32.</details>
+      <details class="qa"><summary>Q5. How would you diagnose "website won't load"? Where does the time go on a slow page? (Hyring Q50; underratedcoder Q17 follow-up)</summary>Walk the steps and find the first one that fails: local network (IP, gateway), DNS (nslookup; ERR_NAME_NOT_RESOLVED), reachability (ping / tracert), port and TLS (curl -v; refused vs timed out; certificate errors), then the HTTP status code (4xx vs 5xx). For slowness, read the DevTools Timing waterfall: DNS lookup, initial connection, waiting (TTFB), content download, and the many extra requests.</details>
+      <details class="qa"><summary>Q6. Where do the CDN, load balancer and cookies fit? (Hyring Q35, Q40; underratedcoder Q26; Cognizant GenC Q6; Unstop Q23)</summary>Cookies ride in the request's Cookie header (set earlier by Set-Cookie). DNS may send you to a nearby CDN edge, which answers from cache or fetches from the origin. At the origin, the load balancer spreads requests over healthy app servers. (Lessons 33 and 41.)</details>
+      <details class="qa"><summary>Q7. How do you make this journey faster? (Hyring Q46)</summary>Fewer round trips and shorter distance: DNS and HTTP caching, keep-alive and connection reuse, HTTP/2 multiplexing, TLS 1.3 or HTTP/3, a CDN, fewer and smaller files, async/defer scripts.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>What if the IP is already cached?</summary>No DNS packet is sent at all; the browser goes straight to the connection step. (underratedcoder: a cached DNS answer means no lookup packet.)</details>
+      <details class="qa"><summary>Why doesn't the laptop ARP for Google's server?</summary>ARP works only inside the local network. For a remote IP the laptop ARPs for its default gateway and lets the routers carry the packet.</details>
+      <details class="qa"><summary>Does TLS come before TCP?</summary>No. For HTTPS over TCP: TCP handshake first, then TLS on top of it. Only QUIC (HTTP/3) combines the two into one handshake.</details>
+      <details class="qa"><summary>What if you type http:// instead of https://?</summary>If the host is on the HSTS list (preloaded, or remembered from the header), the browser switches to https itself before sending anything. Otherwise Chrome tries HTTPS first anyway, and many sites also reply 301 to the https URL.</details>
+      <details class="qa"><summary>Why is the Host header needed?</summary>One server IP can host many websites. The Host header (":authority" in HTTP/2 and HTTP/3) tells the server which site you want; it is required in HTTP/1.1 (RFC 9112). TLS has the same idea for the certificate: the server name in the Client Hello.</details>
+      <details class="qa"><summary>How many round trips before the page starts arriving?</summary>With the IP cached: TCP 1 + TLS 1.3 1 + request 1 = 3 (TLS 1.2: 4; HTTP/3: 2). Add the DNS lookup if it was not cached.</details>
+      <details class="qa"><summary>Can the ISP see what you searched on HTTPS?</summary>It sees the server IP and usually the host name (DNS, and the server name in the Client Hello), but not the path, the query (your search words), headers, cookies or content: those are inside TLS.</details>
+      <details class="qa"><summary>What does the browser do with a 301 or a 304?</summary>301: repeat the journey for the URL in the Location header. 304 Not Modified: the cached copy is still good; use it (no body is sent).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Starting with "the browser sends the request to Google" and forgetting <b>DNS</b> (and the caches) comes first.</li>
+        <li>Putting <b>TLS before TCP</b>, or forgetting TLS for HTTPS.</li>
+        <li>Saying the laptop <b>ARPs for the web server</b>. It ARPs for the <b>default gateway</b>.</li>
+        <li>Saying <b>routers change the IP addresses</b>. They change the MAC (new frame per hop); only NAT rewrites addresses.</li>
+        <li>Mixing up the <b>DNS cache</b> (name → IP) and the <b>HTTP cache</b> (copies of files).</li>
+        <li>Stopping at "the server sends the page": forgetting the <b>status code</b>, the extra requests and <b>rendering</b>.</li>
+        <li>Saying every image needs a <b>new TCP connection</b>. Keep-alive and HTTP/2 reuse the connection.</li>
+        <li>Saying the <b>#fragment</b> is sent to the server, or that HTTPS hides the server's <b>IP</b>.</li>
+        <li>Drowning in detail (keyboard interrupts, GPU) in a fresher interview. Give the 60-second version, then go deeper only where asked.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CSE 2014 Set 1</b> (Testbook): order (1) browser requests the page using HTTP, (2) TCP connection, (3) server sends the page using HTTP, (4) DNS resolution → <b>4, 2, 1, 3</b>.</li>
+        <li><b>GATE CSE 2024 Set 1</b> (ExamSide): caches empty, one TCP connection, packets (i) GET index, (ii) DNS request, (iii) GET image, (iv) TCP SYN → <b>(ii), (iv), (i), (iii)</b>.</li>
+        <li><b>UGC NET Dec 2019</b> (Testbook): parts of a URL in order → <b>protocol, domain name of the host, path/file</b>. <b>UPSC ESE 2019</b>: protocol + DNS name of the host + file name are identified through the <b>URL</b>.</li>
+        <li><b>Full forms:</b> URL = Uniform Resource Locator; DNS = Domain Name System; HTTP(S) = HyperText Transfer Protocol (Secure); TLS = Transport Layer Security; HSTS = HTTP Strict Transport Security; CDN = Content Delivery Network; TTL = Time To Live.</li>
+        <li><b>Ports:</b> HTTP 80, HTTPS 443 (TCP; HTTP/3 uses UDP, usually 443), DNS 53 (UDP, TCP for large answers).</li>
+        <li><b>Layers:</b> HTTP, DNS = application; TCP, UDP, QUIC's transport job = transport; IP forwarding = network; ARP + Ethernet/Wi-Fi frames = data link.</li>
+        <li><b>Timing numericals</b> (textbook model, transmission time ignored): time to get a small page = (sum of DNS RTTs) + 1 RTT (TCP) + [TLS RTTs] + 1 RTT (request/response). Each extra object: non-persistent HTTP = 2 RTT; persistent without pipelining = 1 RTT; persistent with pipelining = about 1 RTT for all.
+          <br>Example: DNS RTTs 20 + 30 + 50 ms, server RTT 40 ms → HTML in 100 + 40 + 40 = <b>180 ms</b> (HTTPS with TLS 1.3: <b>220 ms</b>). With 8 small images: non-persistent serial 180 + 8 × 80 = <b>820 ms</b>; persistent 180 + 8 × 40 = <b>500 ms</b>; pipelined 180 + 40 = <b>220 ms</b>.</li>
+        <li>A URL's host <i>can</i> be an IP address (MDN: rare). One Delhi Police MCQ (Testbook) marks "IP address" as "not a part of URL": read such questions as "a normal URL has protocol, domain name and path".</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" target="_blank" rel="noopener">MDN: Populating the page: how browsers work</a></td><td>The browser side of the journey with diagrams: DNS, TCP, TLS, then parsing, DOM, CSSOM, render tree, layout, paint. Section 8 is based on it.</td></tr>
+        <tr><td><a href="https://github.com/alex/what-happens-when" target="_blank" rel="noopener">GitHub: alex/what-happens-when</a></td><td>The famous community answer to "the age-old interview question", from the key press down to the GPU. Far deeper than an interview needs; read its "Check HSTS list", "DNS lookup", "ARP process" and "TLS handshake" parts.</td></tr>
+        <tr><td><a href="https://bytebytego.com/guides/what-happens-when-you-type-a-url-into-your-browser/" target="_blank" rel="noopener">ByteByteGo guide: What happens when you type a URL into your browser?</a></td><td>A one-page diagram of the main steps (URL parts, DNS, TCP, HTTP request, response, render). Good for a last-minute revision.</td></tr>
+        <tr><td><a href="https://developer.chrome.com/docs/devtools/network/reference#timing-explanation" target="_blank" rel="noopener">Chrome DevTools: timing breakdown phases explained</a></td><td>What each phase in the Network → Timing tab means (DNS lookup, initial connection, waiting for server response, content download). Open it next to a real page load.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL" target="_blank" rel="noopener">MDN: What is a URL?</a></td><td>The parts of a URL with colour-coded examples (scheme, authority, port, path, parameters, anchor).</td></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/DNS_HTTP_delay.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: DNS and HTTP delay</a></td><td>Auto-generated exercises on the time to fetch a page (DNS RTTs, persistent vs non-persistent HTTP), like section 14. Found by search; the site often times out.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=what+happens+when+you+type+a+URL+in+the+browser+and+press+enter" target="_blank" rel="noopener">YouTube search: "what happens when you type a URL in the browser and press enter"</a></td><td>Many animated walk-throughs. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>Order:</b> parse URL (+ HSTS) → caches → <b>DNS</b> → gateway / ARP / NAT → <b>TCP</b> → <b>TLS</b> → <b>HTTP request</b> → routing / CDN → load balancer → app server → DB → <b>HTTP response</b> → <b>render</b> → reuse / close.</li>
+        <li><b>URL:</b> scheme (https → port 443), host (→ DNS), port, path, query, fragment (never sent). HSTS forces HTTPS before anything is sent.</li>
+        <li><b>DNS:</b> browser cache → OS cache / hosts file → resolver (UDP 53) → root → TLD → authoritative; cached for the TTL. DNS cache ≠ HTTP cache.</li>
+        <li><b>Network:</b> remote IP → default gateway; ARP for the gateway's MAC; MAC changes per hop, IP stays; NAT at the home router. <b>Handshakes:</b> TCP 1 RTT + TLS 1.3 1 RTT; QUIC both in 1.</li>
+        <li><b>Response + render:</b> status codes 2xx/3xx/4xx/5xx; DOM + CSSOM → render tree → layout → paint; extra files reuse the connection (keep-alive, HTTP/2).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Process)</b> List the main steps from pressing Enter on <code>https://www.google.com</code> to seeing the page, in order, naming the protocol used at each step.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Parse the URL (https → port 443) and check HSTS → check the browser/OS DNS caches → DNS lookup (usually UDP 53) to get the IP → send via the default gateway (ARP for its MAC, NAT at the home router) → TCP 3-way handshake → TLS handshake (certificate check, keys) → HTTP GET with Host and cookies → routers (maybe a CDN edge) → load balancer → app server → database → HTTP response (200 OK + HTML) → render: DOM, CSSOM, JavaScript, render tree, layout, paint; extra requests for CSS/JS/images on the same connection.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why must DNS come before the TCP handshake, and why does the TLS handshake come after it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">TCP connects to an IP address and port, and the URL only has a name, so DNS must first turn the name into an IP. TLS runs on top of a working TCP connection (it needs a reliable byte stream to carry its handshake), so it comes after TCP. Only QUIC (HTTP/3) combines the transport and TLS handshakes into one.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You type <code>http://github.com</code> in Chrome. GitHub is on the HSTS preload list. What changes in the journey compared with an ordinary http site?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">In step 1 the browser finds github.com on its HSTS list and rewrites the URL to https://github.com (port 443) itself. No plain-HTTP request is ever sent, so there is no 301 redirect round trip and nothing to tamper with; the journey continues with DNS, TCP and TLS as normal. For an ordinary http site (not on the list), the browser would send the HTTP request and might only then get a 301 to https.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You open the same site again one minute later. Which steps are skipped or shortened, and why?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">DNS: the IP is still in the browser/OS cache (within its TTL), so no DNS query. Connection: if the earlier connection is still open (keep-alive), no TCP or TLS handshake; a new one can resume TLS faster. Files: fresh CSS, JS and images come from the HTTP cache with no request; stale ones are revalidated and may get 304 Not Modified. The HTML itself may still be fetched if the site marks it uncacheable.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> During the journey, what is the difference between the DNS cache and the HTTP cache? And which address changes at every hop: the MAC or the IP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The DNS cache stores name → IP answers (for the record's TTL) and saves the lookup. The HTTP cache stores copies of responses such as images, CSS and JS (as Cache-Control allows) and can save the whole request. The MAC addresses change on every link because each router builds a new frame; the IP addresses stay the same end to end, except where NAT rewrites them.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> (GATE CSE 2024) Caches are empty and one TCP connection is used. In what order do these leave the computer: (i) GET index page, (ii) DNS request, (iii) GET image, (iv) TCP SYN?
+        <div class="opts"><button data-k="a">(a) (iv), (ii), (iii), (i)</button><button data-k="b">(b) (ii), (iv), (iii), (i)</button><button data-k="c">(c) (ii), (iv), (i), (iii)</button><button data-k="d">(d) (iv), (ii), (i), (iii)</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. DNS first, then the SYN, then the index page; the image is requested only after the HTML that mentions it has arrived.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> Which part of <code>https://shop.example.com/cart?id=7#pay</code> is never sent to the server?
+        <div class="opts"><button data-k="a">(a) /cart</button><button data-k="b">(b) #pay</button><button data-k="c">(c) ?id=7</button><button data-k="d">(d) shop.example.com</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The fragment stays in the browser (MDN). The host is used for DNS, TLS and the Host header; the path and query go in the request.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> To send the first packet to a web server on another network, the laptop uses ARP to find the MAC address of:
+        <div class="opts"><button data-k="a">(a) the web server</button><button data-k="b">(b) the DNS root server</button><button data-k="c">(c) the ISP's router</button><button data-k="d">(d) its default gateway</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. ARP only works inside the local network; the frame goes to the default gateway (destination MAC = router, destination IP = server).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../35-apis-rest-websockets/">← Lesson 35</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../37-encryption-hashing/"><b>Lesson 37: Encryption &amp; Hashing basics →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

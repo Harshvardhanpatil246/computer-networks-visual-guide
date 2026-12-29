@@ -84,33 +84,33 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 25 | Transport layer role | 🔴 | ✅ Lesson ready |
 | 26 | TCP (reliability, 3-way handshake, 4-way termination) | 🔴 | ✅ Lesson ready |
 | 27 | UDP and TCP vs UDP | 🔴 | ✅ Lesson ready |
-| 28 | Flow control vs Congestion control (TCP) | 🟡 (🎯) | ⬜ |
+| 28 | Flow control vs Congestion control (TCP) | 🟡 (🎯) | ✅ Lesson ready |
 
 ### Module 6: Application Layer & Web
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 29 | DNS | 🔴 | ⬜ |
-| 30 | DHCP | 🔴 | ⬜ |
-| 31 | HTTP: methods, status codes, headers | 🔴 | ⬜ |
-| 32 | HTTPS, SSL/TLS | 🔴 | ⬜ |
-| 33 | Cookies, Sessions, Tokens | 🟡 | ⬜ |
-| 34 | FTP, SMTP, POP3, IMAP, SSH, Telnet | 🟡 | ⬜ |
-| 35 | APIs, REST, WebSockets | 🔴 | ⬜ |
-| 36 | What happens when you type a URL (complete flow) | 🔴 | ⬜ |
+| 29 | DNS | 🔴 | ✅ Lesson ready |
+| 30 | DHCP | 🔴 | ✅ Lesson ready |
+| 31 | HTTP: methods, status codes, headers | 🔴 | ✅ Lesson ready |
+| 32 | HTTPS, SSL/TLS | 🔴 | ✅ Lesson ready |
+| 33 | Cookies, Sessions, Tokens | 🟡 | ✅ Lesson ready |
+| 34 | FTP, SMTP, POP3, IMAP, SSH, Telnet | 🟡 | ✅ Lesson ready |
+| 35 | APIs, REST, WebSockets | 🔴 | ✅ Lesson ready |
+| 36 | What happens when you type a URL (complete flow) | 🔴 | ✅ Lesson ready |
 
 ### Module 7: Security
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 37 | Encryption basics (symmetric vs asymmetric), hashing | 🟡 | ⬜ |
+| 37 | Encryption basics (symmetric vs asymmetric), hashing | 🟡 | ✅ Lesson ready |
 | 38 | Firewall, VPN, Proxy | 🔴 | ⬜ |
 | 39 | Common attacks: DoS/DDoS, MITM, phishing, spoofing | 🟡 | ⬜ |
 
 ### Module 8: Performance & Practical
 | # | Topic | Priority | Status |
 |---|---|---|---|
-| 40 | Bandwidth, Latency, Throughput, Jitter | 🟡 | ⬜ |
-| 41 | Load Balancer, CDN, Caching | 🟡 | ⬜ |
-| 42 | Practical commands: ping, ipconfig, nslookup, tracert, netstat | 🟡 | ⬜ |
+| 40 | Bandwidth, Latency, Throughput, Jitter | 🟡 | ✅ Lesson ready |
+| 41 | Load Balancer, CDN, Caching | 🟡 | ✅ Lesson ready |
+| 42 | Practical commands: ping, ipconfig, nslookup, tracert, netstat | 🟡 | ✅ Lesson ready |
 | 43 | Final revision: top 50 CN interview Q&A | 🔴 | ⬜ |
 
 ---

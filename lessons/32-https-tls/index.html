@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 32: HTTPS, SSL/TLS | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 32</h4>
+    <a href="#why">1. Why HTTPS? What plain HTTP gets wrong</a>
+    <a href="#what">2. What is HTTPS? HTTP inside TLS</a>
+    <a href="#compare">3. HTTP vs HTTPS: the table</a>
+    <a href="#ssltls">4. SSL vs TLS: names and versions</a>
+    <a href="#handshake">5. The TLS handshake (simplified)</a>
+    <a href="#keys">6. Why both asymmetric and symmetric keys?</a>
+    <a href="#certificate">7. Certificates, CAs, chain of trust</a>
+    <a href="#checks">8. What the browser checks; the padlock</a>
+    <a href="#letsencrypt">9. Free certificates: Let's Encrypt</a>
+    <a href="#hsts">10. Redirects and HSTS</a>
+    <a href="#see">11. See it yourself: real output</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 32: HTTPS, SSL/TLS</h1>
+      <p class="oneliner">In one line: <b>HTTPS</b> is ordinary <b>HTTP sent inside a TLS connection</b> (default port <b>443</b>). <b>TLS</b> (Transport Layer Security, the successor of the old <b>SSL</b>) gives three guarantees: <b>confidentiality</b> (nobody on the path can read the data), <b>integrity</b> (any change is detected) and <b>authentication</b> (a <b>certificate</b> proves you are talking to the real site).</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 gave HTTPS port 443 and a two-row HTTP vs HTTPS table. Lesson 6 said encryption is a presentation-layer job. Lesson 26 showed the TCP handshake, which must finish before TLS can start. Lesson 27 showed QUIC, which has TLS 1.3 built in. Lesson 31 opened HTTP itself (methods, status codes, headers). This lesson adds the <b>S</b>: why plain HTTP is unsafe, what TLS adds, how the handshake works, what a certificate is, and what the padlock really means. Encryption algorithms in depth are <b>Lesson 37</b>; attacks such as man-in-the-middle are <b>Lesson 39</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Capgemini:</b> "How does HTTP work? What is HTTPS?" (placementpreparation.io, Technical Round, Computer Networks sample questions)</li>
+          <li><b>Infosys:</b> "What is the difference between HTTP and HTTPS?" (PrepInsta, Infosys section Q5)</li>
+          <li><b>TCS, Infosys, Wipro, Cognizant, Capgemini, Accenture:</b> underratedcoder lists <b>"HTTP vs HTTPS"</b> as an interview focus for these "mass service recruiters", and <b>"TLS chain of trust"</b> for mid-tier and backend firms (Zoho, Oracle, LTIMindtree, Persistent, Cisco).</li>
+          <li><b>TCS:</b> heynatively's TCS guide asks "What happens when you type a website address into a browser?"; its strong answer covers "DNS lookup, a TCP connection, TLS, the HTTP request and the response, in order" (the full walk is Lesson 36).</li>
+        </ul>
+        <p style="margin:6px 0 0">General lists asking it: GUVI Q12, Q28, FAQ Q4 · underratedcoder Q13, Q24 · Tecmint Q14 · Unstop Q32 · Masai School Q24, Q28 · Bosscoder Academy Q10, Q27 · Indeed Q6 · SoftwareTestingHelp Q10 · GeeksforGeeks Q47 · PrepInsta "What role does SSL play in networking?". These are third-party prep sites, not the companies themselves.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why HTTPS? What plain HTTP gets wrong <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="why"></div>
+      <p class="sub"><b>Why does it exist?</b> Your data does not jump straight from your phone to the bank. It passes through the Wi-Fi router, your ISP and several other routers (Lesson 22). Tecmint puts the problem in one line: "HTTP sends data in plain text, so anyone intercepting the traffic could potentially read or modify it." On public Wi-Fi, "anyone" can be the person at the next table.</p>
+      <table>
+        <tr><th>With plain HTTP, someone on the path can…</th><th>So we need…</th><th>TLS 1.3 standard (RFC 8446) says</th></tr>
+        <tr><td><b>Read</b> it (password, card number, OTP)</td><td><b>Confidentiality</b>: only the two ends can read it (done by <b>encryption</b>)</td><td>"Data sent over the channel after establishment is only visible to the endpoints."</td></tr>
+        <tr><td><b>Change</b> it (swap an account number, inject an ad or malware)</td><td><b>Integrity</b>: any change on the way is detected</td><td>"Data sent over the channel after establishment cannot be modified by attackers without detection."</td></tr>
+        <tr><td><b>Pretend</b> to be the site (fake login page)</td><td><b>Authentication</b>: proof that you reached the real site (done with a <b>certificate</b>)</td><td>"The server side of the channel is always authenticated; the client side is optionally authenticated."</td></tr>
+      </table>
+      <ul>
+        <li><b>Encryption</b> = scrambling data with a <b>key</b> so that only someone with the right key can turn it back into readable text (Lesson 37 goes deeper).</li>
+        <li>GUVI's interview answer sums it up: "The S in HTTPS provides encryption, authentication, and data integrity protection."</li>
+      </ul>
+      <div class="explain"><p><b>Everyday picture:</b> HTTP is a <b>postcard</b>: every postman can read it and could rewrite it. HTTPS is a <b>sealed, tamper-evident envelope</b>, handed over only after the receiver shows a valid <b>ID card</b> (the certificate).</p></div>
+    </section>
+
+    <section class="block" id="what">
+      <h2>2. What is HTTPS? The same HTTP, inside TLS <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="stack"></div>
+      <ul>
+        <li><b>HTTPS = HyperText Transfer Protocol Secure</b> = HTTP over TLS. It is <b>not</b> a different language: RFC 2818 (HTTP Over TLS) says "Simply use HTTP over TLS precisely as you would use HTTP over TCP." Methods, status codes and headers (Lesson 31) stay exactly the same.</li>
+        <li><b>TLS = Transport Layer Security</b>: a protocol that builds a secure channel between two programs. RFC 8446: "the only requirement from the underlying transport is a reliable, in-order data stream". That is why TLS runs on top of <b>TCP</b> (Lesson 26).</li>
+        <li><b>Port 443:</b> RFC 9110: for https URLs, "TCP port 443 (the reserved port for HTTP over TLS) is the default". Plain http uses <b>TCP port 80</b>.</li>
+        <li><b>HTTP/3</b> is the exception: it runs over QUIC on UDP (Lesson 27), and QUIC has TLS built in. RFC 9001: "Clients MUST NOT offer TLS versions older than 1.3." So HTTP/3 is always encrypted.</li>
+      </ul>
+      <h3>Which layer is TLS? <span class="pill imp">🟡</span></h3>
+      <p>TLS sits <b>above TCP and below HTTP</b>. It does not fit neatly in one OSI box, so answers differ:</p>
+      <ul>
+        <li><b>Interview answer (OSI):</b> encryption is the <b>presentation layer's</b> job (Lesson 6), so SSL/TLS is usually placed there; HTTPS itself is an application-layer protocol.</li>
+        <li><b>TCP/IP model:</b> part of the <b>application layer</b> (Lesson 7).</li>
+        <li><b>In reality:</b> between transport and application. MCQ answer keys disagree; see the GATE / Govt corner.</li>
+      </ul>
+      <h3>What HTTPS hides, and what it does not <span class="pill imp">🟡 Follow-up</span></h3>
+      <table>
+        <tr><th>Encrypted by HTTPS</th><th>Still visible to the network</th></tr>
+        <tr><td>The full URL path and query (<code>/account?id=42</code>), all headers, cookies (Lesson 33), the page and form data</td><td>Your IP address and the server's IP address; how much data and when; usually the <b>site name</b></td></tr>
+      </table>
+      <p>underratedcoder asks: "Does HTTPS hide which site you opened from the network?" Its answer: "The name can still leak through DNS and through SNI during the handshake". <b>SNI</b> (Server Name Indication) is the site name the browser puts in its first, unencrypted handshake message, so one server address can host many sites (RFC 6066: servers that "host multiple 'virtual' servers at a single underlying network address"). 🟢 A newer standard, <b>Encrypted Client Hello</b> (RFC 9849, 2026), can hide it where both sides support it.</p>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>3. HTTP vs HTTPS: the comparison table <span class="pill must">🔴 Most asked in this lesson</span></h2>
+      <table>
+        <tr><th>Point</th><th>HTTP</th><th>HTTPS</th></tr>
+        <tr><td>Full form</td><td>HyperText Transfer Protocol</td><td>HyperText Transfer Protocol <b>Secure</b> (HTTP over TLS)</td></tr>
+        <tr><td>URL starts with</td><td><code>http://</code></td><td><code>https://</code></td></tr>
+        <tr><td>Default port</td><td><b>80</b> (TCP)</td><td><b>443</b> (TCP); HTTP/3 uses UDP 443</td></tr>
+        <tr><td>Layers</td><td>HTTP → TCP → IP</td><td>HTTP → <b>TLS</b> → TCP → IP</td></tr>
+        <tr><td>Data on the network</td><td><b>Plain text</b>: anyone on the path can read and change it</td><td><b>Encrypted</b> and integrity-protected</td></tr>
+        <tr><td>Server identity</td><td>Not checked</td><td>Checked with a <b>certificate</b> signed by a Certificate Authority</td></tr>
+        <tr><td>Setup cost</td><td>TCP handshake only</td><td>TCP handshake + TLS handshake (<b>1 round trip</b> in TLS 1.3, 2 in TLS 1.2)</td></tr>
+        <tr><td>Certificate needed</td><td>No</td><td>Yes (can be free, from Let's Encrypt)</td></tr>
+        <tr><td>Browser shows</td><td><b>"Not secure"</b> (Chrome 68 onwards, July 2018)</td><td>A secure-connection icon (a lock; in Chrome now a neutral "tune" icon)</td></tr>
+        <tr><td>Search ranking 🟢</td><td>-</td><td>Google uses HTTPS as a ranking signal, "only a very lightweight signal" (2014)</td></tr>
+        <tr><td>Modern browser features 🟢</td><td>Many are blocked (except on <code>localhost</code>)</td><td>Needed for "secure context" features such as service workers (MDN)</td></tr>
+        <tr><td>Use it for</td><td>Nothing sensitive; it is disappearing from the public web</td><td>Everything: logins, payments, APIs, every modern site</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ 30-second answer:</b> "HTTP sends requests and responses as plain text over TCP port 80, so anyone on the path, like someone on public Wi-Fi or a compromised router, can read or even change them. HTTPS is the same HTTP, but sent inside a TLS connection on port 443. TLS gives three things: encryption, so nobody else can read the data; integrity, so any tampering is detected; and authentication, because the server proves its identity with a certificate signed by a trusted Certificate Authority. The cost is one extra handshake at the start, one round trip in TLS 1.3. That's why every login, payment and API uses HTTPS, and browsers mark plain HTTP pages as not secure."</p></div>
+    </section>
+
+    <section class="block" id="ssltls">
+      <h2>4. SSL vs TLS: names and versions <span class="pill must">🔴 Asked as "What is SSL/TLS?"</span></h2>
+      <ul>
+        <li><b>SSL = Secure Sockets Layer</b>: the original protocol, made by Netscape in the mid-1990s.</li>
+        <li><b>TLS = Transport Layer Security</b>: the IETF's standardised successor. RFC 2246 (TLS 1.0, 1999) says it is "based on the SSL 3.0 Protocol Specification as published by Netscape" and the differences "are not dramatic, but they are significant enough that TLS 1.0 and SSL 3.0 do not interoperate".</li>
+        <li>GUVI's answer: "TLS replaced SSL with stronger encryption algorithms and improved authentication mechanisms."</li>
+      </ul>
+      <table>
+        <tr><th>Version</th><th>Year</th><th>Standard</th><th>Status today</th></tr>
+        <tr><td>SSL 2.0</td><td>mid-1990s</td><td>Netscape</td><td>❌ <b>Prohibited</b>: RFC 6176 (2011) says clients and servers must "never negotiate the use of" it</td></tr>
+        <tr><td>SSL 3.0</td><td>1996</td><td>RFC 6101 (written up later, "Historic")</td><td>❌ <b>Deprecated</b>: RFC 7568 (2015): "SSLv3 MUST NOT be used."</td></tr>
+        <tr><td>TLS 1.0</td><td>1999</td><td>RFC 2246</td><td>❌ <b>Deprecated</b>: RFC 8996 (2021): "TLS 1.0 MUST NOT be used."</td></tr>
+        <tr><td>TLS 1.1</td><td>2006</td><td>RFC 4346</td><td>❌ <b>Deprecated</b>: RFC 8996: "TLS 1.1 MUST NOT be used."</td></tr>
+        <tr><td>TLS 1.2</td><td>2008</td><td>RFC 5246</td><td>✅ Still allowed and common. RFC 9325: "Implementations MUST support TLS 1.2". RFC 9851 (2026) froze it: no changes "outside of urgent security fixes".</td></tr>
+        <tr><td><b>TLS 1.3</b></td><td>2018</td><td>RFC 8446; revised as <b>RFC 9846</b> (July 2026), "a minor update to TLS 1.3 that retains the same version number"</td><td>✅ <b>Current and preferred.</b> RFC 9325: implementations "MUST prefer to negotiate TLS 1.3 over earlier versions of TLS."</td></tr>
+      </table>
+      <ul>
+        <li><b>Why people still say "SSL":</b> habit. "SSL certificate" and "SSL/TLS" usually mean the same certificate and protocol that TLS uses today. Let's Encrypt calls its product "free TLS certificates".</li>
+        <li>🟢 Trivia: on the wire, TLS 1.0 identifies itself as version {3, 1} (RFC 2246), that is, "SSL 3.1".</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "SSL and TLS are cryptographic protocols that secure a connection with encryption, integrity and authentication. SSL is the old Netscape protocol; TLS is its standardised successor. Every SSL version, and TLS 1.0 and 1.1, are deprecated. Today websites use TLS 1.2 and mostly TLS 1.3, even though people still say 'SSL'."</p></div>
+    </section>
+
+    <section class="block" id="handshake">
+      <h2>5. The TLS handshake, simplified <span class="pill must">🔴 Asked by underratedcoder, Masai School, Bosscoder</span></h2>
+      <div data-scene="handshake"></div>
+      <p class="sub">Masai School's answer: "The server's certificate is checked, both sides agree on keys and algorithms and the rest of the traffic is encrypted." Here are the steps for <b>TLS 1.3</b>, after the TCP handshake:</p>
+      <ol>
+        <li><b>ClientHello</b> (browser → server): the TLS versions it supports, a list of <b>cipher suites</b> (a cipher suite = a named set of encryption methods, e.g. <code>TLS_AES_128_GCM_SHA256</code>), a random number, a <b>key share</b> for the key exchange, and the site name (SNI).</li>
+        <li><b>ServerHello</b> (server → browser): the chosen version and cipher suite, and the server's own key share. Both sides can now compute the <b>same secret keys</b> (section 6). RFC 8446: "All handshake messages after the ServerHello are now encrypted."</li>
+        <li>Still in the same flight, encrypted: the server's <b>Certificate</b>; <b>CertificateVerify</b>, "a signature over the entire handshake using the private key corresponding to the public key in the Certificate message", which proves the server really owns that certificate; and <b>Finished</b>, a check value over the whole handshake.</li>
+        <li>The browser <b>checks the certificate</b> (section 8) and the signature, then sends its own <b>Finished</b>, followed immediately by the first <b>encrypted HTTP request</b>.</li>
+      </ol>
+      <pre>
+ Browser                                            Server
+   │ ── TCP handshake: SYN, SYN-ACK, ACK (Lesson 26) ──│   1 round trip
+   │ ── ClientHello (+ key share, versions, ciphers) ─►│
+   │◄── ServerHello (+ key share)                    ──│   TLS: 1 round trip
+   │◄── 🔒 Certificate, CertificateVerify, Finished  ──│
+   │ ── 🔒 Finished + 🔒 GET / (first request)       ─►│
+   │◄── 🔒 HTTP/1.1 200 OK ...                       ──│
+ (simplified from RFC 8446, Figure 1 "Message Flow for Full TLS Handshake")</pre>
+      <table>
+        <tr><th></th><th>TLS 1.2</th><th>TLS 1.3</th></tr>
+        <tr><td>Round trips for a new handshake</td><td><b>2</b></td><td><b>1</b> (RFC 8446 calls it "the 1-RTT handshake")</td></tr>
+        <tr><td>Key exchange</td><td>RSA key transport or Diffie-Hellman</td><td>Diffie-Hellman key shares only: "Static RSA and Diffie-Hellman cipher suites have been removed"</td></tr>
+        <tr><td>Forward secrecy 🟡</td><td>Only with ephemeral Diffie-Hellman</td><td>Always: "all public-key based key exchange mechanisms now provide forward secrecy"</td></tr>
+        <tr><td>Certificate on the wire</td><td>Sent before encryption starts</td><td>Encrypted</td></tr>
+        <tr><td>Returning visitor 🟢</td><td>Resumption, 1 round trip</td><td><b>0-RTT</b> possible, "at the cost of certain security properties" (it can be replayed)</td></tr>
+      </table>
+      <ul>
+        <li><b>Total delay before the first byte</b> of a new page (DNS not counted): Cloudflare puts it at "New Connection: 3 RTT + DNS" with TLS 1.3, versus "4 RTT + DNS" with TLS 1.2 (TCP 1 + TLS 2 + HTTP 1). <b>RTT</b> = round-trip time.</li>
+        <li>underratedcoder's tip: "Do not send a session cookie until it has finished." Nothing secret should travel before the handshake completes.</li>
+      </ul>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "After the TCP handshake, the client sends a ClientHello with the TLS versions and cipher suites it supports and its key share. The server replies with a ServerHello choosing the version and cipher suite, sends its own key share, its certificate, and a signature proving it owns the certificate's private key. Both sides combine the key shares to get the same session keys, so the key itself never travels. The client checks the certificate against a trusted CA and the hostname, both send Finished messages, and from then on everything is encrypted with fast symmetric keys. In TLS 1.3 this takes one round trip; TLS 1.2 needed two."</p></div>
+    </section>
+
+    <section class="block" id="keys">
+      <h2>6. Why TLS uses both asymmetric and symmetric encryption <span class="pill imp">🟡 Common follow-up</span></h2>
+      <div data-scene="keys"></div>
+      <table>
+        <tr><th></th><th>Symmetric encryption</th><th>Asymmetric (public-key) encryption</th></tr>
+        <tr><td>Keys</td><td>One shared secret key locks and unlocks</td><td>A key pair: a <b>public key</b> anyone may see, a <b>private key</b> kept secret</td></tr>
+        <tr><td>Speed</td><td><b>Fast</b></td><td><b>Much slower</b>. University of Toronto notes: "TLS relies on symmetric-key encryption because public-key cryptosystems, like RSA, are significantly slower".</td></tr>
+        <tr><td>Job in TLS</td><td>Encrypts <b>all the data</b> with short-lived <b>session keys</b></td><td>Proves the server's <b>identity</b> (certificate + signature) and helps the two sides <b>agree on the session key</b></td></tr>
+        <tr><td>Names you will meet (Lesson 37)</td><td>AES, ChaCha20 (TLS 1.3 cipher suites)</td><td>RSA, ECDSA (signatures); Diffie-Hellman (key exchange)</td></tr>
+      </table>
+      <ul>
+        <li><b>The problem it solves:</b> symmetric encryption is fast but needs both sides to have the <b>same key</b>. Sending that key in plain text would let any watcher copy it. So TLS uses public-key methods once, at the start, to agree on the key safely, then switches to the fast symmetric key.</li>
+        <li><b>Key exchange (TLS 1.3):</b> each side sends a public <b>key share</b>; each combines the other's share with its own secret number and gets the same key. The University of Toronto notes: "the client and server perform the Diffie-Hellman key exchange algorithm to establish a shared secret key." The key itself never crosses the network.</li>
+        <li><b>The older picture</b> you will see in many answers (TLS 1.2 and before, "RSA key exchange"): the browser made a random secret, encrypted it with the server's <b>public key</b> from the certificate, and only the server's <b>private key</b> could decrypt it. TLS 1.3 removed it.</li>
+        <li><b>Forward secrecy</b> 🟡 = fresh keys for every connection, thrown away afterwards, so if the server's private key leaks later, recorded old traffic still cannot be decrypted. This is why TLS 1.3 dropped the RSA key exchange.</li>
+        <li>MCQ banks ask "Which cryptography does SSL use? Symmetric / Asymmetric / Both / None" → <b>Both</b> (IncludeHelp).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="certificate">
+      <h2>7. Certificates, Certificate Authorities and the chain of trust <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="certificate"></div>
+      <p class="sub">A <b>certificate</b> (also called an SSL/TLS certificate or digital certificate) is a website's <b>digital ID card</b>. It binds a <b>name</b> (like <code>www.mybank.example</code>) to a <b>public key</b>, and it is <b>signed</b> by someone browsers trust. The format is <b>X.509</b> (RFC 5280).</p>
+      <table>
+        <tr><th>Field (RFC 5280)</th><th>What it holds</th></tr>
+        <tr><td><b>Subject</b> + <b>Subject Alternative Name</b></td><td>The names the certificate is valid for, e.g. <code>github.io</code>, <code>*.github.io</code>. Browsers match the site name against these.</td></tr>
+        <tr><td><b>Subject public key info</b></td><td>The site's <b>public key</b>: "used to carry the public key and identify the algorithm"</td></tr>
+        <tr><td><b>Issuer</b></td><td>"identifies the entity that has signed and issued the certificate": the CA</td></tr>
+        <tr><td><b>Validity</b> (notBefore, notAfter)</td><td>Valid from and valid to dates</td></tr>
+        <tr><td>Serial number, extensions</td><td>A unique number from the CA; extensions such as "use: TLS web server"</td></tr>
+        <tr><td><b>Signature</b></td><td>The issuer's digital signature over all of the above</td></tr>
+      </table>
+      <p><b>Not inside:</b> the site's <b>private key</b> (it never leaves the server) and no encrypted page data. A certificate is public; anyone can download it.</p>
+      <h3>Certificate Authority (CA) and the chain of trust</h3>
+      <ul>
+        <li><b>CA</b> = a trusted organisation that checks an applicant and then <b>signs</b> its certificate. Examples: Let's Encrypt, DigiCert, Sectigo, GlobalSign, Google Trust Services.</li>
+        <li><b>Root certificates</b> are pre-installed in the operating system or browser, in a <b>trust store</b>. Roots sign <b>intermediate</b> certificates; intermediates sign website certificates. RFC 5280: the "subject of certificate x is the issuer of certificate x+1", and "certificate 1 is issued by the trust anchor".</li>
+        <li>The server sends its certificate <b>plus the intermediate(s)</b>; the root is not sent, the browser already has it.</li>
+        <li><b>Why intermediates?</b> The root's private key is the most valuable key of all, so it is kept offline. Let's Encrypt: "Our root key material is kept safely offline." Day-to-day signing is done by intermediates.</li>
+        <li><b>Self-signed certificate</b> = issuer and subject are the same: the site signed its own ID card. Fine for testing on your own machine; browsers warn on the public web because nobody trusted vouches for it.</li>
+      </ul>
+      <h3>Good to know <span class="pill aware">🟢</span></h3>
+      <ul>
+        <li><b>Validation levels</b>: <b>DV</b> (Domain Validation: the CA checks only that you control the domain), <b>OV</b> (Organization Validation: also checks the company), <b>EV</b> (Extended Validation: stricter checks of the legal organisation) (DigiCert). Encryption strength is the same; only the identity checks differ.</li>
+        <li><b>Wildcard certificate</b>: <code>*.github.io</code> covers any <b>one</b> label, e.g. <code>harshvardhanpatil246.github.io</code>, but not <code>a.b.github.io</code>. RFC 9525: "A wildcard in a presented identifier can only match one label".</li>
+        <li><b>Mutual TLS (mTLS)</b>: normally only the server shows a certificate; the client side "is optionally authenticated" (RFC 8446). When the client also presents a certificate, it is called mutual TLS, used when a server must know exactly which device or service is connecting.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="checks">
+      <h2>8. What the browser checks, and what the padlock does NOT mean <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="checks"></div>
+      <table>
+        <tr><th>Check</th><th>Rule</th><th>Real error when it fails (curl on Linux, 29 Dec 2026)</th></tr>
+        <tr><td>1. <b>Name</b> matches</td><td>RFC 9110: the client "MUST verify that the service's identity is an acceptable match for the URI's origin server"</td><td><code>no alternative certificate subject name matches target hostname 'wrong.host.badssl.com'</code></td></tr>
+        <tr><td>2. Within its <b>valid dates</b></td><td>RFC 5280: "The certificate validity period includes the current time."</td><td><code>certificate has expired (10)</code> (expired.badssl.com, valid 9 to 12 April 2015)</td></tr>
+        <tr><td>3. <b>Chains to a trusted root</b> (every signature verifies)</td><td>RFC 5280: "The signature on the certificate can be verified"; the path must start at a trust anchor</td><td><code>self-signed certificate (18)</code> (self-signed.badssl.com)</td></tr>
+        <tr><td>4. <b>Not revoked</b> (cancelled early, e.g. after a key leak)</td><td>RFC 5280: "At the current time, the certificate is not revoked."</td><td>(browsers check this in their own ways; not shown)</td></tr>
+      </table>
+      <p>If any check fails, the browser shows a full-page warning such as <b>"Your connection is not private"</b>. underratedcoder: "A valid certificate for a different name is still the wrong server, so the browser shows a warning."</p>
+      <h3>The padlock: what it means and what it does not</h3>
+      <table>
+        <tr><th>The lock icon DOES mean</th><th>The lock icon does NOT mean</th></tr>
+        <tr><td>The connection to <b>this domain name</b> is encrypted and was not tampered with, and the certificate passed the checks above</td><td>That the site is honest, safe, or the company you think it is. A phishing site at <code>mybank-secure-login.example</code> can get a free, valid certificate for its own name.</td></tr>
+      </table>
+      <ul>
+        <li>Chromium blog (May 2023): "we know that the lock icon does not indicate website trustworthiness", and "nearly all phishing sites use HTTPS, and therefore also display the lock icon". Its research found "only 11% of study participants correctly understood the precise meaning of the lock icon".</li>
+        <li>So Chrome began replacing the lock with a neutral <b>"tune"</b> icon (scheduled for Chrome 117, September 2023). Chrome "will continue to mark plaintext HTTP as insecure".</li>
+        <li><b>Rule for users:</b> read the domain name, not the padlock. <b>Rule for developers:</b> never turn off certificate checks in production code (for example <code>curl -k</code>, which curl's help describes as "Allow insecure server connections").</li>
+      </ul>
+    </section>
+
+    <section class="block" id="letsencrypt">
+      <h2>9. Free certificates: Let's Encrypt, and shrinking lifetimes <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>Let's Encrypt</b> is "a free, automated, and open Certificate Authority", run by the non-profit ISRG. "We do not charge a fee for our certificates." Its home page says it serves more than 700 million websites.</li>
+        <li>It issues only <b>DV</b> certificates; default lifetime <b>90 days</b>; wildcards allowed. Renewal is automatic, using the <b>ACME</b> protocol (Automatic Certificate Management Environment, RFC 8555).</li>
+        <li><b>This very site</b> (<code>*.github.io</code>) uses a Let's Encrypt certificate: see section 11.</li>
+        <li><b>Lifetimes are shrinking</b> for all public certificates (CA/Browser Forum ballot SC-081, 2025): at most <b>200 days</b> from 15 March 2026, <b>100 days</b> from 15 March 2027, <b>47 days</b> from 15 March 2029 (DigiCert's schedule). Let's Encrypt's default will move from 90 to 64 days on 10 February 2027, and to 45 days on 16 February 2028. Reason given: it "helps improve the security of the internet, by limiting the scope of compromise".</li>
+        <li>Lesson: "My certificate expired and the site went down" is a real outage cause. Automate renewal.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="hsts">
+      <h2>10. From http:// to https://: redirects and HSTS <span class="pill aware">🟢 Good to know</span></h2>
+      <div data-scene="hsts"></div>
+      <ul>
+        <li><b>Redirect:</b> a site usually answers plain HTTP with a <b>301 redirect</b> (Lesson 31) to the https address. Real example: <code>curl -I http://github.com</code> returned <code>HTTP/1.1 301 Moved Permanently</code> and <code>Location: https://github.com/</code>.</li>
+        <li><b>The weak spot:</b> that first plain request can be intercepted, and an attacker can keep the user on HTTP (<b>SSL stripping</b>, Lesson 39). RFC 6797 calls this the "Bootstrap MITM (man-in-the-middle) vulnerability".</li>
+        <li><b>HSTS (HTTP Strict Transport Security, RFC 6797)</b> lets a site declare itself "accessible only via secure connections". The site sends a header over HTTPS, for example GitHub's: <code>strict-transport-security: max-age=31536000; includeSubdomains; preload</code> (31,536,000 seconds = 365 days).</li>
+        <li>After that, the browser changes <code>http</code> to <code>https</code> itself before sending anything (RFC 6797: the UA "MUST replace the URI scheme with "https""), and certificate errors get "no user recourse": no click-through button. The header is ignored if it arrives over plain HTTP.</li>
+        <li><b>First visit:</b> browsers ship an <b>HSTS preload list</b>. hstspreload.org: "Chrome maintains a list of domains that have a strong HSTS policy and are HTTPS only."</li>
+        <li>🟢 Google announced (October 2025) that with Chrome 154, planned for October 2026, Chrome would turn on "Always Use Secure Connections" by default and "ask for the user's permission before the first access to any public site without HTTPS".</li>
+      </ul>
+      <p style="color:var(--muted)">underratedcoder's URL answer (Q17) mentions it in one line: "HSTS can skip a typed http:// and go straight to HTTPS".</p>
+    </section>
+
+    <section class="block" id="see">
+      <h2>11. See it yourself: real TLS output <span class="pill imp">🟡 Practical</span></h2>
+      <p><b>(a) The handshake in curl</b> (Linux curl 8.18 with OpenSSL, run on 29 Dec 2026; a few lines removed, the server address replaced with a documentation address):</p>
+      <pre>
+$ curl -vI https://example.com
+*   Trying 203.0.113.10:443...                                 ← TCP to port 443 (address replaced)
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):             ← ClientHello
+* TLSv1.3 (IN), TLS handshake, Server hello (2):              ← ServerHello
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):              ← the certificate (encrypted)
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):              ← CertificateVerify: the proof
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):                ← browser's Finished
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* Server certificate:
+*   subject: CN=example.com
+*   start date: Nov 24 23:48:34 2026 GMT
+*   expire date: Feb 22 23:53:08 2027 GMT                      ← 90 days
+*   issuer: C=US; O=SSL Corporation; CN=Cloudflare TLS Issuing ECC CA 3
+*   subjectAltName: "example.com" matches cert's "example.com"  ← check 1: name
+* SSL certificate verified via OpenSSL.                         ← checks 2 and 3
+> HEAD / HTTP/2                                                 ← now ordinary HTTP, encrypted
+< HTTP/2 200
+< alt-svc: h3=":443"; ma=86400                                  ← "I also speak HTTP/3 on (UDP) 443"</pre>
+      <p>Notice: the message names are exactly the scene in section 5; the cipher suite <code>TLS_AES_256_GCM_SHA384</code> is the <b>symmetric</b> part (AES); <code>X25519MLKEM768</code> is the key-exchange group used for the key shares. curl still prints "SSL" in its messages even though the protocol is TLS 1.3. (The Windows build of curl we also tried uses a different TLS library, Schannel, and printed none of these lines.)</p>
+      <p><b>(b) This site's own certificate</b> (<code>openssl s_client -connect harshvardhanpatil246.github.io:443 -servername harshvardhanpatil246.github.io</code>, 29 Dec 2026):</p>
+      <pre>
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_128_GCM_SHA256
+Peer certificate: CN=*.github.io
+Verification: OK
+
+subject   = CN=*.github.io                     ← a wildcard certificate
+issuer    = C=US, O=Let's Encrypt, CN=YR2      ← signed by a Let's Encrypt intermediate
+notBefore = Nov 28 23:45:45 2026 GMT
+notAfter  = Feb 26 23:45:44 2027 GMT           ← 90 days
+Subject Alternative Name: DNS:*.github.com, DNS:*.github.io, DNS:*.githubusercontent.com,
+                          DNS:github.com, DNS:github.io, DNS:githubusercontent.com
+Public-Key: (2048 bit) RSA       Extended Key Usage: TLS Web Server Authentication
+
+Chain sent by the server (s = subject, i = issuer):
+ 0 s:CN=*.github.io                   i:O=Let's Encrypt, CN=YR2
+ 1 s:O=Let's Encrypt, CN=YR2          i:O=ISRG, CN=Root YR
+ 2 s:O=ISRG, CN=Root YR               i:O=Internet Security Research Group, CN=ISRG Root X1</pre>
+      <p>Each issuer is the next certificate's subject: that is the chain of trust. Let's Encrypt says its new 2025 root, Root YR, is "not yet widely trusted", so the server also sends a copy of Root YR <b>signed by ISRG Root X1</b>, the older root that trust stores already contain. ISRG Root X1 itself is not sent. The HSTS header of this site: <code>strict-transport-security: max-age=31556952</code>.</p>
+      <p><b>Try it:</b> in your browser, click the icon at the left of the address bar and open the connection or certificate details to see the same fields. Open <code>https://expired.badssl.com</code> to see a warning safely.</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example: paying from café Wi-Fi</h2>
+      <table>
+        <tr><th>What happens</th><th>Lesson</th></tr>
+        <tr><td>Your phone finds the bank's IP address with DNS</td><td>29</td></tr>
+        <tr><td>It opens a TCP connection to port 443 (3-way handshake)</td><td>26</td></tr>
+        <tr><td>TLS handshake: ClientHello, ServerHello, the bank's certificate is checked (name, dates, chain), session keys agreed</td><td>32 (this one)</td></tr>
+        <tr><td>Your login and payment travel as encrypted HTTP requests</td><td>31, 32</td></tr>
+        <tr><td>The café Wi-Fi owner sees: your IP, the bank's IP, probably the bank's name (DNS, SNI), and how much data. Not your password, account number, OTP, cookies or which page you opened</td><td>32</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> call APIs with <code>https://</code> only; never ship code that skips certificate checks; automate certificate renewal; expect TLS to "end" at a load balancer or reverse proxy in many systems (underratedcoder: "TLS often ends at the reverse proxy", Lesson 41); and remember that <code>http://localhost</code> counts as a secure context for development (MDN), but a phone testing <code>http://192.168.1.5</code> does not.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"HTTPS is HTTP over TLS. The browser and server first run a TLS handshake on port 443, in which the server proves its identity with a certificate and both sides agree on session keys. After that every HTTP request and response is encrypted and integrity-protected, so nobody on the network can read or change it."</p>
+      <h3>🗣️ 30-second answer: "What is the difference between HTTP and HTTPS?"</h3>
+      <p class="say">"HTTP sends data in plain text on port 80, so anyone on the path, for example on public Wi-Fi, can read or modify it, and you can't be sure who you are talking to. HTTPS is the same HTTP inside a TLS connection on port 443. TLS gives confidentiality through encryption, integrity so tampering is detected, and authentication through a certificate signed by a trusted Certificate Authority. It costs one extra handshake, a single round trip in TLS 1.3. That's why logins, payments and APIs all use HTTPS, and browsers show 'Not secure' for HTTP."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between HTTP and HTTPS? / What is HTTPS? (11 pages, incl. Capgemini, Infosys pages)</summary>HTTP: plain text, port 80, no server identity check. HTTPS: HTTP inside TLS, port 443, encrypted + integrity-protected, server proves identity with a CA-signed certificate; costs a TLS handshake. (Section 3.)</details>
+      <details class="qa"><summary>Q2. What port does HTTPS use? (SoftwareTestingHelp Q10; in many port lists)</summary>TCP 443 by default (RFC 9110: "the reserved port for HTTP over TLS"). HTTP uses 80. HTTP/3 uses UDP 443.</details>
+      <details class="qa"><summary>Q3. What happens in a TLS handshake? (underratedcoder Q24, Masai School Q28, Bosscoder Q27)</summary>After TCP: ClientHello (versions, cipher suites, key share) → ServerHello (choices, key share) + certificate + signature proof + Finished → client verifies the certificate, sends Finished → encrypted data with symmetric session keys. TLS 1.3: 1 round trip; TLS 1.2: 2. (Section 5.)</details>
+      <details class="qa"><summary>Q4. What is SSL/TLS? What is the difference? (GUVI Q28; PrepInsta "What role does SSL play in networking?")</summary>Cryptographic protocols that secure a connection (encryption, integrity, authentication). SSL = old Netscape protocol, all versions deprecated; TLS = standardised successor; use TLS 1.2/1.3. (Section 4.)</details>
+      <details class="qa"><summary>Q5. Why is HTTPS more secure than HTTP? (GUVI FAQ Q4; GeeksforGeeks Q47 "Why Does HTTPS Use TLS Instead of Plain HTTP?")</summary>Because TLS encrypts the traffic, detects any change, and authenticates the server with a certificate. Plain HTTP can be read, changed or faked by anyone on the path. (Section 1.)</details>
+      <details class="qa"><summary>Q6. What is an SSL/TLS certificate and a Certificate Authority? What is the chain of trust? (underratedcoder company table: "TLS chain of trust")</summary>A certificate binds a domain name to a public key and is signed by a CA. Roots in the trust store sign intermediates, which sign site certificates; the browser checks each signature upward to a trusted root. (Section 7.)</details>
+      <details class="qa"><summary>Q7. Why does TLS use both asymmetric and symmetric encryption? (underratedcoder practice task)</summary>Asymmetric is slow but solves identity (certificate, signature) and safe key agreement; symmetric is fast, so the agreed session key encrypts all the data. (Section 6.)</details>
+      <details class="qa"><summary>Q8. What fails if the certificate name does not match the host? (underratedcoder Q24 follow-up)</summary>The browser stops with a warning ("Your connection is not private"): a valid certificate for another name means you may be talking to the wrong server. (Section 8.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Does the padlock mean the website is safe?</summary>No. It means the connection to that domain is encrypted and the certificate is valid for that name. Phishing sites use HTTPS too; Chrome replaced the lock with a neutral "tune" icon for this reason.</details>
+      <details class="qa"><summary>Does HTTPS hide which site you visited?</summary>Not fully. The page, path, query, headers and cookies are hidden, but IP addresses are visible and the site name usually leaks through DNS and SNI (Encrypted Client Hello can hide SNI where supported).</details>
+      <details class="qa"><summary>Is HTTPS slower than HTTP?</summary>Only at the start: one extra round trip for the TLS 1.3 handshake (two for TLS 1.2). Bulk encryption with symmetric keys is fast, and connections and sessions are reused.</details>
+      <details class="qa"><summary>Is the certificate used to encrypt the data?</summary>No. The certificate carries the public key used for authentication. The data is encrypted with symmetric session keys agreed during the handshake.</details>
+      <details class="qa"><summary>What is a self-signed certificate? Why do browsers warn?</summary>One where issuer = subject: nobody trusted vouches for it, so an attacker could make one for any name. OK for local testing only.</details>
+      <details class="qa"><summary>What is HSTS?</summary>A response header (Strict-Transport-Security) that tells the browser to use only HTTPS for that site for max-age seconds; it blocks downgrade to HTTP and click-through on certificate errors. Preload lists cover the first visit.</details>
+      <details class="qa"><summary>Which layer does TLS work at?</summary>Between TCP and HTTP. Interview/OSI answer: presentation layer (encryption); TCP/IP: application layer. HTTPS itself: application layer.</details>
+      <details class="qa"><summary>Can a company or proxy see HTTPS traffic?</summary>Only if your device trusts a root certificate the company installed, so its proxy can present its own certificates and inspect traffic ("SSL/TLS inspection", PyNet Labs). Otherwise the browser would show a certificate warning. Proxies: Lesson 38; attacks: Lesson 39.</details>
+      <details class="qa"><summary>What is mTLS?</summary>Mutual TLS: the client also presents a certificate, so both sides are authenticated. In normal HTTPS only the server is.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"HTTPS is a different protocol from HTTP." It is the <b>same HTTP</b> inside TLS.</li>
+        <li>"HTTPS uses port 80" or "8080". Default is <b>443</b>.</li>
+        <li>"We still use SSL." All SSL versions are deprecated; it is <b>TLS</b> (1.2/1.3) today, even if people say SSL.</li>
+        <li>"The padlock means the site is safe/trustworthy." It only means the connection to that name is secure.</li>
+        <li>"Asymmetric encryption encrypts all the data." Only the start; data uses <b>symmetric</b> session keys.</li>
+        <li>"The certificate contains the private key." Only the <b>public</b> key; the private key never leaves the server.</li>
+        <li>"TLS replaces TCP." TLS runs <b>on top of</b> TCP (or inside QUIC for HTTP/3).</li>
+        <li>"HTTPS hides everything, including which site I visit." IPs and usually the site name are visible.</li>
+        <li>"HTTPS protects the server from hacking." It protects data <b>in transit</b> only.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Ports:</b> HTTPS = <b>443</b> (TCP), HTTP = 80. Testbook: "HTTPS (D): Hypertext Transfer Protocol Secure uses TCP port 443."</li>
+        <li><b>Full forms:</b> SSL = <b>Secure Sockets Layer</b> (exam keys often write "Secure Socket Layer"); TLS = <b>Transport Layer Security</b>; HTTPS = HyperText Transfer Protocol Secure; PKI = Public Key Infrastructure; CSR = Certificate Signing Request (IncludeHelp MCQs).</li>
+        <li><b>"Which protocol operates beneath HTTP in HTTPS to provide encryption, authentication, and integrity?"</b> → <b>TLS/SSL</b> (Testbook Application Layer MCQ).</li>
+        <li><b>Layer of SSL: exam keys disagree.</b> UPPSC LT Grade (Computer) 2018: "In which layer of network architecture, the secured socket layer (SSL) is used?" → <b>Presentation layer</b> (options: physical, session, application, presentation). UPPCL 2019: "the full form of SSL is ___ and it provides security at the ___ layer" → <b>"Secure Socket Layer; Transport"</b> (no presentation option). DSSSB TGT 2021: the statement that is NOT a characteristic of SSL is <b>"It operates between the network and transport layer"</b>; "It operates at TCP/IP transport layer" and "It requires a server certificate" were treated as correct. <b>Strategy:</b> if "presentation" is offered among OSI layers, pick it; if the options are about TCP/IP, pick transport; never "network layer" (that is IPsec).</li>
+        <li><b>Internet (network) layer security = IPsec</b>, not SSL. ISRO CSE 2017: "Which protocol suite designed by IETF to provide security for a packet at the Internet layer?" → <b>IPSec</b> (other options: NetSec, PacketSec, SSL).</li>
+        <li><b>SSL/TLS uses both</b> symmetric and asymmetric cryptography; certificates follow <b>X.509</b>; SSL's sub-protocols: record, handshake, change cipher spec, alert (Testbook UPPCL explanation).</li>
+        <li><b>HTTPS RFC:</b> RFC 2818 ("HTTP Over TLS", 2000). TLS 1.3: RFC 8446 (2018), revised as RFC 9846 (2026).</li>
+        <li><b>Round-trip numericals (GATE style):</b> new HTTPS page, ignoring DNS and transfer time: TCP 1 RTT + TLS 1.3 1 RTT + HTTP 1 RTT = <b>3 RTT</b>; with TLS 1.2 = <b>4 RTT</b>. With RTT = 50 ms: 150 ms vs 200 ms. With TLS 1.3 0-RTT resumption, the request goes with the first TLS flight: TCP 1 + HTTP 1 = 2 RTT.</li>
+        <li><b>GATE CS:</b> we found no GATE question on SSL/TLS itself on the GATE Overflow network-security page we opened; GATE's security questions there were mostly RSA and digital signatures (Lesson 37).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://howhttps.works/" target="_blank" rel="noopener">How HTTPS Works (DNSimple comic)</a></td><td>A short illustrated comic in five chapters: "Why do we need HTTPS?", "The keys", "The handshake", "HTTPS, SSL, TLS differences", "Certificate Authorities". The friendliest first read.</td></tr>
+        <tr><td><a href="https://tls13.xargs.org/" target="_blank" rel="noopener">The Illustrated TLS 1.3 Connection</a></td><td>Every byte of a real TLS 1.3 connection, explained step by step ("a client connects to a server, negotiates a TLS 1.3 session, sends "ping", receives "pong""). For depth.</td></tr>
+        <tr><td><a href="https://badssl.com/" target="_blank" rel="noopener">badssl.com</a></td><td>Safe test sites with broken certificates: open <i>expired</i>, <i>wrong.host</i>, <i>self-signed</i> and <i>untrusted-root</i> to see real browser warnings.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/" target="_blank" rel="noopener">Cloudflare Learning: What happens in a TLS handshake?</a></td><td>Diagrams of the TLS 1.2 (RSA and Diffie-Hellman) and TLS 1.3 handshakes. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ssl/what-is-https/" target="_blank" rel="noopener">Cloudflare Learning: What is HTTPS?</a></td><td>Plain-English explainer of HTTP vs HTTPS with an example of readable vs encrypted traffic. Found by search.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=ByteByteGo+SSL+TLS+HTTPS+Explained" target="_blank" rel="noopener">YouTube search: "ByteByteGo SSL, TLS, HTTPS Explained"</a></td><td>An animated ~6-minute explainer (Dec 2022, per a mirror listing). ⚠️ <b>Search link</b>: the YouTube page itself was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+SSL+TLS+HTTP+HTTPS+Explained" target="_blank" rel="noopener">YouTube search: "PowerCert SSL, TLS, HTTP, HTTPS Explained"</a></td><td>A beginner animation of HTTP vs HTTPS and certificates (Dec 2018, per a TV-listing site). ⚠️ <b>Search link</b>: not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>HTTPS = HTTP over TLS</b>, port <b>443</b> (HTTP: 80). Same HTTP inside; TLS sits between HTTP and TCP.</li>
+        <li><b>Three guarantees:</b> confidentiality (encryption), integrity (tampering detected), authentication (certificate).</li>
+        <li><b>SSL</b> (Secure Sockets Layer) is the deprecated old name; use <b>TLS 1.2 / 1.3</b>. TLS 1.3 handshake = <b>1 round trip</b> (TLS 1.2: 2).</li>
+        <li><b>Handshake:</b> ClientHello → ServerHello + certificate + proof → verify → Finished → data encrypted with <b>symmetric session keys</b>. Asymmetric only at the start (identity + key agreement).</li>
+        <li><b>Certificate</b> = name + public key + issuer + dates + CA signature. Chain: root (trust store) → intermediate → site. Browser checks name, dates, chain, revocation. <b>Padlock ≠ honest site.</b> HSTS forces HTTPS; Let's Encrypt gives free certificates.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is HTTPS? Which port does it use, and what does TLS add to HTTP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">HTTPS is HTTP sent inside a TLS connection, on TCP port 443 by default (HTTP: 80). TLS adds confidentiality (encryption), integrity (any change is detected) and authentication (the server proves its identity with a certificate signed by a trusted CA).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does TLS use asymmetric encryption at the start but symmetric encryption for the data?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Symmetric encryption is fast but needs both sides to share one key, which cannot be sent in the open. Asymmetric (public-key) methods are much slower but let the server prove its identity (certificate + signature) and let both sides agree on a shared key safely (TLS 1.3: Diffie-Hellman key shares). So asymmetric is used once in the handshake, and the agreed symmetric session key encrypts all the data.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> On café Wi-Fi you log in to your bank over HTTPS. What can the Wi-Fi owner see, and what can't they? And what happens if they try to show you a fake bank page?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">They can see your IP, the bank's IP, usually the bank's domain name (DNS, SNI), and the amount and timing of data. They cannot see your password, the pages or URL paths, form data or cookies, and any change they make is detected. A fake page would need a valid certificate for the bank's name signed by a trusted CA; without it the browser shows a full-page certificate warning (and with HSTS, no way to click through).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give five differences between HTTP and HTTPS, and one difference between SSL and TLS.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">HTTP vs HTTPS: port 80 vs 443; plain text vs encrypted; no integrity vs tampering detected; no server identity check vs certificate from a CA; only TCP handshake vs TCP + TLS handshake; http:// vs https://; browser "Not secure" vs secure icon. SSL vs TLS: SSL is the old Netscape protocol and every version is deprecated (SSLv3 by RFC 7568); TLS is the standardised successor, and TLS 1.2/1.3 are used today.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> "The site has a padlock, so it is safe." Is this true? What does the browser actually check before showing it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Not true. The browser checks that the certificate's name matches the site, that today is within its valid dates, that it chains up to a trusted root (every signature verifies), and that it is not revoked. Then the padlock means only that the connection to that domain is encrypted and authentic. A phishing site on a look-alike name can get a valid free certificate for its own name; Google says nearly all phishing sites use HTTPS. Always read the domain.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="c">
+        <b>M1.</b> What is the default port for HTTPS?
+        <div class="opts"><button data-k="a">(a) 80</button><button data-k="b">(b) 8080</button><button data-k="c">(c) 443</button><button data-k="d">(d) 22</button></div>
+        <div class="feedback explain">Answer: <b>(c) 443</b> (TCP). 80 is plain HTTP, 22 is SSH, 8080 is just a common alternative HTTP port.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> In the TLS handshake, what does the server's certificate mainly provide to the browser?
+        <div class="opts"><button data-k="a">(a) The symmetric key used to encrypt the page</button><button data-k="b">(b) The server's public key and a CA's signature vouching for its name</button><button data-k="c">(c) The server's private key</button><button data-k="d">(d) The user's password, encrypted</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. The private key never leaves the server; the data is encrypted with session keys agreed in the handshake.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which of these TLS/SSL versions should a modern website prefer?
+        <div class="opts"><button data-k="a">(a) SSL 3.0</button><button data-k="b">(b) TLS 1.0</button><button data-k="c">(c) TLS 1.1</button><button data-k="d">(d) TLS 1.3</button></div>
+        <div class="feedback explain">Answer: <b>(d) TLS 1.3</b>. SSL 3.0 (RFC 7568), TLS 1.0 and 1.1 (RFC 8996) "MUST NOT be used"; TLS 1.2 is still allowed.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../31-http/">← Lesson 31</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../33-cookies-sessions-tokens/"><b>Lesson 33: Cookies, Sessions, Tokens →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

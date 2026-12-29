@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 29: DNS (Domain Name System) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 29</h4>
+    <a href="#why">1. Why DNS exists</a>
+    <a href="#names">2. How a domain name is built</a>
+    <a href="#servers">3. The four kinds of DNS servers</a>
+    <a href="#walk">4. The full lookup, step by step</a>
+    <a href="#recursive">5. Recursive vs iterative queries</a>
+    <a href="#cache">6. Caching and TTL</a>
+    <a href="#records">7. DNS record types</a>
+    <a href="#transport">8. Port 53: UDP and TCP</a>
+    <a href="#hosts">9. The hosts file</a>
+    <a href="#tools">10. Tools: nslookup, dig, Resolve-DnsName</a>
+    <a href="#troubleshoot">11. When DNS fails</a>
+    <a href="#secure">12. DNS privacy and security</a>
+    <a href="#example">13. Real-world example</a>
+    <a href="#interview">14. Interview preparation</a>
+    <a href="#gate">15. GATE / Govt corner</a>
+    <a href="#watch">16. Watch more</a>
+    <a href="#revision">17. Quick revision</a>
+    <a href="#practice">18. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 29: DNS (Domain Name System)</h1>
+      <p class="oneliner">In one line: <b>DNS</b> is the Internet's <b>distributed naming system</b>: it turns names people can remember (<code>example.com</code>) into the <b>IP addresses</b> computers need, by asking a <b>tree of servers</b> (root → top-level domain → the domain's own authoritative servers) and <b>caching</b> every answer for a set time (the <b>TTL</b>). It is an application layer protocol on <b>port 53</b>, mostly over <b>UDP</b>.</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 put DNS in the common-ports table (53). Lesson 9 showed that every device is reached by its IP address. Lesson 12 named the A and AAAA records. Lesson 24's debugging ladder showed that "ping by IP works but by name fails" means DNS. Lesson 27 explained why DNS prefers UDP. This lesson opens <b>Module 6</b> and explains DNS itself: the name tree, the servers, the lookup walk, caching, records and troubleshooting.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (company pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Capgemini:</b> "What is DNS, and how does it resolve domain names?" (placementpreparation.io, Computer Networks sample questions)</li>
+          <li><b>Tech Mahindra:</b> "What is DNS? How does it resolve domain names?" (placementpreparation.io, Networking and Protocols)</li>
+          <li><b>Accenture:</b> "What role does a DNS server play in a network?" (placementpreparation.io, "sample questions that have been asked in Accenture Interviews")</li>
+          <li><b>IBM:</b> "How does a DNS server work and what role does it play in networking?" (placementpreparation.io; the page says networking is "less frequent in IBM ASE interviews compared to OOP and DBMS")</li>
+          <li><b>TCS:</b> "What is DNS?" (PrepInsta, TCS section Q9). FACE Prep says TCS CN questions cover "common protocols such as HTTP, FTP, and DNS".</li>
+          <li><b>TCS, Infosys, Wipro, Cognizant, Capgemini, Accenture:</b> underratedcoder's practice task for these "mass service recruiters" is "explain why DNS uses UDP".</li>
+        </ul>
+        <p style="margin:6px 0 0">General lists asking "What is DNS?" in some wording: GUVI Q8 · underratedcoder Q4 · Tecmint Q3 · Simplilearn Q3 · SoftwareTestingHelp Q13, Q48 · Unstop Q10 · Guru99 Q62 · Edureka Q31 · PrepInsta Q8 · PyNet Labs Q9 · Masai School Q22 · Adaface. Govt: the IBPS SO IT syllabus lists DNS under Computer Networks (Oliveboard, Bankersadda). These are third-party prep sites, not the companies themselves.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <section class="block" id="why">
+      <h2>1. Why DNS exists <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="why"></div>
+      <p class="sub"><b>The problem:</b> every server on the Internet is reached by its <b>IP address</b> (Lesson 9), a number like <code>104.20.23.154</code>. People cannot remember numbers for every site, and a site's IP can change when it moves to a new server. We want to type a <b>name</b> and let the computer find the number.</p>
+      <ul>
+        <li><b>DNS = Domain Name System.</b> A naming system that maps <b>domain names</b> (like <code>example.com</code>) to <b>IP addresses</b> and other data (mail servers, aliases, text records). Edureka's answer puts it well: "a hierarchical and decentralized system that translates domain names to the numerical IP Addresses".</li>
+        <li><b>Name resolution</b> = turning a name into an IP address. The program that does it is a <b>resolver</b>.</li>
+        <li>DNS works at the <b>application layer</b> (Lessons 6 and 7), like HTTP, and uses <b>port 53</b> (Lesson 5).</li>
+        <li><b>Why not one big list?</b> Before DNS, all host names were in one central file, <code>HOSTS.TXT</code>, that every host downloaded. RFC 1034 explains that this did not scale: the network load grew with the square of the number of hosts, and organisations had to wait for the central office to make any change. DNS replaced it with a <b>distributed</b> tree (section 2).</li>
+      </ul>
+      <div class="explain"><p><b>The phonebook analogy, used carefully:</b> Cloudflare calls DNS "the phonebook of the Internet": you look up a name, you get a number. Good start. But DNS is <b>not one book</b>: no single server has all names. The data is split across many servers in a tree, each answer is <b>cached</b> for a while, and DNS holds more than phone numbers (mail servers, aliases, text). Say "phonebook" and then add "but distributed and cached".</p></div>
+      <div class="mistake"><p><b>⚠️ DNS is the Domain Name <i>System</i>,</b> not "Domain Name Server". A <b>name server</b> (DNS server) is one server inside the system. Some prep answers mix these up.</p></div>
+    </section>
+
+    <section class="block" id="names">
+      <h2>2. How a domain name is built <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="names"></div>
+      <pre>
+                      .  (root)                     ← the top: an empty label, written as a dot
+          ┌───────────┼───────────┐
+         com         org          in                ← top-level domains (TLDs)
+       ┌──┴──┐        │           │
+    google  example  wikipedia   gov                ← second-level domains (registered names)
+    ┌──┴──┐           │           │
+   www   mail         en        india               ← subdomains
+
+   Read right to left:   mail . google . com .
+                         label  label   TLD  root   = a fully qualified domain name (FQDN)</pre>
+      <table>
+        <tr><th>Part</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td><b>Label</b></td><td>Each part between dots. Up to 63 characters (octets) 🎯</td><td><code>mail</code>, <code>google</code>, <code>com</code></td></tr>
+        <tr><td><b>Root</b></td><td>Top of the tree. Its label is empty, so it shows as the final dot (usually hidden)</td><td><code>.</code></td></tr>
+        <tr><td><b>Top-level domain (TLD)</b></td><td>Right under the root. <b>Generic</b> TLDs (gTLDs) and two-letter <b>country-code</b> TLDs (ccTLDs). IANA lists <code>.com</code> as generic, run by VeriSign, and <code>.in</code> as India's country code, managed by NIXI. <code>.arpa</code> is special: it holds the reverse-lookup tree (section 7).</td><td><code>.com</code>, <code>.org</code>, <code>.in</code>, <code>.uk</code></td></tr>
+        <tr><td><b>Second-level domain</b></td><td>The name an organisation registers (rents) from a <b>registrar</b> under a TLD</td><td><code>google.com</code>, <code>wikipedia.org</code></td></tr>
+        <tr><td><b>Subdomain</b></td><td>Any name the owner creates below its domain, with no need to ask anyone</td><td><code>mail.google.com</code>, <code>en.wikipedia.org</code></td></tr>
+        <tr><td><b>FQDN</b> (fully qualified domain name)</td><td>The complete name down from the root. RFC 1034 calls a name ending in a dot "absolute"</td><td><code>www.google.com.</code></td></tr>
+      </table>
+      <ul>
+        <li><b>Why a tree? (GeeksforGeeks Q44: "Why Is DNS Hierarchical Instead of Centralized?")</b> Each level only needs to know the level below it: the root knows who runs each TLD; <code>.com</code>'s servers know who runs each <code>.com</code> name; Google's servers know Google's names. So the work and the control are <b>shared</b>, each organisation manages its own names, there is <b>no single point of failure</b>, and it <b>scales</b> to the whole Internet.</li>
+        <li>Names are <b>not case-sensitive</b>: <code>Example.COM</code> = <code>example.com</code> (RFC 1034).</li>
+        <li><b>Domain name vs URL:</b> in <code>https://www.example.com/login</code>, only <code>www.example.com</code> is the domain (host) name that DNS resolves. <code>https://</code> and <code>/login</code> are for HTTP (Lesson 31).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="servers">
+      <h2>3. The four kinds of DNS servers <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">"DNS server" is used for very different jobs. RFC 9499 warns that the terms "DNS server" and "name server" "require context". Accenture and IBM pages ask exactly this: what role does a DNS server play?</p>
+      <table>
+        <tr><th>Server</th><th>Its job</th><th>Real examples</th></tr>
+        <tr><td><b>Stub resolver</b> (on your device)</td><td>The small DNS client built into the operating system. It cannot walk the tree itself; it sends your question to a recursive resolver and waits for the final answer. It also keeps the OS cache.</td><td>Windows <b>DNS Client service</b>; the resolver in Linux, Android, iOS</td></tr>
+        <tr><td><b>Recursive resolver</b> (also: recursive DNS server; textbooks: <b>local DNS server</b>)</td><td>Takes your question and does the whole lookup for you: asks root, TLD and authoritative servers, <b>caches</b> the answers, returns the final answer. Your network usually tells your device which one to use (often via DHCP, Lesson 30). Many home routers just <b>forward</b> your queries to the ISP's resolver.</td><td>Your ISP's resolver · Google Public DNS <code>8.8.8.8</code>, <code>8.8.4.4</code> · Cloudflare <code>1.1.1.1</code>, <code>1.0.0.1</code></td></tr>
+        <tr><td><b>Root servers</b></td><td>Serve the root zone. They don't know final answers; they <b>refer</b> resolvers to the right TLD servers. Authoritative only, no recursion.</td><td>13 identities <code>a.root-servers.net</code> … <code>m.root-servers.net</code>, run by 12 organisations</td></tr>
+        <tr><td><b>TLD servers</b></td><td>Serve one top-level domain. They refer resolvers to each domain's own name servers (they hold the domain's <b>NS</b> records).</td><td><code>a.gtld-servers.net</code> … for <code>.com</code> (VeriSign); the <code>.in</code> servers (registry: NIXI)</td></tr>
+        <tr><td><b>Authoritative name servers</b></td><td>Hold the domain's actual records (its <b>zone</b>) and give the <b>final answer</b> from their own data, without asking anyone (RFC 9499). Every zone must be on <b>at least two</b> servers (RFC 1034): a <b>primary</b> and <b>secondaries</b>.</td><td><code>ns1.google.com</code> for google.com · <code>elliott.ns.cloudflare.com</code> for example.com</td></tr>
+      </table>
+      <ul>
+        <li><b>Root server numbers 🎯:</b> root-servers.org: "The 13 root name servers are operated by 12 independent organisations", and on 29 Dec 2026 "the root server system consists of 2060 operational instances". So "13" means 13 <b>names</b> (a to m), each copied in many cities with <b>anycast</b> (one address, the nearest copy answers, Lesson 12). Do not say "there are only 13 root server machines".</li>
+        <li><b>Recursive vs authoritative (underratedcoder Q4 follow-up):</b> the recursive resolver works <b>for the user</b> and is at the <b>start</b> of a lookup; the authoritative server works <b>for the domain owner</b> and is at the <b>end</b>. One owns no data and caches; the other owns the data.</li>
+        <li><b>Forwarder 🟢</b> (Unstop Q71, EDUCBA Q3): a DNS server that sends queries it cannot answer to another chosen resolver instead of walking the tree itself (common in home routers and offices).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="walk">
+      <h2>4. The full lookup, step by step <span class="pill must">🔴 Most asked: "How does DNS work?"</span></h2>
+      <div data-scene="walk"></div>
+      <p class="sub">When nothing is cached anywhere, resolving <code>example.com</code> takes these steps (Cloudflare counts "8 steps in a DNS lookup"):</p>
+      <ol>
+        <li>The browser and OS check their caches (and the hosts file, section 9). Nothing found.</li>
+        <li>The OS <b>stub resolver</b> sends a <b>recursive</b> query to the <b>recursive resolver</b>: "A record of example.com?"</li>
+        <li>The resolver has nothing cached, so it asks a <b>root server</b>.</li>
+        <li>The root replies with a <b>referral</b>: "I don't know; the <code>.com</code> servers are these."</li>
+        <li>The resolver asks a <b><code>.com</code> TLD server</b>.</li>
+        <li>The TLD server replies with another referral: "example.com's name servers are these" (its NS records).</li>
+        <li>The resolver asks the domain's <b>authoritative server</b>, which answers: <code>A 104.20.23.154</code>, TTL 300.</li>
+        <li>The resolver <b>caches</b> the answer for its TTL and returns it to your device, which caches it too. Now the browser can connect (TCP or QUIC, then HTTPS: Lessons 26, 31 and 32).</li>
+      </ol>
+      <h3>We did this walk by hand (real replies, 29 Dec 2026)</h3>
+      <p>Windows <code>Resolve-DnsName</code> with <code>-NoRecursion</code> asks one server and shows exactly what it says, so you can play the resolver yourself:</p>
+      <pre>
+PS&gt; Resolve-DnsName example.com -Server 198.41.0.4 -NoRecursion      # 198.41.0.4 = a.root-servers.net
+Name Type    TTL   Section   NameHost
+com    NS 172800 Authority l.gtld-servers.net                 ← root: "ask the .com servers" (referral)
+com    NS 172800 Authority j.gtld-servers.net
+...
+
+PS&gt; nslookup -norecurse -type=A example.com a.gtld-servers.net        # a .com TLD server
+Name:    example.com
+Served by:
+- hera.ns.cloudflare.com                                       ← TLD: "ask example.com's own servers"
+- elliott.ns.cloudflare.com
+
+PS&gt; Resolve-DnsName example.com -Server elliott.ns.cloudflare.com -NoRecursion
+Name        Type TTL Section IPAddress
+example.com    A 300  Answer 104.20.23.154                      ← authoritative: the real answer
+example.com    A 300  Answer 172.66.147.243</pre>
+      <p style="color:var(--muted)">(Some output lines are trimmed. example.com is a name reserved for documentation, RFC 2606; its addresses and name servers can change over time.)</p>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "When I type a name, the browser and OS check their caches. If it's not there, the OS asks the configured recursive resolver, like the ISP's or 8.8.8.8. If the resolver doesn't have it cached, it asks a root server, which refers it to the .com TLD servers. The TLD server refers it to the domain's authoritative name servers, and the authoritative server returns the A record with the IP. The resolver caches it for the TTL and returns it, and the browser connects to that IP. Normally all this runs over UDP port 53."</p></div>
+    </section>
+
+    <section class="block" id="recursive">
+      <h2>5. Recursive vs iterative queries <span class="pill must">🔴 Classic follow-up + GATE</span></h2>
+      <div data-scene="recursive"></div>
+      <table>
+        <tr><th></th><th>Recursive query</th><th>Iterative (non-recursive) query</th></tr>
+        <tr><td>What the asker wants</td><td>The <b>final answer</b> (or an error)</td><td>The best answer the server has <b>right now</b></td></tr>
+        <tr><td>What the server returns</td><td>RFC 1034: "either an error or the answer, but never referrals"</td><td>RFC 1034: "an error, the answer, or a referral to some other server 'closer' to the answer"</td></tr>
+        <tr><td>Who does the walking</td><td>The <b>server</b> walks for you</td><td>The <b>asker</b> follows the referrals itself</td></tr>
+        <tr><td>Load</td><td>Work and cache memory on the server</td><td>Light for the server: it only answers from its own data</td></tr>
+        <tr><td>In a real lookup</td><td>Your device → recursive resolver (the "Recursion Desired" bit is set)</td><td>Recursive resolver → root, TLD, authoritative servers</td></tr>
+      </table>
+      <ul>
+        <li><b>Referral</b> = "I don't have the final answer; ask these servers" (Microsoft: "a list of NS and A RRs for other DNS servers that are closer to the name queried").</li>
+        <li><b>Root servers never do recursion.</b> They give authoritative answers only from the root zone. RFC 2870 (section 2.5) required them to "disable recursive lookup", to "prevent undue load on the root servers and reduce the chance of their caching incorrect data". Those rules now live in ICANN's RSSAC001 (RFC 7720).</li>
+        <li>The <b>fully recursive chain</b> (root asks TLD, TLD asks authoritative) is a textbook comparison, not how the real root works. Cloudflare: a typical uncached lookup "will involve both recursive and iterative queries".</li>
+        <li><b>Recursive resolver vs recursive query:</b> the resolver is a server; the query is a request type. The resolver <b>receives</b> recursive queries and <b>sends</b> iterative ones.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="cache">
+      <h2>6. Caching and TTL <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="cache"></div>
+      <table>
+        <tr><th>Cache</th><th>Who uses it</th><th>How to see / clear it</th></tr>
+        <tr><td><b>Browser</b></td><td>That browser only. Chromium (Chrome, Edge) keeps its own host cache; Eric Lawrence's note says entries stay "at least one minute"</td><td><code>chrome://net-internals/#dns</code> → "Clear host cache"</td></tr>
+        <tr><td><b>Operating system</b> (stub resolver)</td><td>All apps on the computer. On Windows it also holds the hosts-file entries</td><td><code>ipconfig /displaydns</code> to view, <code>ipconfig /flushdns</code> to clear (Microsoft Learn)</td></tr>
+        <tr><td><b>Recursive resolver</b></td><td>Everyone using that resolver (your whole ISP, or all users of 8.8.8.8)</td><td>Only its operator can clear it</td></tr>
+      </table>
+      <ul>
+        <li><b>TTL (time to live)</b> = how many <b>seconds</b> a record may be cached. RFC 1034: "The TTL describes how long a RR can be cached before it should be discarded." The <b>domain owner</b> sets it on each record. (Not the same as the IP header's TTL, which counts router hops, Lesson 24.)</li>
+        <li>Real TTLs we saw: <code>example.com</code> A = 300 s; <code>gmail.com</code> MX ≈ 2,700 s; the root's referral for <code>.com</code> = 172,800 s (2 days). Popular, stable data can be cached for long.</li>
+        <li><b>Why caching matters:</b> repeat lookups are answered from a nearby cache without walking the tree, and resolvers also cache the TLD servers' addresses, so the root and TLD servers are asked only rarely.</li>
+        <li><b>"DNS propagation"</b> (Final Round AI Q8) is really <b>cache expiry</b>: after you change a record, people still get the old answer from caches until its TTL runs out. Nothing is pushed out.</li>
+        <li><b>Negative caching 🟡:</b> "this name does not exist" (NXDOMAIN) is cached too (RFC 2308), so a typo is not looked up again and again. That is why <code>ipconfig /flushdns</code> helps after you fix a missing record.</li>
+      </ul>
+      <table>
+        <tr><th>Long TTL (hours, a day)</th><th>Short TTL (seconds, minutes)</th></tr>
+        <tr><td>Fewer queries, faster for users, less load; survives short outages of the authoritative servers</td><td>Changes and failovers are seen quickly</td></tr>
+        <tr><td>Changes take long to be seen everywhere</td><td>More queries and load; slightly slower on average</td></tr>
+      </table>
+      <div class="explain"><p><b>Deploy tip (underratedcoder Q27, "What is DNS TTL and why does it matter during deploys?"):</b> before moving a site to a new IP, <b>lower the TTL "at least one old TTL before the change"</b>, keep the old server running until old answers expire, then raise the TTL again.</p></div>
+    </section>
+
+    <section class="block" id="records">
+      <h2>7. DNS record types <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="records"></div>
+      <p class="sub">Each piece of DNS data is a <b>resource record (RR)</b>: a name, a type, a TTL and the data. A query asks for a <b>name and a type</b>.</p>
+      <table>
+        <tr><th>Type</th><th>Holds</th><th>Real example (looked up 29 Dec 2026)</th></tr>
+        <tr><td><b>A</b></td><td>Name → <b>IPv4</b> address</td><td><code>example.com A 104.20.23.154</code></td></tr>
+        <tr><td><b>AAAA</b> ("quad-A")</td><td>Name → <b>IPv6</b> address (RFC 3596, Lesson 12)</td><td><code>example.com AAAA 2606:4700:90d5:…</code></td></tr>
+        <tr><td><b>CNAME</b></td><td><b>Alias</b>: this name is another name for the "canonical" name; look that one up</td><td><code>www.github.com CNAME github.com</code></td></tr>
+        <tr><td><b>MX</b></td><td><b>Mail server</b> for the domain, with a preference: <b>lower = tried first</b> (RFC 1035)</td><td><code>gmail.com MX 5 gmail-smtp-in.l.google.com</code> (backups alt1…alt4 at 10–40)</td></tr>
+        <tr><td><b>NS</b></td><td>The domain's <b>authoritative name servers</b> (the parent TLD holds a copy: that is the referral)</td><td><code>google.com NS ns1.google.com</code> … <code>ns4</code></td></tr>
+        <tr><td><b>TXT</b></td><td>Free <b>text</b>: email sender rules (SPF), proofs of domain ownership</td><td><code>example.com TXT "v=spf1 -all"</code></td></tr>
+        <tr><td><b>PTR</b></td><td><b>Reverse</b>: IP address → name</td><td><code>8.8.8.8.in-addr.arpa PTR dns.google</code></td></tr>
+        <tr><td><b>SOA</b> 🟢</td><td><b>Start of authority</b>, one per zone: primary server, admin mailbox, serial number, timers</td><td><code>example.com SOA elliott.ns.cloudflare.com …</code></td></tr>
+      </table>
+      <h3>Forward vs reverse lookup <span class="pill imp">🟡 Asked</span></h3>
+      <ul>
+        <li><b>Forward</b> = name → IP (A, AAAA). <b>Reverse</b> = IP → name (PTR). SoftwareTestingHelp: "Translating the names into numbers or IP addresses is called a Forward lookup", "Translating the IP address to names is called a Reverse lookup".</li>
+        <li>Reverse names live under <code>in-addr.arpa</code> with the address <b>written backwards</b>: RFC 1035's example puts <code>10.2.0.52</code> at <code>52.0.2.10.IN-ADDR.ARPA</code>. Backwards, because the tree goes from general to specific like normal names, so whole networks can be delegated. IPv6 uses <code>ip6.arpa</code> (RFC 3596).</li>
+        <li>Reverse DNS is what shows router names in <code>tracert</code> output (Lesson 24) and host names in logs.</li>
+      </ul>
+      <h3>CNAME rules people get wrong <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li>A CNAME points to a <b>name</b>, never to an IP address.</li>
+        <li>RFC 1034: "If a CNAME RR is present at a node, no other data should be present." The zone's top name (<code>example.com</code> itself) must have SOA and NS records, so it <b>cannot</b> be a CNAME. Use a CNAME for <code>www.example.com</code>, and A/AAAA records for <code>example.com</code>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="transport">
+      <h2>8. Port 53: UDP and TCP <span class="pill must">🔴 "Why does DNS use UDP?"</span></h2>
+      <div data-scene="transport"></div>
+      <ul>
+        <li>RFC 1035: "The Internet supports name server access using TCP … on server port 53 (decimal) as well as datagram access using UDP … on UDP port 53". DNS is an <b>application layer</b> protocol.</li>
+        <li><b>Why UDP for normal queries?</b> RFC 1035: datagrams "are preferred for queries due to their lower overhead and better performance". A query and its answer are small, so one datagram each is enough: <b>no handshake round trip</b>, <b>no connection state</b> on a server that answers huge numbers of clients. Reliability comes from the client: RFC 1035 says UDP queries "may be lost, and hence a retransmission strategy is required" (ask again, or ask another server). Lesson 27 compared TCP and UDP in full.</li>
+        <li><b>When TCP?</b>
+          <ol>
+            <li><b>Big answers.</b> RFC 1035: "Messages carried by UDP are restricted to 512 bytes … Longer messages are truncated and the TC bit is set in the header." The client then repeats the query over <b>TCP port 53</b>. 🎯 EDNS (RFC 6891) lets client and server agree on larger UDP sizes; TCP is still the fallback.</li>
+            <li><b>Zone transfers</b> (AXFR) from a primary to a secondary server: RFC 1034: "TCP or some other reliable protocol must be used for AXFR requests".</li>
+          </ol></li>
+        <li>RFC 7766: "Most DNS … transactions take place over UDP", and TCP support is "a REQUIRED part of a full DNS protocol implementation". So "DNS uses only UDP" is wrong.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="hosts">
+      <h2>9. The hosts file <span class="pill imp">🟡 Important</span></h2>
+      <ul>
+        <li>A plain text file of <code>IP-address  name</code> lines that your computer checks <b>before asking DNS</b>. It affects only that one computer.</li>
+        <li>Location: Windows <code>C:\Windows\System32\drivers\etc\hosts</code> · Linux and macOS <code>/etc/hosts</code>. Editing needs admin/root rights.</li>
+        <li><b>Order:</b> on Linux, the line <code>hosts: files dns</code> in <code>/etc/nsswitch.conf</code> means "files (the hosts file) first, then DNS". On Windows, the hosts entries are <b>loaded into the DNS client cache</b>, so <code>ipconfig /displaydns</code> shows them (Microsoft Learn).</li>
+        <li><b>Uses:</b> give a local project a name (<code>127.0.0.1  myapp.test</code>; <code>.test</code> is reserved for testing, RFC 2606), test a new server before changing public DNS, or block a name.</li>
+        <li><b>Risk:</b> a wrong or malicious entry silently overrides DNS for that computer: check the hosts file when one machine reaches the "wrong" server. It works like a one-computer version of the old central <code>HOSTS.TXT</code>.</li>
+      </ul>
+<pre>
+# C:\Windows\System32\drivers\etc\hosts   (example lines)
+127.0.0.1      localhost
+127.0.0.1      myapp.test          # local development name
+192.0.2.50     staging.example.com # test a new server before changing DNS (documentation address)</pre>
+    </section>
+
+    <section class="block" id="tools">
+      <h2>10. Tools: nslookup, dig, Resolve-DnsName <span class="pill must">🔴 Practical</span></h2>
+      <p class="sub">Tecmint's answer: "If I need to troubleshoot DNS on Linux, I'd typically use commands like dig, nslookup, or host". These outputs are real, from Windows on 29 Dec 2026. 192.168.76.135 is this PC's local resolver (a private address, Lesson 10).</p>
+<pre>
+C:\&gt; nslookup example.com
+Server:  UnKnown
+Address:  192.168.76.135                 ← the recursive resolver that answered
+
+Non-authoritative answer:                ← came from a resolver (cache), not the domain's own server: normal
+Name:    example.com
+Addresses:  2606:4700:90d5:72db:f2ca:56d:ef6b:ff98
+          172.66.147.243
+          104.20.23.154
+
+C:\&gt; nslookup -type=mx gmail.com 8.8.8.8    ← ask for MX records, from Google Public DNS
+Server:  dns.google
+Address:  8.8.8.8
+gmail.com   MX preference = 5, mail exchanger = gmail-smtp-in.l.google.com
+gmail.com   MX preference = 10, mail exchanger = alt1.gmail-smtp-in.l.google.com
+...
+
+C:\&gt; nslookup www.github.com 1.1.1.1
+Name:    github.com
+Address:  4.187.247.160
+Aliases:  www.github.com                 ← www.github.com is a CNAME for github.com
+
+PS&gt; Resolve-DnsName 8.8.8.8 -Type PTR      ← reverse lookup
+Name                 Type TTL  Section NameHost
+8.8.8.8.in-addr.arpa PTR  5790 Answer  dns.google
+
+C:\&gt; nslookup no-such-host-xyz.invalid
+*** UnKnown can't find no-such-host-xyz.invalid: Non-existent domain     ← NXDOMAIN</pre>
+      <table>
+        <tr><th>Task</th><th>Windows</th><th>Linux / macOS</th></tr>
+        <tr><td>Look up a name</td><td><code>nslookup example.com</code> · <code>Resolve-DnsName example.com</code></td><td><code>dig example.com</code> · <code>host example.com</code> · <code>nslookup example.com</code></td></tr>
+        <tr><td>A specific record type</td><td><code>nslookup -type=mx gmail.com</code> · <code>Resolve-DnsName gmail.com -Type MX</code></td><td><code>dig MX gmail.com</code></td></tr>
+        <tr><td>Ask a specific server</td><td><code>nslookup example.com 8.8.8.8</code></td><td><code>dig @1.1.1.1 example.com</code></td></tr>
+        <tr><td>Follow the whole tree from the root</td><td><code>Resolve-DnsName … -Server … -NoRecursion</code>, step by step (section 4)</td><td><code>dig +trace example.com</code> (the BIND manual: it follows "referrals from the root servers")</td></tr>
+        <tr><td>View / clear the OS cache</td><td><code>ipconfig /displaydns</code> · <code>ipconfig /flushdns</code></td><td>depends on the system (for example <code>resolvectl</code> on systemd)</td></tr>
+        <tr><td>Which DNS server am I using?</td><td><code>ipconfig /all</code> ("DNS Servers")</td><td><code>resolvectl status</code> or <code>/etc/resolv.conf</code></td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="troubleshoot">
+      <h2>11. When DNS fails: symptoms and checks <span class="pill must">🔴 Scenario questions</span></h2>
+      <div class="explain"><p><b>The classic clue (Tecmint Q20):</b> "If I can ping 8.8.8.8 but DNS lookups fail, the issue is with DNS rather than network connectivity." This is rung 4 of Lesson 24's debugging ladder: <code>ping 8.8.8.8</code> works, <code>ping google.com</code> says "could not find host", so no ping packet was even sent.</p></div>
+      <table>
+        <tr><th>What you see</th><th>What it means</th></tr>
+        <tr><td><code>Ping request could not find host …</code> (Lesson 24)</td><td>Name resolution failed; nothing was sent</td></tr>
+        <tr><td><code>Non-existent domain</code> / NXDOMAIN / Chrome <code>DNS_PROBE_FINISHED_NXDOMAIN</code></td><td>The lookup finished and the answer was "this name does not exist": typo, expired domain, missing record, or a bad cached negative answer</td></tr>
+        <tr><td><code>DNS request timed out</code> / no answer</td><td>The resolver could not be reached or did not reply: wrong DNS server setting, resolver down, port 53 blocked</td></tr>
+        <tr><td>Works on one computer, not another</td><td>Different caches, a hosts-file entry, a VPN, or a different resolver</td></tr>
+        <tr><td>Some people see the new site, others the old</td><td>Caches still hold the old record until its TTL ends (section 6)</td></tr>
+      </table>
+      <p><b>Checks, nearest first:</b></p>
+      <ol>
+        <li><code>ping 8.8.8.8</code>: if this fails, the problem is not DNS (go back to Lesson 24's ladder).</li>
+        <li><code>ipconfig /all</code>: which DNS server is set? Is it the one you expect?</li>
+        <li><code>nslookup name</code> and then <code>nslookup name 8.8.8.8</code>: if the public resolver works and yours doesn't, the problem is your resolver or its setting.</li>
+        <li><code>ipconfig /flushdns</code> and clear the browser's host cache: removes stale or negative entries.</li>
+        <li>Check the <b>hosts file</b>, and VPN / proxy / secure-DNS settings.</li>
+        <li>For your own domain: query its <b>authoritative</b> server directly to see the true record, and remember TTLs.</li>
+      </ol>
+      <p style="color:var(--muted)">When DNS breaks at scale, everything "goes down" even though the servers are running: in the October 2021 Facebook outage (Lesson 23), facebook.com stopped resolving because Facebook's DNS servers withdrew their BGP routes.</p>
+    </section>
+
+    <section class="block" id="secure">
+      <h2>12. DNS privacy and security <span class="pill aware">🟢 Awareness</span></h2>
+      <ul>
+        <li><b>Classic DNS is not encrypted.</b> Queries on port 53 can be read by anyone on the path (your Wi-Fi, your ISP).</li>
+        <li><b>DNS over TLS (DoT)</b>, RFC 7858: DNS inside a TLS connection on <b>TCP port 853</b>.</li>
+        <li><b>DNS over HTTPS (DoH)</b>, RFC 8484: DNS messages inside <b>HTTPS</b> (port 443), so they look like normal web traffic. Firefox turned DoH on by default for US desktop users (Mozilla), Chrome added "Secure DNS" in 2020 (Chromium blog), and Windows 11 supports it. Trade-off (Mozilla): DoH can bypass the local filtering that some homes and offices rely on.</li>
+        <li><b>DNS spoofing / cache poisoning</b>: an attacker gets a fake record into a resolver's cache, so users are sent to the wrong IP (GeeksforGeeks Q45; ISRO 2016). <b>DNSSEC</b> adds digital signatures so resolvers can check that records are genuine (RFC 4033: origin authentication and integrity; it does "not provide confidentiality"). Attacks are covered in <b>Lesson 39</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>13. Real-world example: putting your project online</h2>
+      <p>You finished a portfolio site and bought <code>myname.in</code>. What DNS work is involved?</p>
+      <table>
+        <tr><th>Step</th><th>DNS piece</th></tr>
+        <tr><td>Buy the name from a registrar</td><td>The <code>.in</code> registry (NIXI) now lists your domain and its <b>NS</b> records: which servers are authoritative for it</td></tr>
+        <tr><td>Point the domain at your server or host</td><td>An <b>A</b> record (and <b>AAAA</b> for IPv6) for <code>myname.in</code>; a <b>CNAME</b> for <code>www.myname.in</code> → your hosting provider's name</td></tr>
+        <tr><td>Use email at your domain</td><td><b>MX</b> records naming the mail provider's servers, plus <b>TXT</b> records for SPF</td></tr>
+        <tr><td>Prove to a service that you own the domain</td><td>Add the <b>TXT</b> record it gives you</td></tr>
+        <tr><td>Move to a new server later</td><td>Lower the <b>TTL</b> first, change the A record, wait for old caches to expire</td></tr>
+        <tr><td>Test before going live</td><td>A <b>hosts file</b> line on your laptop, or <code>nslookup</code> against the authoritative server</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> a service that "works by IP but not by name" is a DNS problem; a deploy that "half the users see" is TTL and caching; email that bounces while the site works is MX. Because a DNS answer can list several IP addresses (example.com returned two), DNS is also used to spread users across servers (Lesson 41 covers load balancing and CDNs).</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>14. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"DNS, the Domain Name System, is the Internet's distributed, hierarchical naming system. It translates human-readable domain names like google.com into IP addresses that computers use to connect. It's an application layer protocol that runs on port 53, mostly over UDP."</p>
+      <h3>🗣️ 30-second answer: "What is DNS, and how does it resolve a domain name?"</h3>
+      <p class="say">"DNS translates domain names into IP addresses. When I type a name, the browser and operating system first check their caches. If it's not cached, the OS sends a recursive query to the configured recursive resolver, like the ISP's or 8.8.8.8. The resolver asks a root server, which refers it to the TLD servers for .com; the TLD server refers it to the domain's authoritative name servers; and the authoritative server returns the record, say an A record with the IP. The resolver caches the answer for its TTL and returns it. Queries normally use UDP port 53, with TCP for large responses and zone transfers."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how often we found them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is DNS? Why do we need it? (on 12+ pages, incl. PrepInsta's TCS section)</summary>Domain Name System: a distributed, hierarchical system that maps domain names to IP addresses (and other data like mail servers). People remember names; computers need IPs; and a site's IP can change while its name stays. Application layer, port 53. "Phonebook of the Internet", but spread over many servers and cached. (Sections 1, 2.)</details>
+      <details class="qa"><summary>Q2. How does DNS resolve a domain name? / What happens during a DNS lookup? (Capgemini, Tech Mahindra, Unstop, Masai, Tecmint, Adaface, Final Round AI)</summary>Browser and OS caches → stub resolver sends a recursive query to the recursive resolver → resolver asks root (referral to TLD) → TLD (referral to the domain's NS) → authoritative (the answer) → resolver caches for the TTL and returns it. (Section 4.)</details>
+      <details class="qa"><summary>Q3. What role does a DNS server play? What types of DNS servers are there? (Accenture, IBM, Adaface, Final Round AI)</summary>It answers name lookups. Types: recursive resolver (does the lookup for clients, caches), root servers (refer to TLDs), TLD servers (refer to the domain's name servers), authoritative servers (hold the records, give the final answer). Plus the stub resolver on your device. (Section 3.)</details>
+      <details class="qa"><summary>Q4. What is DNS caching? What is TTL, and why does it matter? (Unstop Q58, underratedcoder Q27, Final Round AI Q5 and Q18)</summary>Answers are saved in the browser, the OS and the resolver for the record's TTL (in seconds), so repeat lookups are fast and the upper servers are not flooded. Long TTL = fewer lookups but slow changes; short TTL = fast changes, more queries. Lower the TTL before a planned IP change. (Section 6.)</details>
+      <details class="qa"><summary>Q5. Which port does DNS use? Why does DNS use UDP? (underratedcoder's task for mass recruiters; ISRO 2017; Masai)</summary>Port 53, on UDP and TCP. UDP for normal queries: small question and answer, no handshake, no connection state, the client retries if a reply is lost. TCP when the answer is too big (truncated, TC bit) and for zone transfers. (Section 8.)</details>
+      <details class="qa"><summary>Q6. Name the common DNS record types. (Masai Q23, Final Round AI Q2, Tecmint Q3)</summary>A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail server, lower preference first), NS (authoritative name servers), TXT (text: SPF, ownership proofs), PTR (reverse: IP → name), SOA (zone settings). (Section 7.)</details>
+      <details class="qa"><summary>Q7. Recursive vs iterative DNS query? (EDUCBA Q11, Adaface, GATE CSE 2022)</summary>Recursive: the server must return the final answer or an error, never a referral; it does the walking. Iterative: the server returns what it knows, the answer or a referral, and the asker follows referrals. Device → resolver is recursive; resolver → root/TLD/authoritative is iterative. (Section 5.)</details>
+      <details class="qa"><summary>Q8. Recursive resolver vs authoritative server? (underratedcoder Q4)</summary>The resolver works for the user: it finds and caches answers but owns no data, and sits at the start of a lookup. The authoritative server works for the domain owner: it holds the zone's records and gives the final answer from its own data, at the end of a lookup. (Section 3.)</details>
+      <details class="qa"><summary>Q9. Why is DNS hierarchical instead of centralized? (GeeksforGeeks Q44)</summary>One central list (the old HOSTS.TXT) did not scale and every change waited on one office. A tree splits the work: each level knows only the level below, each organisation runs its own names, there is no single point of failure, and caching keeps traffic local. (Sections 1, 2.)</details>
+      <details class="qa"><summary>Q10. Forward vs reverse DNS lookup? (SoftwareTestingHelp Q48, Final Round AI Q14)</summary>Forward: name → IP (A/AAAA). Reverse: IP → name (PTR), under in-addr.arpa with the address reversed, e.g. 8.8.8.8 → dns.google. (Section 7.)</details>
+      <details class="qa"><summary>Q11. "ping 8.8.8.8 works but ping google.com fails." What's wrong? (Tecmint Q20, Final Round AI Q19)</summary>The network works; name resolution doesn't. Check the DNS server setting (ipconfig /all), compare nslookup with your resolver and with 8.8.8.8, flush caches, check the hosts file and VPN/firewall rules for port 53. (Section 11.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>How many root servers are there?</summary>13 root server identities (a to m.root-servers.net) run by 12 organisations, but about 2,060 instances worldwide using anycast (root-servers.org, 29 Dec 2026). Not 13 machines.</details>
+      <details class="qa"><summary>Do root servers know the IP of google.com?</summary>No. They only know who runs .com (and every other TLD). They answer with a referral.</details>
+      <details class="qa"><summary>Where does my computer get its DNS server address from?</summary>Usually from the network automatically (DHCP, Lesson 30), often your router, which forwards to the ISP. You can set one by hand, e.g. 8.8.8.8 or 1.1.1.1.</details>
+      <details class="qa"><summary>Can a domain have more than one IP address?</summary>Yes. An A query can return several records (example.com returned two), and the client picks one. This is used to spread load (Lesson 41).</details>
+      <details class="qa"><summary>Can you put a CNAME on example.com itself?</summary>No. A name with a CNAME can have no other records (RFC 1034), but the zone's top name must have SOA and NS records. Use A/AAAA there and a CNAME for www.</details>
+      <details class="qa"><summary>What is the difference between DNS and DHCP? DNS and ARP?</summary>DNS: name → IP. DHCP: gives a device its IP address, gateway and DNS server (Lesson 30). ARP: IP → MAC on the local network (Lesson 13).</details>
+      <details class="qa"><summary>What does "Non-authoritative answer" mean in nslookup?</summary>The answer came from a recursive resolver (often from its cache), not directly from the domain's authoritative server. Normal.</details>
+      <details class="qa"><summary>What is DNS over HTTPS?</summary>DNS queries sent inside HTTPS (RFC 8484) so others on the network can't read or change them. DoT does the same over TLS on port 853. (Section 12.)</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"DNS = Domain Name <b>Server</b>." It is the Domain Name <b>System</b>; a name server is one part of it.</li>
+        <li>"DNS uses only UDP." It uses <b>both</b> on port 53: UDP for most queries, TCP for large answers and zone transfers.</li>
+        <li>"There are 13 root servers." There are 13 root server <b>identities</b> with about 2,060 anycast instances.</li>
+        <li>"The root server gives the IP address." The root only <b>refers</b> to the TLD servers; the <b>authoritative</b> server gives the answer.</li>
+        <li>Mixing up <b>recursive resolver</b> (a server) and <b>recursive query</b> (a request type), or saying root servers resolve recursively.</li>
+        <li>"DNS maps IP to MAC." That is <b>ARP</b>. DNS maps names to IPs.</li>
+        <li>Thinking the DNS TTL counts hops. DNS TTL is <b>seconds</b> of caching; the IP TTL counts hops.</li>
+        <li>"Changing a DNS record works instantly everywhere." Old answers live in caches until the TTL ends.</li>
+        <li>"A CNAME points to an IP." It points to another <b>name</b>.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>15. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>Facts</b>: DNS = application layer; port <b>53</b>; UDP for queries, TCP for zone transfers and truncated (large) responses; classic UDP message limit <b>512 bytes</b> (RFC 1035; EDNS, RFC 6891, allows larger).</li>
+        <li><b>Size limits</b> (RFC 1035 section 2.3.4): label ≤ <b>63</b> octets; full name ≤ <b>255</b> octets; TTL = 32-bit seconds (RFC 2181: 0 to 2<sup>31</sup> − 1).</li>
+        <li><b>Record type numbers</b> (RFC 1035, RFC 3596): A = 1, NS = 2, CNAME = 5, SOA = 6, PTR = 12, MX = 15, TXT = 16, AAAA = 28.</li>
+        <li><b>Reverse lookup name</b>: 203.0.113.25 → <code>25.113.0.203.in-addr.arpa</code> (IPv6: <code>ip6.arpa</code>).</li>
+        <li><b>GATE CSE 2022 (Q25)</b>: resolving <code>www.gate.org.in</code> by a resolver, iterative, nothing cached → number of query-response pairs = <b>4</b>: root, <code>.in</code>, <code>org.in</code>, <code>gate.org.in</code> (one per level; the host→resolver pair is not counted). GATE Overflow's key is 4; some commenters argued 5 by also counting the host's pair, so read the wording carefully.</li>
+        <li><b>GATE CSE 2007</b>: "Which one of the following uses UDP as the transport protocol? HTTP / Telnet / <b>DNS</b> / SMTP". <b>GATE CSE 2013</b>: real-time multimedia, file transfer, DNS, e-mail → UDP, TCP, <b>UDP</b>, TCP (Lesson 27).</li>
+        <li><b>ISRO 2017</b>: DNS uses UDP because "DNS requests are generally very small and fit well within UDP segments". <b>ISRO 2016</b>: a DNS server accepting false data from a non-authoritative source = <b>DNS spoofing</b>. <b>ISRO 2015</b>: "The DNS maps the IP address to" → "a hierarchy of domain names" (reverse lookup).</li>
+        <li><b>Testbook-style MCQs</b>: "translation between host names and IP addresses" → DNS; "NOT used to resolve one form of address to another" → DHCP; "NOT an application layer protocol" → TCP; "a domain name that has at least one IP address associated" → host name; ".org" = non-profit domain.</li>
+        <li><b>Sequence MCQ</b> (Testbook): a freshly restarted host opening a web page sends <b>DNS query → TCP SYN → HTTP GET</b>, in that order (the full walk is Lesson 36).</li>
+        <li><b>IBPS SO (IT)</b>: the syllabus lists "DNS" under Computer Networks (Oliveboard; Bankersadda lists "HTTP, DNS, DHCP").</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>16. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/dns_query.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: DNS, Iterative vs Recursive Query</a></td><td>From the textbook's site: pick "iterative" or "recursive" and the diagram shows the numbered messages for each. Exactly the comparison of section 5. (The site is sometimes slow.)</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/dns/what-is-dns/" target="_blank" rel="noopener">Cloudflare Learning: What is DNS?</a></td><td>The "8 steps in a DNS lookup" with diagrams, resolver vs root vs TLD vs authoritative, and caching. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/dns/dns-server-types/" target="_blank" rel="noopener">Cloudflare Learning: DNS server types</a></td><td>The four server types side by side. Found by search.</td></tr>
+        <tr><td><a href="https://dnsimple.com/comics" target="_blank" rel="noopener">DNSimple: "How DNS Works" comic</a></td><td>A short illustrated story of one lookup (resolver, root, TLD, name server), in several episodes. Found by search.</td></tr>
+        <tr><td><a href="https://root-servers.org/" target="_blank" rel="noopener">root-servers.org</a></td><td>A live world map of the root server instances and the 12 operators. Opened while building this lesson.</td></tr>
+        <tr><td><a href="https://www.iana.org/domains/root/db" target="_blank" rel="noopener">IANA Root Zone Database</a></td><td>Every TLD with its type (generic, country-code) and manager, e.g. <code>.in</code> → NIXI.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc1034" target="_blank" rel="noopener">RFC 1034: Domain Concepts and Facilities</a></td><td>The DNS design itself: the name tree, recursive vs non-recursive mode, caching and TTL, in plain text.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=how+DNS+works+animation+recursive+resolver+root+TLD+authoritative" target="_blank" rel="noopener">YouTube search: "how DNS works animation"</a></td><td>Many short animated walk-throughs. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>17. Quick revision</h2>
+      <ol>
+        <li><b>DNS</b> = Domain Name <b>System</b>: name → IP (and more). Application layer, <b>port 53</b>. Distributed tree, not one list (HOSTS.TXT did not scale).</li>
+        <li><b>Name tree</b>: root (.) → TLD (.com, .in) → second-level (google) → subdomain (www). Read right to left. FQDN ends with the root dot.</li>
+        <li><b>Servers</b>: stub resolver (device) → <b>recursive resolver</b> (ISP, 8.8.8.8, 1.1.1.1) → <b>root</b> (13 identities, ~2,060 instances) → <b>TLD</b> → <b>authoritative</b> (holds the records).</li>
+        <li><b>Queries</b>: device → resolver = <b>recursive</b> (final answer); resolver → others = <b>iterative</b> (referrals). Root servers never recurse. <b>Caching</b> at browser, OS, resolver for the <b>TTL</b> (seconds).</li>
+        <li><b>Records</b>: A, AAAA, CNAME (alias), MX (mail, lower first), NS, TXT, PTR (reverse, in-addr.arpa), SOA. <b>UDP</b> for normal queries, <b>TCP</b> for big (TC bit) answers and zone transfers. "ping IP works, name fails" = DNS.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>18. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is DNS? Which layer does it work at, and which port does it use?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">DNS (Domain Name System) is the Internet's distributed, hierarchical naming system that translates domain names like google.com into IP addresses (and stores other data such as mail servers). It is an application layer protocol and uses port 53: UDP for normal queries, TCP for large responses and zone transfers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Process)</b> Nothing is cached. Explain how www.example.com is resolved, naming each server involved.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The OS stub resolver sends a recursive query to the recursive resolver (ISP or 8.8.8.8). The resolver asks a root server, which refers it to the .com TLD servers. It asks a .com TLD server, which refers it to example.com's authoritative name servers (NS). It asks the authoritative server, which returns the A record (IP). The resolver caches the answer for its TTL and returns it to the client, which also caches it.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> DNS must be reliable, yet it normally uses UDP. Why? When does it use TCP?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A query and its answer are small and fit in one datagram each, so UDP avoids the TCP handshake round trip and keeps no connection state on servers that serve huge numbers of clients. Reliability comes from the client: if no reply arrives, it asks again. TCP is used when the answer is too big for UDP (the server sets the TC bit and the client retries over TCP) and for zone transfers between name servers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You changed your website's A record to a new IP. You see the new site, but your friend in another city still reaches the old server. Explain why, and how you could have avoided it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Your friend's browser, OS and recursive resolver still have the old answer cached, and will keep it until the record's TTL expires. Flushing your own cache only fixes your machine. To avoid it: lower the TTL well before the change (at least one old TTL ahead), keep the old server running until old answers expire, and raise the TTL again afterwards.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Differentiate a recursive query from an iterative query, and say which one your laptop sends to its resolver.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Recursive: the server must return the final answer or an error, never a referral, so it does the lookups itself. Iterative: the server answers from its own data with the answer or a referral, and the asker follows the referrals. Your laptop sends a recursive query to its resolver; the resolver then sends iterative queries to the root, TLD and authoritative servers. Root servers never do recursion.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which DNS record type is used to find the mail server of a domain?
+        <div class="opts"><button data-k="a">(a) A</button><button data-k="b">(b) MX</button><button data-k="c">(c) CNAME</button><button data-k="d">(d) PTR</button></div>
+        <div class="feedback explain">Answer: <b>(b) MX</b> (mail exchanger), with a preference number: lower is tried first. A = IPv4 address, CNAME = alias, PTR = reverse lookup.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> In a normal lookup, which server returns the final A record for www.example.com?
+        <div class="opts"><button data-k="a">(a) A root server</button><button data-k="b">(b) The .com TLD server</button><button data-k="c">(c) example.com's authoritative name server</button><button data-k="d">(d) The stub resolver on the laptop</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. The root and TLD servers only give referrals. The authoritative server holds the domain's records; the recursive resolver then caches and returns the answer.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> DNS normally uses which transport protocol and port for a query?
+        <div class="opts"><button data-k="a">(a) UDP port 53</button><button data-k="b">(b) TCP port 80</button><button data-k="c">(c) UDP port 67</button><button data-k="d">(d) TCP port 25</button></div>
+        <div class="feedback explain">Answer: <b>(a) UDP port 53</b>. TCP port 53 is used for large responses and zone transfers. 80 = HTTP, 67 = DHCP server, 25 = SMTP.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../28-flow-vs-congestion-control/">← Lesson 28</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../30-dhcp/"><b>Lesson 30: DHCP →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

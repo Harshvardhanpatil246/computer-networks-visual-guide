@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 28: Flow Control vs Congestion Control (TCP) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 28</h4>
+    <a href="#two">1. Two different overloads</a>
+    <a href="#congestion">2. Congestion and congestion collapse</a>
+    <a href="#flow">3. Flow control in TCP: rwnd</a>
+    <a href="#window">4. rwnd vs cwnd: min(rwnd, cwnd)</a>
+    <a href="#slowstart">5. Slow start</a>
+    <a href="#phases">6. ssthresh, congestion avoidance, AIMD</a>
+    <a href="#loss">7. Loss: 3 dup ACKs vs timeout</a>
+    <a href="#variants">8. Tahoe, Reno, CUBIC, BBR, ECN</a>
+    <a href="#comparison">9. Flow vs congestion: the table</a>
+    <a href="#real">10. See it on your computer</a>
+    <a href="#interview">11. Interview preparation</a>
+    <a href="#gate">12. GATE / Govt corner</a>
+    <a href="#watch">13. Watch more</a>
+    <a href="#revision">14. Quick revision</a>
+    <a href="#practice">15. Practice</a>
+    <a href="questions.html">📋 Question bank (63)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill gate">🎯 GATE favourite</span><span class="pill">Module 5 · Transport Layer</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 28: Flow Control vs Congestion Control (TCP)</h1>
+      <p class="oneliner">In one line: <b>flow control</b> stops a sender from overflowing the <b>receiver</b> (the receiver advertises its free buffer space, the <b>receive window, rwnd</b>), while <b>congestion control</b> stops senders from overloading the <b>network</b> (each sender keeps a <b>congestion window, cwnd</b>, and changes it with <b>slow start, congestion avoidance and AIMD</b> when it sees loss). A TCP sender may have at most <b>min(rwnd, cwnd)</b> bytes in flight.</p>
+      <p style="color:var(--muted)">Recap: Lesson 20 built the <b>sliding window</b>, showed TCP's receive window shrinking to zero, and gave a one-row preview of flow vs congestion control. Lesson 25 listed both as transport-layer services. Lesson 26 showed the <b>Window</b> field, the ECE/CWR flags, duplicate ACKs and <b>fast retransmit</b>. Lesson 27 showed that UDP has neither. This lesson finishes the story: <b>why the network needs its own control, and exactly how TCP's congestion window grows and shrinks</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 How important is this?</b> Honestly: <b>medium for company interviews, high for GATE.</b> None of the company pages we opened (placementpreparation.io pages for Capgemini, Deloitte and Cognizant GenC; heynatively's TCS guide) asks it, and the big fresher lists (GUVI, underratedcoder, Tecmint, Simplilearn, SoftwareTestingHelp, Unstop, Guru99, Edureka) only mention "flow control" or "congestion control" inside TCP vs UDP answers. The deeper lists do ask it: Masai School, GeeksforGeeks (six questions), PrepInsta's FAQ, PyNet Labs and Final Round AI. In <b>GATE CSE</b>, a cwnd question appeared in 2008, 2012, 2014, 2018, 2020, 2024 and twice in 2026, plus token-bucket numericals in 2008 and 2016. So: for interviews, learn <b>the difference (section 9)</b> and <b>the phases in words (sections 5–7)</b>; practise the <b>numericals (section 12)</b> if you take GATE.</div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is the difference between flow control and congestion control?" (Masai School Q20) · "Differentiate Between Flow Control and Congestion Control" (GeeksforGeeks Q69) · "Explain TCP congestion control, including Slow Start, Congestion Avoidance, and AIMD." (GeeksforGeeks Q14) · "Explain how congestion control works in TCP." (PrepInsta FAQ) · "Explain how does TCP try to avoid network meltdown?" (PyNet Labs Q15) · "What is the difference between the congestion window (cwnd) and the receive window (rwnd)?" (GeeksforGeeks Q13) · "Explain the concept of flow control in TCP." (Final Round AI Q21) · "Explain TCP retransmission, Retransmission Timeout (RTO), Fast Retransmit, and Fast Recovery." (GeeksforGeeks Q12) · "Compare Tahoe, Reno, New Reno, and Cubic TCP" (GeeksforGeeks Q16) · "What is Explicit Congestion Notification (ECN)?" (GeeksforGeeks Q15) · "When a switch is said to be congested?" (IndiaBIX Q18). These are third-party prep sites, not the companies themselves.</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 63 questions</a>
+    </div>
+
+    <section class="block" id="two">
+      <h2>1. Two different overloads: the receiver vs the network <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="two"></div>
+      <p class="sub"><b>Why two controls?</b> A sender can be "too fast" in two different ways, and each needs a different fix.</p>
+      <ul>
+        <li><b>Buffer</b> = a small area of memory that holds data until it can be used. A receiver keeps arriving bytes in its <b>receive buffer</b> until the app reads them (Lesson 20).</li>
+        <li><b>Queue</b> = a router's buffer for packets waiting to go out on a link. A router can only send as fast as its outgoing link allows.</li>
+        <li><b>Bottleneck link</b> = the slowest (or busiest) link on the path. It decides how fast data can really flow end to end.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Problem 1: receiver too slow</th><th>Problem 2: network too busy</th></tr>
+        <tr><td>Where data piles up</td><td>The <b>receiver's buffer</b></td><td>A <b>router's queue</b> in the middle</td></tr>
+        <tr><td>Who knows about it</td><td>The receiver itself, exactly</td><td>Nobody tells the senders; it is shared by many connections</td></tr>
+        <tr><td>TCP's fix</td><td><b>Flow control</b>: the receiver advertises its free space (rwnd)</td><td><b>Congestion control</b>: each sender guesses a safe amount (cwnd) and slows down on signs of overload</td></tr>
+      </table>
+      <div class="explain"><p><b>Everyday picture:</b> filling a bottle through a funnel from a tap. If the <b>bottle</b> is nearly full, you must slow down: that is flow control (the bottle "tells" you by how full it looks). If the <b>funnel's</b> narrow neck can't drain fast enough, water overflows the funnel even though the bottle has room: that is congestion. Lesson 20's kitchen analogy says the same: the kitchen asking the waiter to slow down is flow control; the waiter slowing down because the roads are jammed is congestion control.</p></div>
+    </section>
+
+    <section class="block" id="congestion">
+      <h2>2. What is congestion? And congestion collapse <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="collapse"></div>
+      <ul>
+        <li><b>Congestion</b> = more traffic arrives at a router or switch than its outgoing link can carry. The extra waits in the queue, so <b>delay grows</b>; when the queue is full, new packets are <b>dropped</b>. IndiaBIX's answer to "When a switch is said to be congested?": if it receives packets faster than the link can carry them for long enough, it "will eventually run out of buffer space, and some packets will have to be dropped".</li>
+        <li><b>Causes:</b> many senders sharing one link (the common case), a slow link after a fast one, sudden bursts. A placement-test MCQ asks why congestion happens at all: because routers and switches have <b>queues</b> (Testbook).</li>
+        <li><b>Symptoms an app sees:</b> higher and jumpy delay, lost packets, lower throughput.</li>
+        <li><b>Congestion collapse</b> = the network is fully busy but very little <b>useful</b> data gets through: dropped packets are resent, resends add load, more packets drop. Princeton's COS 461 slides define it as an "increase in load that results in a decrease in useful work done".</li>
+        <li><b>It really happened:</b> "In October of '86, the Internet had the first of what became a series of 'congestion collapses'", and throughput between LBL and UC Berkeley "dropped from 32 Kbps to 40 bps" (Jacobson and Karels, <i>Congestion Avoidance and Control</i>, 1988). Their fixes, including slow start, became TCP congestion control. RFC 2914: "It is these TCP congestion avoidance algorithms that prevent the congestion collapse of today's Internet."</li>
+        <li><span class="pill aware">🟢</span> <b>Bufferbloat:</b> the opposite problem. If router buffers are very large, loss-based TCP keeps them full, so delay becomes huge before any loss happens (Google's BBR paper: "loss-based congestion control keeps them full, causing bufferbloat").</li>
+      </ul>
+      <p style="color:var(--muted)">Goodput = useful data delivered per second (resent copies don't count). The graph in the scene shows the shape only; it is not measured data.</p>
+    </section>
+
+    <section class="block" id="flow">
+      <h2>3. Flow control in TCP: the receive window (rwnd) <span class="pill imp">🟡 Recap + what is new</span></h2>
+      <p class="sub">Lesson 20 already animated this (its <a href="../20-flow-control-sliding-window/#tcp">TCP receive window scene</a>): the buffer fills, rwnd shrinks to 0, the sender pauses. Here are the exact rules interviewers follow up on.</p>
+      <ul>
+        <li><b>rwnd = free space in the receive buffer</b> = buffer size − bytes received but not yet read by the app. It is carried in the 16-bit <b>Window</b> field of <b>every</b> segment the receiver sends (usually riding on an ACK: piggybacking, Lesson 20). RFC 9293 defines the field as "the number of data octets beginning with the one indicated in the acknowledgment field" that the receiver will accept.</li>
+        <li><b>The signal is explicit:</b> the receiver knows its buffer exactly and simply says the number. That is why flow control is the easy one.</li>
+        <li><b>Zero window:</b> if rwnd = 0, the sender stops sending data but keeps the connection open. It sends small <b>zero-window probes</b> now and then (RFC 9293 MUST-36: "Probing of zero (offered) windows MUST be supported"), the first one after about one retransmission timeout and then with exponentially growing gaps. When the app reads and space frees up, the receiver advertises a bigger window and sending resumes.</li>
+        <li><span class="pill aware">🟢</span> <b>Window scaling:</b> 16 bits allow at most 65,535 bytes (RFC 7323: "the largest window that can be used is 2^16 = 64 KiB"). The <b>Window Scale</b> option, sent only in the SYN segments, multiplies it by up to 2<sup>14</sup>, so windows up to about 1 GiB are possible on fast, long links.</li>
+        <li><span class="pill aware">🟢</span> <b>Silly window syndrome:</b> RFC 9293 calls it "a stable pattern of small incremental window movements resulting in extremely poor TCP performance" (tiny window updates → tiny segments). Both sides must avoid it; Nagle's algorithm helps the sender.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "In TCP, flow control is done with the receive window. The receiver puts its free buffer space in the window field of every segment, and the sender never has more unacknowledged data than that. If the window becomes zero, the sender pauses and sends small probes until space opens up."</p></div>
+    </section>
+
+    <section class="block" id="window">
+      <h2>4. rwnd vs cwnd: the sender's real limit is min(rwnd, cwnd) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="window"></div>
+      <table>
+        <tr><th></th><th>Receive window (rwnd)</th><th>Congestion window (cwnd)</th></tr>
+        <tr><td>Protects</td><td>The receiver's buffer</td><td>The network (router queues, links)</td></tr>
+        <tr><td>Decided by</td><td>The <b>receiver</b> (its free buffer space)</td><td>The <b>sender</b> (its estimate of what the network can carry)</td></tr>
+        <tr><td>Carried in the TCP header?</td><td><b>Yes</b>: the Window field</td><td><b>No</b>: it lives only in the sender's memory</td></tr>
+        <tr><td>Changes when</td><td>The app reads data (grows) or data piles up (shrinks)</td><td>ACKs arrive (grows), loss is detected (shrinks)</td></tr>
+        <tr><td>RFC 5681 calls it</td><td>"a receiver-side limit on the amount of outstanding data"</td><td>"a sender-side limit on the amount of data the sender can transmit into the network"</td></tr>
+      </table>
+      <pre>
+ RFC 5681: "The minimum of cwnd and rwnd governs data transmission."
+
+ limit             = min(rwnd, cwnd)
+ can send right now = min(rwnd, cwnd) − bytes already in flight (sent, not yet ACKed)
+
+ Example (Testbook MCQ):  buffer 20,000 B, 6,000 B unread → rwnd = 14,000
+                          cwnd = 12,000 → limit = 12,000;  in flight 3,000 → can send 9,000 more</pre>
+      <ul>
+        <li>Whichever window is smaller is in control at that moment. Fast network + slow phone app → rwnd is smaller (flow control limits). Fast phone + crowded network → cwnd is smaller (congestion control limits).</li>
+        <li><span class="pill imp">🟡</span> <b>Why windows decide speed:</b> a sender can send about one window per round trip, so throughput ≈ window ÷ RTT. A 65,535-byte window on a 100 ms path allows at most about 5.24 Mbps, however fast the link is. Lesson 40 explains bandwidth, latency and the bandwidth-delay product.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="slowstart">
+      <h2>5. Slow start: start small, double every round trip <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="slowstart"></div>
+      <p class="sub"><b>Why:</b> a new connection has no idea how much the network can take. RFC 5681: "Beginning transmission into a network with unknown conditions requires TCP to slowly probe the network to determine the available capacity."</p>
+      <ul>
+        <li><b>MSS</b> (maximum segment size, Lesson 26) = the most data bytes one segment carries. cwnd is often counted in MSS, or "segments".</li>
+        <li><b>The rule:</b> for every ACK that acknowledges new data, <b>cwnd += 1 MSS</b> (RFC 5681: "cwnd += min (N, SMSS)"). One ACK per segment means the window <b>doubles every RTT</b>: 1, 2, 4, 8, 16… This is <b>exponential</b> growth (GATE 2008 asked exactly this).</li>
+        <li><b>Why "slow"?</b> It starts with a small window instead of sending a whole receive window at once, which is what TCP did before congestion control (Princeton COS 461: "Source would start by sending entire receiver window. Led to congestion collapse!"). Once it gets going it is fast; the same slides call it "really 'fast start'".</li>
+        <li><b>Starting value:</b> textbooks and GATE start at <b>1 MSS</b>. RFC 5681 allows an initial window of 2 to 4 segments, depending on the segment size, and RFC 6928 (experimental) raised it to up to <b>10 segments</b>. A Windows 11 PC we checked uses 10 (section 10).</li>
+        <li><b>When slow start runs:</b> at the beginning of a connection, after a <b>timeout</b>, and (in some implementations 🟢, per Princeton COS 461) after the connection was idle for a while.</li>
+        <li><b>When it stops:</b> when cwnd reaches the <b>slow start threshold (ssthresh)</b>, or when a loss happens.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="phases">
+      <h2>6. ssthresh, congestion avoidance and AIMD: the sawtooth <span class="pill must">🔴 Most asked mechanism</span></h2>
+      <div data-scene="sawtooth"></div>
+      <ul>
+        <li><b>ssthresh (slow start threshold)</b> = a sender variable that picks the algorithm. RFC 5681: "The slow start algorithm is used when cwnd &lt; ssthresh, while the congestion avoidance algorithm is used when cwnd &gt; ssthresh" (either when equal). Its first value "SHOULD be set arbitrarily high"; exam questions give you one.</li>
+        <li><b>Congestion avoidance</b> = cwnd grows by about <b>1 MSS per RTT</b> (RFC 5681: "cwnd += SMSS*SMSS/cwnd" per ACK, which adds up to "roughly 1 full-sized segment per round-trip time"). Linear growth: careful probing near the network's limit.</li>
+        <li><b>On loss</b>, ssthresh drops to about <b>half</b> of what was in flight (RFC 5681: "ssthresh = max (FlightSize / 2, 2*SMSS)"), and cwnd drops: to ssthresh after 3 duplicate ACKs (Reno), to 1 MSS after a timeout (section 7).</li>
+        <li><b>AIMD = Additive Increase, Multiplicative Decrease:</b> add 1 MSS per RTT, halve on loss. Princeton COS 461: "On packet loss, divide congestion window in half", "AIMD: A necessary condition for stability of TCP". It produces the <b>sawtooth</b> and lets competing flows settle on a fair share.</li>
+      </ul>
+      <pre>
+ The scene's numbers (TCP Reno, cwnd in segments, one value per RTT; checked by script)
+
+ RTT     1  2  3  4  5 |  6  7  8  9 | 10 11 12 | 13 14 15 16 | 17 18
+ cwnd    1  2  4  8 16 | 17 18 19 20 | 10 11 12 |  1  2  4  6 |  7  8
+ phase   slow start     | cong. avoid.| cong. av.| slow start  | cong. av.
+ ssthresh 16 ...........................|10 ......| 6 ..................
+                        3 dup ACKs in RTT 9 ↑    timeout in RTT 12 ↑
+ (RTT 16: doubling 4 would give 8, but ssthresh = 6, so cwnd stops at 6)</pre>
+      <div class="explain"><p><b>The four algorithms</b> standardised in RFC 5681 are <b>slow start, congestion avoidance, fast retransmit and fast recovery</b>. RFC 9293 (the TCP standard) says a TCP endpoint "MUST implement the basic congestion control algorithms slow start, congestion avoidance" and exponential RTO backoff. "Data fragmentation" is <b>not</b> one of them (a Testbook MCQ trap).</p></div>
+    </section>
+
+    <section class="block" id="loss">
+      <h2>7. Reacting to loss: 3 duplicate ACKs vs a timeout <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="loss"></div>
+      <table>
+        <tr><th>Signal</th><th>What it tells TCP</th><th>TCP Reno does</th><th>TCP Tahoe does</th></tr>
+        <tr><td><b>3 duplicate ACKs</b></td><td>One segment is missing, but later ones still arrive: the network still delivers → <b>mild</b> congestion</td><td><b>Fast retransmit</b> the missing segment, ssthresh = cwnd/2, cwnd = ssthresh (<b>fast recovery</b>), continue in congestion avoidance</td><td>Fast retransmit, ssthresh = cwnd/2, <b>cwnd = 1</b>, slow start</td></tr>
+        <tr><td><b>Timeout</b> (RTO expires)</td><td>Nothing came back for a long time → <b>severe</b> congestion</td><td>ssthresh = cwnd/2, <b>cwnd = 1</b>, slow start</td><td>Same as Reno</td></tr>
+      </table>
+      <ul>
+        <li><b>Duplicate ACK</b> = an ACK that repeats the same acknowledgement number because a segment is missing (Lesson 26). RFC 5681: the receiver "SHOULD send an immediate duplicate ACK when an out-of-order segment arrives". TCP waits for <b>three</b> because one or two can come from mere reordering.</li>
+        <li><b>Fast retransmit</b> (RFC 5681) "uses the arrival of 3 duplicate ACKs" as a sign of loss and resends at once, without waiting for the timer.</li>
+        <li><b>Fast recovery:</b> after fast retransmit, Reno does not restart slow start. RFC 5681 explains why: duplicate ACKs show "that segments are most likely leaving the network". In detail it sets cwnd = ssthresh + 3 MSS, adds 1 MSS for each further duplicate ACK, and "deflates" cwnd back to ssthresh when new data is acknowledged. Textbooks and exams simplify this to "cwnd halves".</li>
+        <li><b>Timeout:</b> RFC 5681: cwnd "MUST be set to no more than the loss window, LW, which equals 1 full-sized segment", and slow start runs up to the new ssthresh. Princeton COS 461: on a timeout "start over with a low CWND"; on a triple duplicate ACK "react less aggressively (halve CWND)".</li>
+        <li><span class="pill imp">🟡</span> <b>Wireless caveat</b> (GeeksforGeeks Q17): classic TCP treats every loss as congestion, even a radio error on Wi-Fi, and slows down for nothing. Link-layer retransmission on Wi-Fi, SACK, ECN and algorithms like BBR that do not rely on loss reduce this problem.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="variants">
+      <h2>8. Tahoe, Reno, NewReno, CUBIC, BBR and ECN <span class="pill imp">🟡 Tahoe/Reno</span> <span class="pill aware">🟢 the rest</span></h2>
+      <table>
+        <tr><th>Algorithm</th><th>Key idea</th><th>Where you meet it</th></tr>
+        <tr><td><b>Tahoe</b> 🟡</td><td>Slow start + congestion avoidance + fast retransmit; on <b>any</b> loss, cwnd = 1 and slow start again</td><td>Textbooks and exams; Wikipedia: on 3 duplicate ACKs Tahoe drops cwnd to one segment</td></tr>
+        <tr><td><b>Reno</b> 🟡</td><td>Tahoe + <b>fast recovery</b>: on 3 duplicate ACKs, halve cwnd and stay in congestion avoidance; on timeout, cwnd = 1</td><td>The behaviour RFC 5681 standardises (the RFC does not use the name); Linux always has "reno" available (kernel docs)</td></tr>
+        <tr><td><b>NewReno</b> 🟢</td><td>Better fast recovery when several segments of one window are lost (handles "partial acknowledgments")</td><td>RFC 6582</td></tr>
+        <tr><td><b>CUBIC</b> 🟢</td><td>cwnd grows as a <b>cubic function of time</b> since the last loss: fast when far below the old maximum, flat near it. Cuts to <b>70%</b> on loss (β = 0.7), not 50%. Built for fast, long-distance links where Reno's +1 per RTT is too slow</td><td>RFC 9438 (2023): "adopted as the default TCP congestion control algorithm in the Linux, Windows, and Apple stacks". Linux default since kernel 2.6.19 (Wikipedia)</td></tr>
+        <tr><td><b>BBR</b> 🟢</td><td>"Bottleneck Bandwidth and Round-trip propagation time": <b>not loss-based</b>. It measures delivery rate and RTT, models the maximum bandwidth and minimum RTT, and paces to that</td><td>Google: it "powers TCP traffic from google.com" and "improved YouTube network throughput by 4 percent on average globally" (Google Cloud blog, 2017). In Linux since 4.9 (Wikipedia)</td></tr>
+        <tr><td><b>ECN</b> 🟢 (a helper, not an algorithm)</td><td>A router that is getting congested <b>marks</b> the packet instead of dropping it; the receiver echoes the mark with the <b>ECE</b> flag, the sender reduces cwnd and replies with <b>CWR</b> ("Congestion Window Reduced")</td><td>RFC 3168: the mark "should be treated just as a congestion loss". Both ends must support it (on the Windows PC in section 10 it shows as disabled)</td></tr>
+      </table>
+      <p style="color:var(--muted)">Sources disagree on Windows: Wikipedia's congestion-control page still names Compound TCP as the Windows default, while RFC 9438 and Microsoft's networking blog ("Windows Transport converges on two Congestion Providers: Cubic and LEDBAT", November 2018) say CUBIC is the default on updated Windows 10 and Windows Server 2019; the Windows 11 PC we checked reports "cubic". Use CUBIC for current Windows, and say "Linux, Windows and macOS use CUBIC by default" in interviews.</p>
+    </section>
+
+    <section class="block" id="comparison">
+      <h2>9. Flow control vs congestion control: the comparison table <span class="pill must">🔴 Most asked in this lesson</span></h2>
+      <table>
+        <tr><th>Point</th><th>Flow control</th><th>Congestion control</th></tr>
+        <tr><td>Protects</td><td>The <b>receiver</b> (its buffer)</td><td>The <b>network</b> (routers, links)</td></tr>
+        <tr><td>Problem it solves</td><td>Sender faster than the receiver can read</td><td>Too much total traffic from many senders on shared links</td></tr>
+        <tr><td>Scope</td><td>One sender ↔ one receiver</td><td>The whole path, shared by many connections</td></tr>
+        <tr><td>Who signals</td><td>The receiver, <b>explicitly</b> (it states its free space)</td><td>Nobody directly: the sender <b>infers</b> it from loss, delay, or ECN marks</td></tr>
+        <tr><td>TCP variable</td><td><b>rwnd</b> (receive window), in the Window field of every segment</td><td><b>cwnd</b> (congestion window), kept only in the sender</td></tr>
+        <tr><td>TCP mechanisms</td><td>Sliding window, zero-window probes, window scaling</td><td>Slow start, congestion avoidance (AIMD), fast retransmit, fast recovery; algorithms such as Reno, CUBIC, BBR</td></tr>
+        <tr><td>Layer</td><td>Data link (between neighbours, Lesson 20) and transport (TCP, end to end)</td><td>Transport (TCP at the end hosts), helped by the network layer (router queues, drops, ECN)</td></tr>
+        <tr><td>If it were missing</td><td>Receiver buffer overflows; data dropped and resent</td><td>Router queues overflow; at worst <b>congestion collapse</b></td></tr>
+        <tr><td>Together</td><td colspan="2" style="text-align:center">The sender may have at most <b>min(rwnd, cwnd)</b> unacknowledged bytes in flight</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ 30-second answer:</b> "Flow control protects the receiver; congestion control protects the network. In flow control, the receiver tells the sender how much free buffer space it has, using the receive window in every TCP segment, so a fast sender cannot overflow a slow receiver. Congestion control is about the routers in between, which are shared by many senders. Nobody tells the sender the right speed, so TCP keeps its own congestion window: it starts with slow start, doubling every round trip up to a threshold, then grows by one segment per round trip, and halves on loss. That's AIMD. The sender always sends at most the smaller of the two windows."</p></div>
+      <p style="color:var(--muted)">Sources differ on details. GeeksforGeeks' comparison says flow control is "typically used in data link layer" and congestion control "is applied in network and transport layer"; for TCP, both run at the transport layer. A Cisco-style IndiaBIX MCQ even lists "congestion avoidance" as a <i>type of flow control</i> (with buffering and windowing). In TCP they are separate mechanisms with separate windows; answer the MCQ as the question expects, but explain the TCP view in interviews.</p>
+    </section>
+
+    <section class="block" id="real">
+      <h2>10. See it on your computer, and where it matters <span class="pill imp">🟡 Practical</span></h2>
+      <p class="sub">This is real output from a Windows 11 PC (December 2026). It shows the congestion control algorithm and the initial congestion window in use.</p>
+      <pre>
+ C:\&gt; netsh int tcp show supplemental
+ TCP Supplemental Parameters
+ ----------------------------------------------
+ Minimum RTO (msec)                  : 300
+ Initial Congestion Window (MSS)     : 10        ← starts slow start at 10 segments
+ Congestion Control Provider         : cubic     ← the algorithm
+ ...
+ C:\&gt; netsh int tcp show global      (only the relevant lines)
+ Receive Window Auto-Tuning Level    : normal    ← rwnd size is tuned automatically
+ ECN Capability                      : disabled</pre>
+      <ul>
+        <li><b>Linux</b> (from the documentation; not run here): <code>ss -ti</code> prints internal TCP information for each connection, including the algorithm name ("the default congestion algorithm is "cubic"" per the ss man page), <code>cwnd:</code>, <code>ssthresh:</code> and <code>rtt:</code>. <code>sysctl net.ipv4.tcp_congestion_control</code> shows the algorithm for new connections; "reno" is always available (kernel docs).</li>
+      </ul>
+      <table>
+        <tr><th>Situation</th><th>What TCP is doing</th></tr>
+        <tr><td>A big download starts slowly, then speeds up</td><td><b>Slow start</b>: cwnd doubles each RTT from its initial window</td></tr>
+        <tr><td>Your download slows when others on the Wi-Fi start streaming</td><td><b>Congestion control</b>: the shared link is full, losses or delay cut cwnd (AIMD)</td></tr>
+        <tr><td>A server sends to a phone whose app has frozen</td><td><b>Flow control</b>: rwnd falls to 0, sender pauses and probes</td></tr>
+        <tr><td>Many small API calls each feel slow on a new connection</td><td>Each new connection starts in slow start; reusing connections (keep-alive, Lesson 31) and servers close to users (CDN, Lesson 41) help</td></tr>
+        <tr><td>A video call over UDP lowers its quality on a bad network</td><td>Not TCP: the app's own rate control does the congestion control job (Lesson 27)</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>11. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"Flow control is a mechanism that stops a fast sender from overwhelming a slow receiver. In TCP the receiver advertises its free buffer space as the receive window, and the sender never sends more than that without an acknowledgement."</p>
+      <p class="say">"Congestion control is a mechanism that stops senders from overloading the network. In TCP each sender keeps a congestion window, grows it with slow start and congestion avoidance, and cuts it when it detects loss."</p>
+      <h3>🗣️ 30-second answer: "Explain how TCP congestion control works."</h3>
+      <p class="say">"TCP keeps a congestion window at the sender, which limits how much unacknowledged data it can have in the network. A new connection starts with a small window in slow start: it adds one segment for every acknowledgement, so the window doubles every round trip. When it reaches the slow start threshold, it switches to congestion avoidance and adds just one segment per round trip. If three duplicate acknowledgements arrive, TCP Reno does a fast retransmit, halves the window and continues, which is fast recovery. If a timeout happens, it sets the threshold to half, drops the window to one segment and starts slow start again. This additive-increase, multiplicative-decrease pattern, AIMD, gives the sawtooth shape and keeps the network stable. And the sender always sends the minimum of the congestion window and the receiver's window."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many lists we found them in; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between flow control and congestion control? (Masai School Q20, GeeksforGeeks Q69 + a dedicated GeeksforGeeks article)</summary>Flow control protects the receiver; the receiver states its free buffer space (rwnd) in every segment. Congestion control protects the network; the sender guesses with cwnd and slows down on loss or delay. Sender limit = min(rwnd, cwnd). (Full table: section 9.)</details>
+      <details class="qa"><summary>Q2. Explain TCP congestion control: slow start, congestion avoidance, AIMD. (GeeksforGeeks Q14, PrepInsta FAQ, PyNet Labs Q15)</summary>Slow start: +1 MSS per ACK, cwnd doubles per RTT until ssthresh. Congestion avoidance: +1 MSS per RTT. Loss: 3 dup ACKs → halve (Reno fast recovery); timeout → ssthresh = cwnd/2, cwnd = 1, slow start. Additive increase + multiplicative decrease = AIMD → sawtooth.</details>
+      <details class="qa"><summary>Q3. cwnd vs rwnd? (GeeksforGeeks Q13)</summary>rwnd: set by the receiver from its free buffer, sent in the Window field (flow control). cwnd: kept only by the sender, its estimate of network capacity (congestion control). The sender uses min(cwnd, rwnd).</details>
+      <details class="qa"><summary>Q4. Explain flow control in TCP. (Final Round AI Q21; IndiaBIX Q64 "What is Flow Control?")</summary>The receiver advertises its free buffer space (rwnd) in the 16-bit Window field; the sender keeps unacknowledged data ≤ rwnd. Zero window → sender pauses and sends zero-window probes until space opens. It is a sliding window counted in bytes.</details>
+      <details class="qa"><summary>Q5. What are fast retransmit and fast recovery? (GeeksforGeeks Q12)</summary>Fast retransmit: after 3 duplicate ACKs, resend the missing segment at once without waiting for the timeout. Fast recovery (Reno): then set ssthresh = cwnd/2 and cwnd ≈ ssthresh and continue in congestion avoidance instead of restarting slow start, because later segments are still getting through.</details>
+      <details class="qa"><summary>Q6. Compare Tahoe, Reno, NewReno and CUBIC. (GeeksforGeeks Q16)</summary>Tahoe: any loss → cwnd = 1. Reno: adds fast recovery (3 dup ACKs → halve). NewReno: better recovery from several losses in one window. CUBIC: cubic growth over time, cuts to 70%, default in Linux, Windows and Apple stacks.</details>
+      <details class="qa"><summary>Q7. What is congestion? When is a switch said to be congested? (IndiaBIX Q18)</summary>When packets arrive faster than the outgoing link can carry them for long enough, the buffer runs out and packets are dropped. Symptoms: growing delay, loss, lower throughput.</details>
+      <details class="qa"><summary>Q8. What is ECN? (GeeksforGeeks Q15) 🟢</summary>Explicit Congestion Notification (RFC 3168): routers mark packets instead of dropping them; the receiver echoes the mark (ECE flag); the sender reduces cwnd and sets CWR. Congestion is signalled without losing data.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why is it called "slow" start if the window doubles?</summary>Because it starts from a small window instead of blasting a whole receive window at once, as TCP did before congestion control. The growth itself is exponential.</details>
+      <details class="qa"><summary>What is ssthresh and how is it set?</summary>The slow start threshold: below it, slow start; above it, congestion avoidance. It starts very high (RFC 5681) and is set to about half the data in flight on every loss.</details>
+      <details class="qa"><summary>Why does a timeout cut cwnd more than 3 duplicate ACKs?</summary>Duplicate ACKs prove later segments still arrive (mild congestion → halve). A timeout means nothing came back (severe → back to 1 segment and slow start).</details>
+      <details class="qa"><summary>Why three duplicate ACKs, not one?</summary>One or two duplicates can be caused by segments arriving out of order; three is a strong sign of a real loss.</details>
+      <details class="qa"><summary>Is cwnd sent in the TCP header?</summary>No. Only rwnd (Window field) is sent. cwnd lives only in the sender.</details>
+      <details class="qa"><summary>What happens when rwnd = 0?</summary>The sender stops sending data, keeps the connection open, and sends zero-window probes with growing gaps until the receiver advertises space.</details>
+      <details class="qa"><summary>Does UDP do congestion control?</summary>No. UDP has neither flow nor congestion control; the app (or QUIC on top of UDP) must pace itself.</details>
+      <details class="qa"><summary>What is BBR? 🟢</summary>Google's congestion control that measures bottleneck bandwidth and RTT instead of waiting for loss. Used for google.com and YouTube traffic; in Linux since 4.9.</details>
+      <details class="qa"><summary>Does TCP know if a loss is due to congestion or a bad Wi-Fi signal? (GeeksforGeeks Q17)</summary>Classic TCP does not; it treats all loss as congestion. Wi-Fi's own retransmissions, SACK, ECN and algorithms like BBR that do not rely on loss reduce the damage.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying flow control and congestion control are the same thing, or swapping them. <b>Receiver → flow; network → congestion.</b></li>
+        <li>Saying "slow start grows slowly / linearly". It grows <b>exponentially</b> (doubles per RTT). Linear (+1 per RTT) is congestion avoidance.</li>
+        <li>Saying cwnd is sent in the header or set by the receiver. It is the <b>sender's</b> private variable.</li>
+        <li>Saying "on any loss, cwnd goes to 1". True for Tahoe and for timeouts; Reno <b>halves</b> on 3 duplicate ACKs.</li>
+        <li>Saying the sender uses the <b>larger</b> of rwnd and cwnd, or their sum. It is the <b>minimum</b>.</li>
+        <li>Saying routers run TCP congestion control. TCP runs in the end hosts; routers only queue, drop or mark (ECN).</li>
+        <li>Forgetting the ssthresh cap in numericals: slow start stops <b>at</b> ssthresh, it doesn't jump over it.</li>
+        <li>Saying "AIMD" means "add and multiply". It is additive <b>increase</b>, multiplicative <b>decrease</b> (halve).</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>12. GATE / Govt exam corner <span class="pill gate">🎯 Read once (practise if taking GATE)</span></h2>
+      <p class="sub">GATE uses a simple per-RTT model. All answers below were re-checked with a small script that follows exactly these rules.</p>
+      <table>
+        <tr><th>Rule (exam model, units = MSS)</th><th>Value</th></tr>
+        <tr><td>Slow start (cwnd &lt; ssthresh)</td><td>cwnd doubles each RTT, but <b>stops at ssthresh</b> (4 → 6, not 8, if ssthresh = 6)</td></tr>
+        <tr><td>Congestion avoidance (cwnd ≥ ssthresh)</td><td>cwnd + 1 each RTT</td></tr>
+        <tr><td>Timeout</td><td>ssthresh = cwnd / 2; cwnd = 1 MSS (or the starting window the question gives); slow start</td></tr>
+        <tr><td>3 duplicate ACKs (Reno)</td><td>ssthresh = cwnd / 2; cwnd = ssthresh; congestion avoidance. (Tahoe: cwnd = 1.)</td></tr>
+        <tr><td>Window in bytes</td><td>cwnd × MSS; sender limit = min(rwnd, cwnd)</td></tr>
+      </table>
+      <ul>
+        <li><b>Read the wording:</b> "window <i>during</i> the 3rd RTT" vs "<i>after</i>"; "transmission number" vs "RTTs elapsed"; whether a starting window other than 1 MSS is given; KB = 2<sup>10</sup> bytes if the paper says so. Official keys sometimes accept a range for this reason.</li>
+        <li><b>GATE CSE 2008:</b> in slow start the congestion window "increases exponentially".</li>
+        <li><b>GATE CS 2018:</b> of four statements on slow start, only "cwnd approximately doubles every round trip time" is true (it grows by 1 MSS per ACK, not per RTT).</li>
+        <li><b>GATE CS 2012:</b> start 2 MSS, threshold 8 MSS, timeout during the 5th transmission. Windows: 2, 4, 8, 9, 10 → threshold 5, back to 2 → 2, 4, 5, 6, 7. Answer: <b>7 MSS</b> at the 10th transmission.</li>
+        <li><b>GATE CSE 2014 (Set 1):</b> cwnd 32 KB at a timeout, RTT 100 ms, MSS 2 KB. Threshold 16 KB; 2 → 4 → 8 → 16 KB (3 RTTs), then +2 KB per RTT to 32 KB (8 RTTs): 11 RTTs = <b>1100 ms</b> (key: 1100–1300).</li>
+        <li><b>GATE CSE 2020:</b> RTT 6 ms, rwnd 50 KB, ssthresh 32 KB, MSS 2 KB. 1, 2, 4, 8, 16 MSS by t = 24 ms, then +1 per 6 ms: 22 MSS at t = 60 ms = <b>44 KB</b>.</li>
+        <li><b>GATE CSE 2024 (Set 2):</b> cwnd 12 MSS, timeout → ssthresh 6; RTTs 1, 2, 3 use 1, 2, 4 → <b>4 MSS</b> during the third RTT.</li>
+        <li><b>GATE CSE 2026 (Set 1):</b> ssthresh 10,000 segments, RTT 1 ms, no loss. Round k (starting at k ms) sends 2<sup>k</sup> segments; rounds 0–9 send 1023, the round at 10 ms sends 1024–2047 → segment 2000 starts at <b>10 ≤ t &lt; 11</b>.</li>
+        <li><b>GATE CSE 2026 (Set 2):</b> MSS 2 KB, ssthresh 16 KB, rwnd 48 KB: windows 2, 4, 8, 16 KB → official key <b>4</b> rounds to reach congestion avoidance (some solvers argue 3).</li>
+        <li><b>Window limits:</b> Window field 16 bits → max <b>65,535 bytes</b> without options; Window Scale shift ≤ 14 → max 2<sup>30</sup> bytes (1 GiB). Max throughput ≈ window ÷ RTT: 65,535 B ÷ 0.1 s ≈ 5.24 Mbps.</li>
+        <li><b>Leaky bucket vs token bucket</b> (traffic shaping, taught under congestion control): a <b>leaky bucket</b> sends at a <b>constant rate</b>, so bursty input leaves evenly spaced and overflow is dropped; a <b>token bucket</b> adds tokens at rate r up to capacity C and allows <b>bursts</b> (Rutgers CS 352: "burst-tolerant version of a leaky bucket"). Max burst time with a full bucket: <b>S = C / (M − r)</b>, M = maximum output rate.</li>
+        <li><b>GATE CSE 2008 (token bucket):</b> 10 Mbps link, tokens at 2 Mbps, bucket 16 Mb full → S = 16 / (10 − 2) = <b>2 s</b>.</li>
+        <li><b>GATE CSE 2016 (Set 1):</b> bucket 1 MB, output 20 MB/s, tokens 10 MB/s, send 12 MB → burst 0.1 s sends 2 MB, remaining 10 MB at 10 MB/s = 1 s → <b>1.1 s</b> (key 1.10–1.19).</li>
+        <li><b>Classic MCQs:</b> congestion happens because routers have <b>queues</b>; "slow start" is a congestion control algorithm (not sliding window or Stop-and-Wait); congestion avoidance grows cwnd <b>additively</b>; "data fragmentation" is not a congestion control phase (Testbook).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>13. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.tkn.tu-berlin.de/teaching/rn/animations/flow/" target="_blank" rel="noopener">TU Berlin: Flow Control (interactive animation)</a></td><td>A sender and receiver, each with an app and a buffer. The receiver reports its free buffer space in every ACK. You set the file size, buffer size and propagation time and watch the sender pause and resume. This is section 3 in motion.</td></tr>
+        <tr><td><a href="https://www.tkn.tu-berlin.de/teaching/rn/animations/queue/" target="_blank" rel="noopener">TU Berlin: Queuing and Loss (interactive animation)</a></td><td>Three senders feed one queue. Set the emission rate above the transmission rate and watch the queue overflow and drop packets (drop-tail or drop-head). This is the congestion half of section 1.</td></tr>
+        <tr><td><a href="https://www-net.cs.umass.edu/kurose_ross/interactive/tcp_evolution.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive: "TCP in Action: slow start, congestion avoidance, and fast retransmit"</a></td><td>Auto-generated exercise from the textbook: you read a cwnd graph and work out which round ended in ACKs, a timeout or a triple duplicate ACK. Perfect drill for sections 6–7 and GATE.</td></tr>
+        <tr><td><a href="https://witestlab.poly.edu/blog/tcp-congestion-control-basics/" target="_blank" rel="noopener">witestlab.poly.edu blog: TCP congestion control basics</a></td><td>cwnd-versus-time plots from a real TCP Reno experiment over a 1 Mbps bottleneck, with slow start, congestion avoidance, timeouts and fast recovery marked on the graph.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc5681.html" target="_blank" rel="noopener">RFC 5681: TCP Congestion Control</a></td><td>The standard itself: short sections on slow start, congestion avoidance, fast retransmit and fast recovery, with the exact formulas quoted in this lesson.</td></tr>
+        <tr><td><a href="https://cloud.google.com/blog/products/networking/tcp-bbr-congestion-control-comes-to-gcp-your-internet-just-got-faster" target="_blank" rel="noopener">Google Cloud blog: TCP BBR congestion control comes to GCP</a></td><td>Google's own explanation of BBR, with graphs comparing it with CUBIC, and the YouTube and google.com numbers.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=TCP+congestion+control+slow+start+AIMD+animation" target="_blank" rel="noopener">YouTube search: "TCP congestion control slow start AIMD animation"</a></td><td>Many short explanations of the sawtooth. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>14. Quick revision</h2>
+      <ol>
+        <li><b>Flow control</b> protects the <b>receiver</b>: rwnd = free buffer space, sent in the Window field; rwnd = 0 → pause and probe. <b>Congestion control</b> protects the <b>network</b>: cwnd, kept by the sender, inferred from loss/delay/ECN.</li>
+        <li>Sender may have <b>min(rwnd, cwnd)</b> bytes in flight; can send now = min − in flight.</li>
+        <li><b>Slow start:</b> +1 MSS per ACK → doubles per RTT, until <b>ssthresh</b>. <b>Congestion avoidance:</b> +1 MSS per RTT. <b>AIMD</b> → sawtooth.</li>
+        <li><b>3 duplicate ACKs</b> → fast retransmit; Reno: ssthresh = cwnd/2, cwnd = ssthresh (fast recovery). <b>Timeout</b> → ssthresh = cwnd/2, cwnd = 1, slow start. Tahoe: cwnd = 1 on both.</li>
+        <li><b>Congestion collapse</b> = more load, less useful work (1986). Modern defaults: <b>CUBIC</b> (Linux, Windows, Apple); <b>BBR</b> (Google, model-based). ECN marks instead of drops.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>15. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 63 interview, cwnd drill, MCQ, GATE and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is congestion control? How is it different from flow control?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Congestion control stops senders from overloading the network (router queues and shared links). In TCP the sender keeps a congestion window (cwnd) and adjusts it with slow start, congestion avoidance and AIMD, reacting to loss. Flow control instead protects the receiver: the receiver advertises its free buffer space (rwnd) and the sender stays within it. The sender uses min(rwnd, cwnd).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Process)</b> cwnd starts at 1 segment and ssthresh = 8. Write cwnd for RTTs 1 to 6. In RTT 6, three duplicate ACKs arrive. What is cwnd in RTTs 7 and 8 with TCP Reno, and with TCP Tahoe?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">RTT 1–6: 1, 2, 4, 8, 9, 10. Three duplicate ACKs at cwnd 10 → ssthresh = 5. Reno: cwnd = 5, then +1 → RTT 7 = 5, RTT 8 = 6. Tahoe: cwnd = 1 and slow start → RTT 7 = 1, RTT 8 = 2.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Why)</b> Why does TCP cut its window much more after a timeout than after three duplicate ACKs?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Duplicate ACKs mean later segments still reach the receiver, so the network is still delivering: mild congestion, so Reno only halves cwnd (fast recovery). A timeout means nothing came back at all: the network may be badly congested, so TCP sets ssthresh to half, drops cwnd to 1 segment and restarts slow start carefully.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> A receiver's buffer is 32 KB and 20 KB is still unread. The sender's cwnd is 16 KB and 4 KB is in flight. How much more can it send now, and which control is the limit?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">rwnd = 32 − 20 = 12 KB. min(12, 16) = 12 KB. 12 − 4 in flight = 8 KB more. The receiver's window is the smaller one, so flow control is the limit.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare TCP Tahoe and TCP Reno.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Both use slow start, congestion avoidance and fast retransmit, and on a timeout both set ssthresh = cwnd/2 and cwnd = 1. Difference: on 3 duplicate ACKs, Tahoe also drops cwnd to 1 and restarts slow start, while Reno uses fast recovery: ssthresh = cwnd/2, cwnd = ssthresh, and it continues in congestion avoidance. So Reno recovers faster from a single loss.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="d">
+        <b>M1.</b> In the slow start phase of TCP congestion control, the congestion window:
+        <div class="opts"><button data-k="a">(a) does not increase</button><button data-k="b">(b) increases linearly</button><button data-k="c">(c) increases quadratically</button><button data-k="d">(d) increases exponentially</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. +1 MSS per ACK makes it double every RTT (GATE CSE 2008).</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> A receiver advertises rwnd = 6 KB and the sender's cwnd is 10 KB. The most unacknowledged data the sender may have in flight is:
+        <div class="opts"><button data-k="a">(a) 4 KB</button><button data-k="b">(b) 6 KB</button><button data-k="c">(c) 10 KB</button><button data-k="d">(d) 16 KB</button></div>
+        <div class="feedback explain">Answer: <b>(b) 6 KB</b> = min(rwnd, cwnd). The receiver is the limit here.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> A timeout occurs when cwnd = 24 MSS. The new ssthresh and cwnd are:
+        <div class="opts"><button data-k="a">(a) ssthresh 12, cwnd 12</button><button data-k="b">(b) ssthresh 12, cwnd 1</button><button data-k="c">(c) ssthresh 24, cwnd 1</button><button data-k="d">(d) ssthresh 6, cwnd 1</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Timeout: ssthresh = half of cwnd, cwnd = 1 MSS, slow start. (a) is Reno's reaction to 3 duplicate ACKs.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../27-udp-tcp-vs-udp/">← Lesson 27</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../29-dns/"><b>Lesson 29: DNS →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

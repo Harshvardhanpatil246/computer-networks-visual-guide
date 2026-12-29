@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 34: FTP, SMTP, POP3, IMAP, SSH (and Telnet) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 34</h4>
+    <a href="#ftp">1. FTP: one session, two connections</a>
+    <a href="#modes">2. Active vs passive FTP</a>
+    <a href="#anon">3. Anonymous FTP and the plain-text problem</a>
+    <a href="#secureftp">4. FTPS vs SFTP vs SCP, and TFTP</a>
+    <a href="#email">5. The journey of an email</a>
+    <a href="#popimap">6. POP3 vs IMAP in depth</a>
+    <a href="#mailports">7. Secure mail ports, STARTTLS, MIME</a>
+    <a href="#ssh">8. SSH: secure remote login</a>
+    <a href="#keys">9. Key-based SSH login</a>
+    <a href="#telnet">10. SSH vs Telnet</a>
+    <a href="#choose">11. Which protocol for which job?</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 34: FTP, SMTP, POP3, IMAP, SSH (and Telnet)</h1>
+      <p class="oneliner">In one line: these are the classic <b>application layer</b> protocols, all running over <b>TCP</b>. <b>FTP</b> copies files using <b>two connections</b> (control on 21, data on 20); <b>SMTP</b> <b>pushes</b> email from your app to your server (587) and between servers (25); <b>POP3</b> (110) and <b>IMAP</b> (143) <b>pull</b> email from your mailbox (POP3 downloads it, IMAP keeps it on the server and syncs); and <b>SSH</b> (22) gives an <b>encrypted</b> remote login, replacing <b>Telnet</b> (23), which sends everything in plain text.</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 gave the ports table, the first look at "SMTP sends, POP3 and IMAP receive", and a two-row SSH vs Telnet table. Lesson 14 showed that NAT drops connections that start outside. Lesson 15 explained ports, and Lesson 26 showed how a TCP connection opens. This lesson goes <b>deeper</b>: why FTP needs two connections and why "passive mode" exists, the full hop-by-hop journey of an email, POP3 vs IMAP in detail, the secure versions and their ports, and what SSH really protects (including key-based login).</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Email:</b> "What are SMTP, POP3, and IMAP?" (Tecmint Q13) · "What is SMTP?" (GUVI Q15, Guru99 Q80) · "What is the SMTP protocol?" (lets-code Q7) · "Why Do We Need the POP3 Protocol for E-mail?" (GeeksforGeeks Q63) · "What is POP3, and how does it differ from IMAP and SMTP?" (computernetworkingnotes Q15)</li>
+          <li><b>FTP:</b> "What is FTP?" (GUVI Q13) · "What is the FTP protocol?" (lets-code Q6) · "What is anonymous FTP?" (Simplilearn advanced Q2, Guru99 Q8; Edureka Q11 "What do you mean by anonymous FTP?") · "What is the difference between TFTP and FTP application layer protocols?" (IndiaBIX Q103; computernetworkingnotes Q16) · "What protocol can be applied when you want to transfer files between different platforms, such as UNIX systems and Windows servers?" (Guru99 Q51)</li>
+          <li><b>SSH / Telnet:</b> "What is SSH, and why is it preferred over Telnet?" (PyNet Labs Q34) · "What port does SSH use?" (Tecmint ports guide) · "Name well-known ports." (Masai School Q19: "SSH 22, FTP 21, SMTP 25 and Telnet 23")</li>
+          <li><b>TCS:</b> FACE Prep's TCS NQT page lists "common protocols such as HTTP, FTP, and DNS" as a CN topic. No company page we opened asked SMTP, POP3, IMAP or SSH directly.</li>
+          <li><b>Govt (IBPS SO IT Officer Mains, memory-based papers published by Adda247):</b> 2022 paper Q45 "Which transport layer protocol is used by SMTP?" · 2023 paper Q10 "Which TCP port is traditionally assigned as the standard default port for unencrypted SMTP communication between mail servers?" · 2024 paper Q28 (FTP transfer modes) and Q32 (a feature of IMAP) · 2025 paper Q55 "In email communication, how are SMTP and POP3 different from each other?"</li>
+          <li><b>GATE CS:</b> 2011 (protocol for each email activity), 2015 Set 1 (which pair can use multiple TCP connections: HTTP, FTP), 2016 Set 1 (stateful application protocols: FTP, POP3), 2019 ("protocol pairs … to send and retrieve e-mails").</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites and student-recalled papers, not official company or IBPS material.</p></div>
+      <div class="mistake" style="margin-top:10px"><p><b>🧭 Honest importance check:</b> in placement interviews these protocols come up mainly as <b>definitions, port numbers and three comparisons</b>: SMTP vs POP3 vs IMAP, SSH vs Telnet, and FTP vs SFTP vs FTPS. Deep FTP details (modes, reply codes) are rare in interviews but <b>common in govt and GATE MCQs</b>: an email or FTP question appeared in each of the four IBPS SO IT Mains papers we checked. So: understand the ideas, learn the ports and full forms by heart, and do not memorise commands.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="ftp">
+      <h2>1. FTP: one session, two TCP connections <span class="pill imp">🟡 Important</span> <span class="pill must">🔴 ports for MCQs</span></h2>
+      <div data-scene="ftp"></div>
+      <p class="sub"><b>Why does it exist?</b> Developers and companies constantly copy files between computers: uploading a website to a hosting server, sending a big report to a partner, moving files between a Windows PC and a Linux server. They need one standard way to log in, list folders, upload and download, that works on any operating system. That standard is <b>FTP</b>. Guru99 (Q51) asks exactly this: for transfers between UNIX and Windows, "Use FTP", because "FTP is platform-independent".</p>
+      <ul>
+        <li><b>FTP = File Transfer Protocol.</b> An <b>application layer</b>, <b>client-server</b> protocol that runs over <b>TCP</b> (RFC 959).</li>
+        <li><b>Two connections</b> (Testbook MCQ: FTP "establishes ___ connections between hosts" → two):
+          <ul>
+            <li><b>Control connection</b> to server <b>port 21</b>: carries commands and replies as short text lines. It <b>stays open for the whole session</b>.</li>
+            <li><b>Data connection</b>: carries the actual file or folder listing. A <b>new one is opened for each file or listing</b> and closed after it (Kurose &amp; Ross: "a new data connection is created for each file transferred within a session"). In <b>active mode</b> the server uses <b>port 20</b> for it (RFC 959 calls it the server's default data port, "L-1"; modes are in section 2).</li>
+          </ul></li>
+        <li><b>Out-of-band:</b> because commands travel on a separate connection, textbooks say "FTP is said to send its control information out-of-band". HTTP (Lesson 31) sends headers and data on the same connection: "in-band".</li>
+        <li><b>Stateful:</b> "Throughout a session, the FTP server must maintain state about the user" (who you are, your current folder), unlike HTTP, which is stateless (Kurose &amp; Ross). GATE CS 2016 asked exactly this.</li>
+      </ul>
+      <pre>
+ A real-style FTP session (reply texts from RFC 959)
+ Client → server, on the control connection        Server → client
+ USER priya                                         331 User name okay, need password.
+ PASS ********                                      230 User logged in, proceed.
+ LIST            → data connection 1 opens          150 File status okay; about to open data connection.
+                   (folder listing arrives on the data connection, which then closes)
+                                                    226 Closing data connection.
+ RETR report.pdf → data connection 2 opens          150 …  (file arrives)  … 226 Closing data connection.
+ QUIT                                               221 Service closing control connection.</pre>
+      <table>
+        <tr><th>Command</th><th>Meaning</th><th>Reply code</th><th>Meaning (RFC 959)</th></tr>
+        <tr><td><code>USER</code>, <code>PASS</code></td><td>log in (sent as plain text!)</td><td>220</td><td>Service ready for new user</td></tr>
+        <tr><td><code>LIST</code></td><td>list a folder</td><td>230</td><td>User logged in, proceed</td></tr>
+        <tr><td><code>RETR</code></td><td>download (retrieve) a file</td><td>331</td><td>User name okay, need password</td></tr>
+        <tr><td><code>STOR</code></td><td>upload (store) a file</td><td>150</td><td>about to open data connection</td></tr>
+        <tr><td><code>PORT</code> / <code>PASV</code></td><td>choose active / passive mode (section 2)</td><td>226</td><td>Closing data connection (transfer done)</td></tr>
+        <tr><td><code>QUIT</code></td><td>end the session</td><td>425</td><td>Can't open data connection</td></tr>
+      </table>
+      <p style="color:var(--muted)">🎯 Reply codes and commands are for govt MCQs only (a UPPCL 2016 paper on Testbook asked which code means "user log-in is OK": 230). In interviews, "two connections, ports 21 and 20, control vs data" is enough.</p>
+    </section>
+
+    <section class="block" id="modes">
+      <h2>2. Active vs passive FTP: who opens the data connection? <span class="pill imp">🟡 Good follow-up</span></h2>
+      <div data-scene="modes"></div>
+      <p class="sub"><b>The problem:</b> in FTP's original design, the <b>server</b> opens the data connection back to the client. But most laptops sit behind a home or office router that does NAT and has a firewall, and Lesson 14 showed that such routers drop connections that start from outside. RFC 1579 puts it plainly: with the default method, "the data channel requests appear as incoming calls to unknown ports", and firewalls "cannot permit incoming calls to random port numbers".</p>
+      <table>
+        <tr><th></th><th>Active mode (PORT)</th><th>Passive mode (PASV)</th></tr>
+        <tr><td>Who opens the data connection?</td><td>The <b>server</b>, from its port 20, to the client</td><td>The <b>client</b>, to a port the server picks</td></tr>
+        <tr><td>What the client sends</td><td><code>PORT h1,h2,h3,h4,p1,p2</code>: "connect to my IP, on this port"</td><td><code>PASV</code>: "you listen, I will connect"</td></tr>
+        <tr><td>What the server replies</td><td><code>200</code> (OK), then it connects</td><td><code>227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)</code></td></tr>
+        <tr><td>Server ports used</td><td>21 (control) + <b>20</b> (data)</td><td>21 (control) + a <b>random high port</b> (data)</td></tr>
+        <tr><td>Client behind NAT / firewall?</td><td>❌ Often fails: the incoming connection is dropped, and the PORT command may carry a private IP</td><td>✅ Works: both connections are outgoing from the client</td></tr>
+        <tr><td>What the server's firewall needs</td><td>Allow 21 in, 20 out</td><td>Allow 21 and a <b>range of passive ports</b> in (for example vsftpd's <code>pasv_min_port</code> / <code>pasv_max_port</code>)</td></tr>
+      </table>
+      <ul>
+        <li><b>Port arithmetic 🎯:</b> the last two numbers form the port: <b>p1 × 256 + p2</b>. <code>PORT 192,168,1,10,195,80</code> means IP 192.168.1.10, port 195 × 256 + 80 = <b>50000</b>. <code>227 … (203,0,113,10,199,56)</code> means port 199 × 256 + 56 = <b>51000</b>.</li>
+        <li><b>Why passive works:</b> RFC 1579: with PASV "the data channel will be an outgoing call through the firewall", and it asked vendors to make clients "use PASV instead of PORT". FileZilla's documentation says it uses passive mode by default (found by search).</li>
+        <li><b>NAT helpers 🟢:</b> some routers run an FTP "application level gateway" that reads and rewrites the address inside PORT and PASV messages (RFC 3022: "FTP is the most popular ALG resident on NAT devices"). This only works for unencrypted FTP, since the router must read the commands.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "In active mode the client tells the server its IP and port with the PORT command, and the server connects back from port 20. In passive mode the client sends PASV, the server replies with a port, and the client opens the data connection itself. Passive mode is used today because firewalls and NAT block the server's incoming connection in active mode. Port 21 is used in both modes."</p></div>
+      <p style="color:var(--muted)">Sources disagree on "which mode is the default". The original RFC 959 behaviour is active (server connects back); RFC 1579 (1994) recommended passive for clients, and popular clients now use passive by default. Say both if asked.</p>
+    </section>
+
+    <section class="block" id="anon">
+      <h2>3. Anonymous FTP, and FTP's plain-text problem <span class="pill imp">🟡 Asked in 3 lists</span></h2>
+      <ul>
+        <li><b>Anonymous FTP</b> = a public FTP server where you log in with the user name <b>"anonymous"</b> instead of your own account. RFC 1635: it is "a means by which archive sites allow general access to their archives of information". Edureka (Q11): "a way of allowing a user to access data that is public"; Simplilearn: users "don't have to identify themselves to the server".</li>
+        <li><b>Password:</b> by tradition any text is accepted; it is common to give your email address "as a courtesy" (RFC 1635).</li>
+        <li><b>Usually read-only:</b> anonymous users "can only retrieve files from such a site", not upload (RFC 1635). Tecmint's vsftpd questions add: "By default, anonymous users cannot upload files for security reasons", and <code>anonymous_enable=NO</code> turns anonymous login off.</li>
+        <li><b>Used for:</b> distributing public files (software, documents) to many people without creating an account for each.</li>
+      </ul>
+      <h3>The plain-text problem 🔴</h3>
+      <p>FTP was not designed for security. GUVI (Q13): it transmits "credentials in plaintext". Your <code>USER</code> and <code>PASS</code> commands, and every file, cross the network unencrypted, so anyone on the same Wi-Fi with a packet-capture tool can read them. Section 10's animation shows this for Telnet; plain FTP behaves the same. That is why FTP is replaced by <b>SFTP</b> or <b>FTPS</b> (next section) for anything private.</p>
+      <div class="mistake"><p><b>⚠️ IndiaBIX Q103 says FTP "uses the services offer by TCP and so is reliable and secure".</b> Reliable, yes (TCP). <b>Secure, no</b>: TCP does not encrypt anything. Plain FTP has no encryption.</p></div>
+    </section>
+
+    <section class="block" id="secureftp">
+      <h2>4. FTPS vs SFTP vs SCP, and TFTP <span class="pill imp">🟡 Commonly confused</span></h2>
+      <p class="sub">The names look alike, but <b>SFTP is not "FTP with security added"</b>. It is a different protocol that runs inside SSH.</p>
+      <pre>
+ FTPS  =  FTP commands  + TLS encryption  (two connections, like FTP; ports 21 + data, or 990 for "implicit" FTPS)
+ SFTP  =  a separate file protocol  running inside an SSH connection  (ONE connection, port 22)
+ SCP   =  simple "copy this file" over SSH  (port 22)
+ TFTP  =  tiny, no-login file transfer over UDP  (port 69), no encryption</pre>
+      <table>
+        <tr><th></th><th>FTP</th><th>FTPS</th><th>SFTP</th><th>SCP</th><th>TFTP 🟢</th></tr>
+        <tr><td>Full form</td><td>File Transfer Protocol</td><td>FTP Secure (FTP over TLS)</td><td>SSH File Transfer Protocol</td><td>Secure Copy</td><td>Trivial File Transfer Protocol</td></tr>
+        <tr><td>Runs over</td><td>TCP</td><td>TCP + TLS</td><td>SSH (over TCP)</td><td>SSH (over TCP)</td><td><b>UDP</b></td></tr>
+        <tr><td>Port</td><td>21 + 20</td><td>21 (explicit: <code>AUTH TLS</code>), or 990 (implicit)</td><td><b>22</b></td><td><b>22</b></td><td><b>69</b></td></tr>
+        <tr><td>Connections</td><td>2</td><td>2</td><td>1</td><td>1</td><td>— (UDP)</td></tr>
+        <tr><td>Encrypted?</td><td>❌</td><td>✅ (TLS, Lesson 32)</td><td>✅ (SSH)</td><td>✅ (SSH)</td><td>❌</td></tr>
+        <tr><td>Login</td><td>user + password, or anonymous</td><td>user + password</td><td>SSH login (password or key)</td><td>SSH login</td><td><b>none</b></td></tr>
+        <tr><td>Typical use</td><td>legacy, public downloads</td><td>companies that already use FTP</td><td>secure uploads to servers</td><td>quick copy to/from a server</td><td>network boot, router/IoT configs</td></tr>
+      </table>
+      <ul>
+        <li><b>FTPS</b> (RFC 4217) adds TLS to FTP: the client sends <code>AUTH TLS</code> on port 21 ("explicit"). IANA also lists port <b>990</b> for "ftp protocol, control, over TLS/SSL" ("implicit", TLS from the first byte). Because it keeps FTP's two connections, it has the same firewall issues as FTP.</li>
+        <li><b>SFTP</b>: OpenSSH's manual: "sftp is a file transfer program, similar to ftp(1), which performs all operations over an encrypted ssh(1) transport." One connection to port 22, so it is firewall-friendly. Adda247's MCQ: "SFTP uses port number 22" because it runs as part of SSH.</li>
+        <li><b>SCP</b>: "scp copies files between hosts on a network" and "uses the same authentication and provides the same security as a login session" (OpenSSH manual). Since OpenSSH 9.0, scp uses the SFTP protocol underneath by default.</li>
+        <li><b>TFTP</b> (RFC 1350): runs "on top of the Internet User Datagram protocol (UDP)", starts with a request to port <b>69</b>, sends files in <b>512-byte blocks</b>, and each block "must be acknowledged … before the next packet can be sent" (stop-and-wait, Lesson 20). It "cannot list directories, and currently has no provisions for user authentication." Used where simplicity matters: network booting (PXE fetches its boot file over TFTP, per Debian's and Microsoft's network-boot guides) and loading router or device configuration.</li>
+      </ul>
+      <div class="mistake"><p><b>⚠️ Port-number trap 🎯:</b> the IANA list has port <b>115</b> named "sftp", but that is an old, different "Simple File Transfer Protocol". The SFTP everyone uses today (SSH File Transfer Protocol) runs on port <b>22</b>.</p></div>
+    </section>
+
+    <section class="block" id="email">
+      <h2>5. The full journey of an email <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="email"></div>
+      <p class="sub"><b>Why so many protocols?</b> Sending and reading are different jobs. Sending means <b>pushing</b> a message, server by server, towards a mailbox that may be on the other side of the world. Reading means <b>pulling</b> mail from your own mailbox whenever you open your app. SMTP does the pushing; POP3 or IMAP does the pulling.</p>
+      <pre>
+  Priya's phone            Priya's mail server               Rahul's mail server          Rahul's laptop / phone
+  (mail app = MUA)  ─①─►   (submission server)  ─③─►         (stores his mailbox)  ─④─►   (mail app = MUA)
+                    SMTP          │             SMTP                                IMAP (143 / 993)
+                  port 587        │②          port 25                              or POP3 (110 / 995)
+                  login + TLS     ▼
+                                 DNS: "MX record of example.org?" → mail.example.org</pre>
+      <ol>
+        <li><b>Compose:</b> Priya writes the email in a <b>mail user agent (MUA)</b>: the Gmail app, Outlook, Thunderbird. RFC 5598: an MUA "works on behalf of User Actors and User applications".</li>
+        <li><b>① Submission (SMTP, port 587):</b> her app hands the email to her own provider's <b>submission server</b>. RFC 6409: "Port 587 is reserved for email message submission", and the server must reject mail "if the session has not been authenticated". So you <b>log in</b>, and the connection is encrypted (STARTTLS on 587, or TLS from the start on 465, section 7). Gmail's settings for apps: smtp.gmail.com, port 587 with TLS or 465 with SSL, "requires authentication".</li>
+        <li><b>② Find the receiver's server (DNS MX):</b> the server looks up the <b>MX record</b> (mail exchanger) of the domain after the @. RFC 5321: "The lookup first attempts to locate an MX record associated with the name." If there are several MX records, "Lower numbers are more preferred". DNS itself is Lesson 29.</li>
+        <li><b>③ Relay (SMTP, port 25):</b> Priya's server connects to Rahul's server on <b>port 25</b> (RFC 5321: "the SMTP port (specified by IANA as port 25)") and pushes the message. A message "may pass through a number of intermediate relay or gateway hosts". Each server stores the message and forwards it (store-and-forward), so mail is not lost if the next server is briefly down. 🎯 While relaying, the sending server acts as the <b>SMTP client</b> (Testbook MCQ).</li>
+        <li><b>Delivery:</b> Rahul's server puts the email into his <b>mailbox</b>. SMTP's job ends here.</li>
+        <li><b>④ Access (IMAP or POP3):</b> Rahul's app <b>pulls</b> the email: IMAP on 143 (993 with TLS) or POP3 on 110 (995 with TLS). RFC 5598: "The MUA accesses the MS [message store] either by a local mechanism or by using POP or IMAP." If he uses <b>webmail</b> in a browser, the browser talks <b>HTTPS</b> to the provider (GATE CS 2011: checking email in a web browser uses HTTP).</li>
+      </ol>
+      <p><b>What SMTP looks like (🟢 awareness):</b> it is a text protocol, like FTP's control connection (RFC 5321: SMTP indicates "the end of the mail data by sending a line containing only a "." ").</p>
+      <pre>
+ S: 220 mail.example.org ready         ← "Service ready"
+ C: EHLO mail.gmail.com                ← client says hello
+ C: MAIL FROM:&lt;priya@gmail.com&gt;         S: 250 OK
+ C: RCPT TO:&lt;rahul@example.org&gt;         S: 250 OK
+ C: DATA                               S: 354 (start mail input)
+ C: Subject: Hi … (the message) …
+ C: .                                  S: 250 OK   ← a line with only "." ends the message
+ C: QUIT                               S: 221 (closing)</pre>
+      <p style="color:var(--muted)">Server names in the transcript are illustrative. Commands and codes are from RFC 5321; real servers add extra steps (STARTTLS, authentication, spam checks).</p>
+    </section>
+
+    <section class="block" id="popimap">
+      <h2>6. POP3 vs IMAP in depth <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="popimap"></div>
+      <ul>
+        <li><b>POP3 = Post Office Protocol version 3</b> (RFC 1939, port 110). Like collecting letters from a post-office box: you take them home. RFC 1939: "POP3 is not intended to provide extensive manipulation operations of mail on the server; normally, mail is downloaded and then deleted." GeeksforGeeks Q63: "Once downloaded, emails can be read even without an Internet connection."</li>
+        <li><b>IMAP = Internet Message Access Protocol</b> (current version IMAP4rev2, RFC 9051, port 143). Like a shared online folder: the mail stays on the server, and every device shows the same view. RFC 9051: it "allows a client to access and manipulate electronic mail messages on a server", including folders and flags such as <code>\Seen</code> ("Message has been read") and <code>\Deleted</code>. It also lets "an offline client … resynchronize with the server".</li>
+      </ul>
+      <table>
+        <tr><th>Feature</th><th>POP3</th><th>IMAP</th></tr>
+        <tr><td>Where the mail lives</td><td>Downloaded to the device; usually deleted from the server</td><td>Stays on the server (the device keeps a copy)</td></tr>
+        <tr><td>Many devices</td><td>❌ Poor: other devices miss mail, or see it unread</td><td>✅ All devices see the same inbox</td></tr>
+        <tr><td>Read / deleted / folders</td><td>Not synced</td><td>Synced, stored on the server (IBPS SO 2024: "manage server-side mailbox properties such as read status and folders")</td></tr>
+        <tr><td>Offline use</td><td>✅ Everything is on the device</td><td>✅ for mail already synced; new changes need a connection</td></tr>
+        <tr><td>Server storage</td><td>Little (mail is removed)</td><td>More (all mail kept)</td></tr>
+        <tr><td>Complexity</td><td>Simple: log in, list, download, delete, quit</td><td>Richer: folders, search, flags, partial download</td></tr>
+        <tr><td>Ports (plain / TLS)</td><td>110 / <b>995</b></td><td>143 / <b>993</b></td></tr>
+        <tr><td>Good for</td><td>One computer, limited server space</td><td>Phone + laptop + web, today's normal case</td></tr>
+      </table>
+      <ul>
+        <li><b>"Leave a copy on the server" 🟡:</b> many POP3 apps can keep the server copy. Gmail's POP settings offer "Keep Gmail's copy in the Inbox", "Mark Gmail's copy as read", "Archive Gmail's copy" or "Delete Gmail's copy". Even then, POP3 does not sync what you read, move or delete. Gmail's help page says "It's easiest to use Gmail on multiple email clients using IMAP."</li>
+        <li><b>Both are pull protocols</b> for reading only. Neither sends mail; your app always <b>sends with SMTP</b>, even if it reads with IMAP.</li>
+        <li><b>🎯 POP3 is stateful</b> (GATE 2016): a session moves through three states, AUTHORIZATION (log in), TRANSACTION (list, retrieve, mark for deletion) and UPDATE (after QUIT, the server deletes the marked mail). Commands: USER, PASS, STAT, LIST, RETR, DELE, QUIT (RFC 1939).</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "SMTP sends mail. POP3 and IMAP are for reading it. POP3 downloads the mail to one device and usually deletes it from the server, so it works offline but doesn't sync. IMAP keeps the mail on the server and syncs read status, folders and deletes across all devices. That's why phones and laptops use IMAP today. Their ports are 110 and 143, or 995 and 993 with TLS."</p></div>
+    </section>
+
+    <section class="block" id="mailports">
+      <h2>7. Secure mail ports, STARTTLS, and MIME <span class="pill imp">🟡 Ports 🎯 MCQ favourite</span></h2>
+      <p class="sub">Plain SMTP, POP3 and IMAP send passwords and mail in clear text, just like FTP. There are two ways to add TLS encryption (Lesson 32):</p>
+      <ul>
+        <li><b>STARTTLS</b> ("upgrade"): connect to the normal port, talk in clear text for a moment, then send the STARTTLS command and switch to TLS. Used on <b>587</b> (submission), and between servers on <b>25</b>.</li>
+        <li><b>Implicit TLS</b> ("TLS from the first byte"): connect to a separate port where "a TLS handshake begins immediately" (RFC 8314). Ports <b>465</b> (submission), <b>993</b> (IMAPS), <b>995</b> (POP3S). RFC 8314 recommends implicit TLS "in preference to connecting to the "cleartext" port and negotiating TLS using the STARTTLS command".</li>
+      </ul>
+      <table>
+        <tr><th>Job</th><th>Plain / STARTTLS port</th><th>Implicit TLS port</th><th>Notes</th></tr>
+        <tr><td>Server-to-server relay (SMTP)</td><td><b>25</b></td><td>—</td><td>STARTTLS is optional here: RFC 3207 says a public mail server "MUST NOT require" it to deliver mail locally (RFC 8314 does not cover relay)</td></tr>
+        <tr><td>App → your server: submission (SMTP)</td><td><b>587</b> (login required)</td><td><b>465</b> ("submissions")</td><td>Use these in apps, not 25</td></tr>
+        <tr><td>Read mail: IMAP</td><td>143</td><td><b>993</b> (IMAPS)</td><td>Gmail: imap.gmail.com, 993, SSL</td></tr>
+        <tr><td>Read mail: POP3</td><td>110</td><td><b>995</b> (POP3S)</td><td>Gmail: pop.gmail.com, 995, SSL</td></tr>
+      </table>
+      <div class="mistake"><p><b>⚠️ Sources disagree on 465.</b> Many MCQ sites and Tecmint's port list call 465 "SMTPS (legacy)". History: RFC 8314 says port 465 "was briefly registered as the "smtps" port", and in 2018 IANA assigned it again, as "submissions" (message submission over TLS). For an exam, "SMTPS = 465" is the expected answer; in real setups, 465 and 587 are both normal for submission, and 25 is for server-to-server.</p></div>
+      <h3>MIME: how attachments travel 🟢 (MCQ: full form)</h3>
+      <ul>
+        <li>Classic SMTP carries only 7-bit text: "the unextended SMTP service provides 7-bit transport only" (RFC 5321). A photo or PDF is binary, and Hindi or emoji text is not US-ASCII.</li>
+        <li><b>MIME = Multipurpose Internet Mail Extensions</b> (RFC 2045) redefines the message format to allow "textual message bodies in character sets other than US-ASCII", "non-textual message bodies" and "multi-part message bodies". It adds headers like <code>MIME-Version</code>, <code>Content-Type</code> (what the part is, e.g. <code>image/png</code>) and <code>Content-Transfer-Encoding</code> (e.g. <b>base64</b>, which turns binary into plain text characters).</li>
+        <li>MIME is a <b>format</b>, not a transfer protocol. It travels inside SMTP, IMAP and POP3. That's why "SMTP, MIME" is the wrong answer in GATE 2019's "send and retrieve" question.</li>
+        <li>The same <code>Content-Type</code> idea is reused by HTTP (Lesson 31).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="ssh">
+      <h2>8. SSH: secure remote login <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="ssh"></div>
+      <p class="sub"><b>Why does it exist?</b> Servers in a data centre or the cloud have no screen or keyboard you can reach. Engineers log in over the network to run commands, change settings and read logs. Doing that over the Internet needs protection from eavesdroppers and fake servers. RFC 4251 describes SSH as "a protocol for secure remote login and other secure network services over an insecure network".</p>
+      <ul>
+        <li><b>SSH = Secure Shell.</b> Application layer, client-server, over <b>TCP port 22</b> (RFC 4253: "the server normally listens for connections on port 22"). PyNet Labs Q34: "SSH (Secure Shell) provides encrypted remote access to network devices".</li>
+        <li><b>What it gives</b> (RFC 4253: "strong encryption, server authentication, and integrity protection"):
+          <ol>
+            <li><b>Encryption:</b> passwords, commands and output are unreadable to anyone capturing traffic.</li>
+            <li><b>Server authentication:</b> the server proves its identity with its <b>host key</b>, so you know you reached the real server.</li>
+            <li><b>Integrity:</b> data cannot be changed on the way without being detected.</li>
+            <li><b>User authentication:</b> password, or (better) a key pair (section 9).</li>
+          </ol></li>
+        <li><b>Use:</b> <code>ssh user@host</code> (e.g. <code>ssh priya@203.0.113.10</code>); use <code>-p</code> for a non-default port. On Windows 10/11, Microsoft's OpenSSH client (ssh, scp, sftp) is an optional Windows feature; PuTTY is another common client. OpenSSH: ssh "is a program for logging into a remote machine and for executing commands on a remote machine."</li>
+        <li><b>First connection:</b> "a fingerprint of the server's public key is presented to the user"; once you accept, it is stored in <code>~/.ssh/known_hosts</code>, and "If a host's identification ever changes, ssh warns about this" (OpenSSH manual). That warning can mean the server was rebuilt, or that someone is impersonating it, so don't ignore it. RFC 4251 notes that accepting a key unchecked on first connection leaves you "vulnerable to active man-in-the-middle attacks".</li>
+        <li><b>File copies over SSH:</b> <code>scp report.pdf priya@host:/tmp/</code> and <code>sftp priya@host</code> use the same port 22, login and encryption (section 4).</li>
+        <li>🟢 SSH can also carry other traffic through its encrypted connection ("port forwarding" or "SSH tunnel"); RFC 4251: the connection protocol "multiplexes the encrypted tunnel into several logical channels". Awareness only.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="keys">
+      <h2>9. Key-based SSH login (basic level) <span class="pill imp">🟡 Practical</span></h2>
+      <div data-scene="keys"></div>
+      <ol>
+        <li><b>Make a key pair</b> on your laptop: <code>ssh-keygen -t ed25519</code>. You get a <b>private key</b> (<code>~/.ssh/id_ed25519</code>: "should not be readable by anyone but the user") and a <b>public key</b> (<code>id_ed25519.pub</code>).</li>
+        <li><b>Put the public key on the server:</b> its contents "should be added to ~/.ssh/authorized_keys on all machines where the user wishes to log in" (ssh-keygen manual). On AWS, when you launch an EC2 instance with a key pair, AWS's documentation says EC2 stores the public key on the instance and you keep the private key.</li>
+        <li><b>Log in:</b> your laptop proves it holds the private key by sending a <b>signature</b>. RFC 4252: "the possession of a private key serves as authentication"; the signature covers data that includes the session identifier, so it is unique to this connection. "The server MUST check that the key is a valid authenticator for the user, and MUST check that the signature is valid."</li>
+      </ol>
+      <table>
+        <tr><th></th><th>Password login</th><th>Key-based login</th></tr>
+        <tr><td>What crosses the network</td><td>The password (encrypted inside SSH)</td><td>Only a signature; the private key never leaves your laptop</td></tr>
+        <tr><td>Can it be guessed?</td><td>Yes, weak passwords fall to guessing attacks</td><td>No practical way to guess a modern key</td></tr>
+        <tr><td>If the server is hacked or fake</td><td>Your password may be captured and reused elsewhere</td><td>The attacker only has your <b>public</b> key, which is useless for logging in</td></tr>
+        <tr><td>What you must protect</td><td>Your memory, and every place you typed it</td><td>The private key file (add a passphrase)</td></tr>
+      </table>
+      <p>RFC 4252: "The only REQUIRED authentication 'method name' is "publickey" authentication." OpenSSH: "The server knows the public key, and only the user knows the private key." How signatures work is Lesson 37; you only need the idea here.</p>
+      <div class="mistake"><p><b>⚠️ Common mix-up:</b> the <b>public</b> key goes on the server; the <b>private</b> key stays with you. Never email or upload your private key.</p></div>
+    </section>
+
+    <section class="block" id="telnet">
+      <h2>10. SSH vs Telnet, deeper <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="sniff"></div>
+      <ul>
+        <li><b>Telnet</b> (RFC 854, TCP <b>port 23</b>) gives a remote text terminal: "a fairly general, bi-directional, eight-bit byte oriented communications facility". It has <b>no encryption and no server authentication</b>: PyNet Labs: Telnet "sends information in plain text".</li>
+        <li>🎯 IndiaBIX: "Telnet is also called as terminal emulation. It belongs to application layer." The <b>NVT (Network Virtual Terminal)</b> is "an imaginary device which provides a standard, network-wide, intermediate representation of a canonical terminal" (RFC 854), used at the start of a Telnet session.</li>
+      </ul>
+      <table>
+        <tr><th>Feature</th><th>Telnet</th><th>SSH</th></tr>
+        <tr><td>Port</td><td>23 (TCP)</td><td>22 (TCP)</td></tr>
+        <tr><td>Encryption</td><td>❌ None: user name, password and commands are readable</td><td>✅ Everything encrypted</td></tr>
+        <tr><td>Server authentication</td><td>❌ None: a fake server is not detected</td><td>✅ Host key, checked against known_hosts</td></tr>
+        <tr><td>User authentication</td><td>Password, sent in plain text</td><td>Password (encrypted) or public key</td></tr>
+        <tr><td>Integrity check</td><td>❌</td><td>✅ Tampering is detected</td></tr>
+        <tr><td>File transfer</td><td>❌</td><td>✅ SCP, SFTP</td></tr>
+        <tr><td>Today</td><td>Usually disabled on servers and network devices; seen mainly in labs and old equipment</td><td>The standard for remote administration</td></tr>
+      </table>
+      <ul>
+        <li><b>One harmless use of the telnet command today 🟢:</b> testing whether a TCP port is open, for example <code>telnet mail.example.org 25</code> (if it connects, something listens on port 25). Lesson 42 covers such commands.</li>
+        <li><b>Same rule for all old plain-text protocols:</b> Telnet → SSH, FTP → SFTP/FTPS, HTTP → HTTPS, POP3/IMAP/SMTP → their TLS versions.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "Both give remote command-line access. Telnet, on port 23, sends everything, including the password, in plain text and doesn't verify the server, so anyone on the network can read or hijack the session. SSH, on port 22, encrypts the whole session, verifies the server with its host key, protects integrity, and supports key-based login and secure file copy. That's why SSH replaced Telnet."</p></div>
+    </section>
+
+    <section class="block" id="choose">
+      <h2>11. Which protocol for which job? <span class="pill must">🔴 Quick decision table</span></h2>
+      <table>
+        <tr><th>Job</th><th>Use</th><th>Port</th><th>Why not the other?</th></tr>
+        <tr><td>Log in to a Linux/cloud server and run commands</td><td><b>SSH</b></td><td>22</td><td>Telnet (23) is plain text</td></tr>
+        <tr><td>Upload website files or logs securely</td><td><b>SFTP</b> or <b>SCP</b></td><td>22</td><td>Plain FTP (21) is unencrypted; SFTP needs one firewall port</td></tr>
+        <tr><td>A company partner insists on FTP, but it must be secure</td><td><b>FTPS</b></td><td>21 (+ AUTH TLS) or 990</td><td>Keeps FTP, adds TLS</td></tr>
+        <tr><td>Public file downloads for anyone</td><td>Anonymous FTP (legacy) or, today, HTTPS</td><td>21 / 443</td><td>No account per user</td></tr>
+        <tr><td>Router or diskless PC loads a boot file / config on the LAN</td><td><b>TFTP</b></td><td>UDP 69</td><td>Tiny and simple; no login, no encryption, so only on trusted networks</td></tr>
+        <tr><td>Your app sends OTP / password-reset emails</td><td><b>SMTP submission</b></td><td>587 (STARTTLS) or 465</td><td>Port 25 is for server-to-server and often blocked</td></tr>
+        <tr><td>Mail servers deliver to each other</td><td><b>SMTP relay</b></td><td>25</td><td>That is what 25 is for</td></tr>
+        <tr><td>Read mail on phone + laptop + web</td><td><b>IMAP</b> (with TLS)</td><td>993</td><td>POP3 doesn't sync</td></tr>
+        <tr><td>Download all mail to one offline PC</td><td><b>POP3</b> (with TLS)</td><td>995</td><td>IMAP is more than needed</td></tr>
+        <tr><td>Check mail in a browser</td><td><b>HTTPS</b> (webmail)</td><td>443</td><td>The browser talks HTTP, the provider's servers do the rest</td></tr>
+      </table>
+      <p><b>Memory trick for ports:</b> count up <b>20-21 FTP, 22 SSH, 23 Telnet, 25 SMTP</b> (Lesson 5); then <b>69 TFTP</b>, <b>110 POP3</b>, <b>143 IMAP</b>; secure: <b>465 / 587</b> submit, <b>993</b> IMAPS, <b>995</b> POP3S (both "99x").</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example: a developer's normal day</h2>
+      <table>
+        <tr><th>What you do</th><th>Protocol underneath</th></tr>
+        <tr><td>Log in to the company's cloud VM to check why the app crashed</td><td><b>SSH</b> to port 22, with a key pair (no password)</td></tr>
+        <tr><td>Download the error log to your laptop</td><td><b>SCP</b> or <b>SFTP</b> over the same SSH login</td></tr>
+        <tr><td>Your Spring Boot or Node.js app sends a "verify your email" message</td><td><b>SMTP submission</b> on 587 with login (a cloud VM often cannot use 25: Google Cloud blocks outbound port 25 to external servers)</td></tr>
+        <tr><td>The user's provider finds the receiving server and delivers</td><td><b>DNS MX</b> lookup, then <b>SMTP relay</b> on 25</td></tr>
+        <tr><td>The user reads it on phone and laptop</td><td><b>IMAP</b> on 993, synced; or webmail over HTTPS</td></tr>
+        <tr><td>A network engineer reconfigures a router</td><td><b>SSH</b> (Telnet disabled for security); router firmware may be loaded with <b>TFTP</b></td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> cloud firewalls / security groups should open <b>22</b> only to the IPs that need it (for example your office), and never Telnet 23. Email-sending code uses <b>587 or 465 with a username and password or token</b>; "connection timed out on port 25" from a cloud server is a classic, because providers block it to stop spam. And never store or commit private SSH keys in Git.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say them like this</h3>
+      <p class="say">"<b>FTP</b>, the File Transfer Protocol, is an application layer protocol for transferring files between a client and a server over TCP. It uses two connections: a control connection on port 21 for commands, and a data connection, port 20 in active mode, for the actual files. It sends everything in plain text, so SFTP or FTPS are used for security."</p>
+      <p class="say">"<b>SMTP</b>, the Simple Mail Transfer Protocol, is the push protocol for sending email. Apps submit mail to their server on port 587, and servers relay mail to each other on port 25 after finding the receiver's server through a DNS MX record. Reading mail is done with POP3 or IMAP."</p>
+      <p class="say">"<b>SSH</b>, Secure Shell, is a protocol for secure remote login and command execution over an untrusted network, on TCP port 22. It encrypts the session, authenticates the server with a host key, and supports password or public-key login. It replaced Telnet, which sends everything in plain text."</p>
+      <h3>🗣️ 30-second answer: "What are SMTP, POP3 and IMAP?"</h3>
+      <p class="say">"All three are email protocols over TCP. SMTP sends email: your mail app submits the message to your provider on port 587, and that server looks up the receiver's MX record in DNS and relays the message on port 25 to the receiver's mail server, which stores it in the mailbox. POP3 and IMAP are used to read it. POP3, on port 110, downloads the mail to one device and usually deletes it from the server, so it's good offline but doesn't sync. IMAP, on port 143, keeps the mail on the server and syncs read status, folders and deletions across all devices, which is why phones and laptops use it. With TLS, the ports are 993 for IMAP and 995 for POP3."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What are SMTP, POP3 and IMAP? How do they differ? (7 interview lists + IBPS SO 2022, 2023, 2024, 2025 + GATE 2011, 2019)</summary>SMTP sends (push): app → server on 587, server → server on 25. POP3 (110) downloads to one device and usually deletes from the server. IMAP (143) keeps mail on the server and syncs read status and folders across devices. TLS ports: 465 (submission), 995 (POP3S), 993 (IMAPS). See sections 5–7.</details>
+      <details class="qa"><summary>Q2. What is FTP? Why two connections, which ports? (GUVI Q13, lets-code Q6, IndiaBIX Q103, Guru99 Q51, PrepInsta, Testbook MCQs)</summary>File Transfer Protocol, application layer, over TCP. Control connection on port 21 (commands, stays open); data connection for each file or listing (server port 20 in active mode). Commands are kept separate from data ("out-of-band"), and the server keeps per-session state. Plain text: use SFTP/FTPS for security.</details>
+      <details class="qa"><summary>Q3. What is anonymous FTP? (Simplilearn, Guru99 Q8, Edureka Q11)</summary>A public FTP server where anyone logs in with user name "anonymous" (password: traditionally anything, often an email address), usually with read-only access to public files. Used to distribute files without creating accounts (RFC 1635).</details>
+      <details class="qa"><summary>Q4. FTP vs TFTP? (IndiaBIX Q103, computernetworkingnotes Q16, Tecmint)</summary>FTP: TCP, ports 21/20, two connections, login (or anonymous), directory listing, commands. TFTP: UDP port 69, no login, no listing, 512-byte blocks each acknowledged before the next; tiny and simple, used for network boot and device configs. Neither encrypts.</details>
+      <details class="qa"><summary>Q5. What is SSH, and why is it preferred over Telnet? (PyNet Labs Q34, Tecmint ports guide, Masai School Q19)</summary>SSH (port 22) gives an encrypted remote login with server authentication (host key), integrity and password or key login. Telnet (port 23) sends everything, including passwords, in plain text and doesn't verify the server. So Telnet is usually disabled and SSH is used.</details>
+      <details class="qa"><summary>Q6. FTP vs SFTP vs FTPS? (inside GUVI Q13 and lets-code Q6 answers; PrepInsta; Adda247 port MCQ)</summary>FTPS = FTP + TLS (still two connections; port 21 with AUTH TLS, or 990). SFTP = SSH File Transfer Protocol, a different protocol inside SSH (one connection, port 22). Plain FTP is unencrypted.</details>
+      <details class="qa"><summary>Q7. Active vs passive FTP? (inside GUVI Q13's answer; Tecmint vsftpd Q11–Q12)</summary>Active: client sends PORT, server connects back from port 20 → blocked by NAT/firewalls. Passive: client sends PASV, server replies 227 with a port, client connects out → works behind NAT. Port 21 in both.</details>
+      <details class="qa"><summary>Q8. Which ports? FTP, SSH, Telnet, SMTP, TFTP, POP3, IMAP and the secure ones (Masai School Q19, Adda247, Testbook, IBPS SO 2023)</summary>FTP 20/21, SSH 22 (SFTP, SCP), Telnet 23, SMTP 25 (relay) / 587 (submission) / 465 (submission over TLS), TFTP UDP 69, POP3 110 / 995, IMAP 143 / 993, FTPS 990.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Does SMTP receive mail? Is SMTP push or pull?</summary>Push. Mail servers do <i>receive</i> mail by SMTP from other servers (GUVI: "Mail servers use SMTP to send and receive messages"), but a <i>user</i> fetches mail with POP3, IMAP or webmail. SMTP never pulls mail for a reader.</details>
+      <details class="qa"><summary>How does a mail server know where to send an email?</summary>It looks up the MX record of the domain after the @ in DNS, sorted by preference (lower number first), then connects to that server on port 25 (RFC 5321).</details>
+      <details class="qa"><summary>Why do apps use port 587 and not 25?</summary>587 is the submission port: it requires login (RFC 6409) and supports STARTTLS. Port 25 is for server-to-server relay, and many networks block outbound 25 to fight spam (Google Cloud does for external destinations).</details>
+      <details class="qa"><summary>What is MIME? Why is it needed?</summary>Multipurpose Internet Mail Extensions: a message format that lets email carry non-ASCII text, attachments and multiple parts, using headers like Content-Type and encodings like base64. Plain SMTP carries only 7-bit text. MIME is a format, not a transfer protocol.</details>
+      <details class="qa"><summary>Why does active FTP fail behind NAT?</summary>The server opens an incoming connection to the client, which the router has no NAT entry for, so it is dropped; and the PORT command may carry the client's private IP.</details>
+      <details class="qa"><summary>Is SFTP the same as FTP over SSL?</summary>No. "FTP over SSL/TLS" is FTPS. SFTP is the SSH File Transfer Protocol on port 22.</details>
+      <details class="qa"><summary>How does key-based SSH login work? Why is it safer?</summary>Your public key sits in the server's authorized_keys; your laptop signs data unique to the session with the private key; the server checks the signature with the public key. No password to guess or steal, and the private key never leaves your laptop.</details>
+      <details class="qa"><summary>What does the "host key has changed" warning mean?</summary>The server's key no longer matches the one saved in known_hosts. Either the server was reinstalled, or someone may be impersonating it (man-in-the-middle). Check with the administrator before continuing.</details>
+      <details class="qa"><summary>Which email protocol would you use on a phone and a laptop?</summary>IMAP (over TLS, 993), because it keeps mail on the server and syncs read status, folders and deletes. Sending still uses SMTP (587/465).</details>
+      <details class="qa"><summary>Is FTP stateful or stateless? And POP3?</summary>Both stateful (GATE 2016): an FTP server remembers the logged-in user and current folder for the session; POP3 moves through authorization, transaction and update states. HTTP is stateless.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"SMTP receives email for the user." It <b>sends / pushes</b>; users read with <b>POP3 / IMAP</b> (or webmail over HTTPS).</li>
+        <li>Swapping FTP ports: <b>21 = control, 20 = data</b> (and 20 only in active mode).</li>
+        <li>"In passive mode the server opens the data connection." No: in passive mode the <b>client</b> opens it.</li>
+        <li>"SFTP = FTP + SSL." No: that is <b>FTPS</b>. SFTP runs inside <b>SSH</b>, port 22.</li>
+        <li>"FTP is secure because it uses TCP." TCP gives reliability, <b>not encryption</b>.</li>
+        <li>"POP3 can never keep mail on the server." It can leave a copy, but it still <b>doesn't sync</b> read status or folders.</li>
+        <li>"MIME is an email transfer protocol." It is a <b>format</b> for content inside the message.</li>
+        <li>"In key-based login, the server holds my private key." The server holds your <b>public</b> key.</li>
+        <li>"TFTP uses TCP." It uses <b>UDP port 69</b>.</li>
+        <li>"Telnet is just slower SSH." The difference is <b>security</b>: no encryption and no server check in Telnet.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <table>
+        <tr><th>Protocol</th><th>Full form</th><th>Port (transport)</th><th>Secure version / port</th></tr>
+        <tr><td>FTP</td><td>File Transfer Protocol</td><td>20 data, 21 control (TCP)</td><td>FTPS 990 (implicit) / 21 + AUTH TLS; SFTP 22</td></tr>
+        <tr><td>SSH</td><td>Secure Shell</td><td>22 (TCP)</td><td>is itself secure; carries SFTP, SCP</td></tr>
+        <tr><td>Telnet</td><td>TELNET (RFC 854): remote terminal protocol</td><td>23 (TCP)</td><td>replaced by SSH</td></tr>
+        <tr><td>SMTP</td><td>Simple Mail Transfer Protocol</td><td>25 relay, 587 submission (TCP)</td><td>465 (SMTPS / "submissions")</td></tr>
+        <tr><td>TFTP</td><td>Trivial File Transfer Protocol</td><td>69 (<b>UDP</b>)</td><td>none</td></tr>
+        <tr><td>POP3</td><td>Post Office Protocol version 3</td><td>110 (TCP)</td><td>POP3S 995</td></tr>
+        <tr><td>IMAP</td><td>Internet Message Access Protocol</td><td>143 (TCP)</td><td>IMAPS 993</td></tr>
+        <tr><td>MIME</td><td>Multipurpose Internet Mail Extensions</td><td>no port (a message format)</td><td>—</td></tr>
+      </table>
+      <ul>
+        <li><b>FTP facts:</b> two connections; control is <b>persistent</b>, data is <b>non-persistent</b> (Testbook); the data connection may be opened "as many times as needed" in one session (Testbook); <b>out-of-band</b> control (HTTP is in-band); <b>stateful</b>; transmission modes are <b>stream, block and compressed</b> (Testbook; IBPS SO 2024 Q28: the mode that "reduces data size" is compression mode); the control connection follows Telnet conventions (RFC 959: "The control connection follows the Telnet protocol").</li>
+        <li><b>PORT / PASV arithmetic:</b> port = p1 × 256 + p2. Example: (…,4,1) → 4 × 256 + 1 = 1025.</li>
+        <li><b>Reply codes (FTP):</b> 220 service ready · 331 user name okay, need password · 230 user logged in · 150 about to open data connection · 226 closing data connection · 221 closing control connection · 425 can't open data connection · 530 not logged in. First digit: 1 = preliminary, 2 = success, 3 = need more info, 4 = temporary failure, 5 = permanent failure (same scheme in SMTP).</li>
+        <li><b>SMTP:</b> push protocol over TCP (IBPS SO 2022 Q45 → TCP); commands EHLO/HELO, MAIL FROM, RCPT TO, DATA, QUIT, VRFY (verify a user name); replies 220 ready, 250 OK, 354 start mail input, 221 closing; the end of message is a line with a single "."; the sending server acts as the SMTP <b>client</b>.</li>
+        <li><b>Email agents:</b> MUA (mail user agent: compose, send, read; Oliveboard IBPS SO quiz), MSA (submission agent), MTA (transfer agent, relays one hop), MDA (delivery into the mailbox). MX record = mail exchanger (Oliveboard Q18).</li>
+        <li><b>TFTP:</b> UDP 69, 512-byte blocks, lock-step ACK (stop-and-wait), no authentication, no directory listing; NIELIT 2021: the protocol "used for file transfer with minimal capability and minimal overhead" → TFTP.</li>
+        <li><b>Past GATE CS questions:</b>
+          <ul>
+            <li>2011: m1 send from client to server, m2 download from mailbox, m3 check in a web browser → <b>SMTP, POP, HTTP</b>.</li>
+            <li>2015 Set 1: pair where both can use multiple TCP connections between the same client and server → <b>HTTP, FTP</b> (Telnet and SMTP use one).</li>
+            <li>2016 Set 1: stateful application layer protocols among HTTP, FTP, TCP, POP3 → <b>FTP and POP3</b> (HTTP is stateless; TCP is transport layer).</li>
+            <li>2019: protocol pair to send and retrieve e-mails, in that order → <b>SMTP, POP3</b> (not "SMTP, MIME").</li>
+            <li>2007: which uses UDP: HTTP, Telnet, DNS, SMTP → <b>DNS</b> (Telnet and SMTP are TCP).</li>
+            <li>2026 Set 2: which may need to broadcast: SMTP, FTP, DHCP, HTTP → <b>DHCP</b> (Lesson 30).</li>
+          </ul></li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+FTP+%28File+Transfer+Protocol%29%2C+SFTP%2C+TFTP+Explained" target="_blank" rel="noopener">YouTube search: PowerCert "FTP (File Transfer Protocol), SFTP, TFTP Explained"</a></td><td>A short animated video comparing FTP, SFTP and TFTP. The title is from a TV-database listing of PowerCert's channel. ⚠️ <b>Search link</b>: the video URL was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+POP3+vs+IMAP+What%27s+the+difference" target="_blank" rel="noopener">YouTube search: PowerCert "POP3 vs IMAP - What's the difference?"</a></td><td>Animated comparison of download-and-delete vs keep-and-sync. ⚠️ <b>Search link</b>; title confirmed from the same listing.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+What+is+SMTP+Simple+Mail+Transfer+Protocol" target="_blank" rel="noopener">YouTube search: PowerCert "What is SMTP - Simple Mail Transfer Protocol"</a></td><td>How SMTP moves mail between servers. ⚠️ <b>Search link</b>; title confirmed from the same listing.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=PowerCert+Telnet+vs+SSH+Explained" target="_blank" rel="noopener">YouTube search: PowerCert "Telnet vs SSH Explained"</a></td><td>Telnet's plain text vs SSH's encryption, with live examples. ⚠️ <b>Search link</b>; title confirmed from the same listing (aired March 2020).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/email-security/smtp-port-25-587/" target="_blank" rel="noopener">Cloudflare Learning: What SMTP port should be used? Port 25, 587, or 465?</a></td><td>A clear explainer of the three SMTP ports. Found by search (the site blocks our automated reader). Also see <a href="https://www.cloudflare.com/learning/email-security/what-is-imap/" target="_blank" rel="noopener">What is IMAP?</a>.</td></tr>
+        <tr><td><a href="https://gaia.cs.umass.edu/kurose_ross/interactive/smtp.php" target="_blank" rel="noopener">Kurose &amp; Ross interactive exercise: SMTP</a></td><td>A generated SMTP exchange to read and answer questions about, from the authors of a popular textbook. Found by search; the site often times out.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc959" target="_blank" rel="noopener">RFC 959: File Transfer Protocol</a> · <a href="https://man.openbsd.org/ssh" target="_blank" rel="noopener">OpenSSH ssh manual</a></td><td>The official FTP standard (sections 3.2 and 5.2 explain data connections) and the ssh manual (known_hosts, authorized_keys).</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>FTP</b>: TCP, <b>two connections</b>: control <b>21</b> (stays open) + data (a new one per file; server port <b>20</b> in active mode). Out-of-band, stateful, plain text. <b>Anonymous FTP</b> = public, user "anonymous", usually read-only.</li>
+        <li><b>Active</b>: server connects back from 20 (PORT) → blocked by NAT/firewalls. <b>Passive</b>: client connects to a server port (PASV, 227) → works. Port = p1 × 256 + p2.</li>
+        <li><b>Secure file transfer</b>: FTPS = FTP + TLS (21/990, two connections); <b>SFTP / SCP = over SSH, port 22</b>. TFTP = UDP 69, no login, no encryption.</li>
+        <li><b>Email</b>: app → <b>SMTP 587</b> (login + TLS, or 465) → <b>DNS MX</b> → <b>SMTP 25</b> relay → mailbox → <b>IMAP 143/993</b> (sync) or <b>POP3 110/995</b> (download, delete). SMTP pushes, IMAP/POP3 pull. <b>MIME</b> = attachments format.</li>
+        <li><b>SSH 22</b>: encrypted remote login + commands + file copy, server verified by host key (known_hosts), key-based login (public key on server, private key stays with you). <b>Telnet 23</b>: plain text, no server check → replaced.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is FTP? Why does it use two connections, and which ports do they use?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">FTP (File Transfer Protocol) is an application layer, client-server protocol for copying files over TCP. It keeps commands and data apart: the control connection to port 21 carries commands and replies and stays open for the whole session; a separate data connection (server port 20 in active mode) is opened for each file or listing and then closed. This lets the user keep giving commands while files move, and is called sending control "out-of-band".</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> A student behind a home Wi-Fi router can log in to an FTP server, but every file listing hangs. Explain why active mode causes this and how passive mode fixes it.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Login uses the control connection, which the laptop opened outwards, so it works. In active mode the server must open the data connection back to the laptop (from port 20 to the port named in the PORT command). The router has no NAT entry for this unsolicited incoming connection and its firewall drops it; the PORT command may even carry a private IP. In passive mode the client sends PASV, the server replies with a port (227), and the client opens the data connection itself, outwards, which NAT and the firewall allow.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Priya (priya@gmail.com) emails Rahul (rahul@example.org), who reads mail on his phone and laptop. Name every protocol and port used, and say where DNS is used.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">(1) Priya's mail app submits the email to Gmail's server with SMTP on port 587 (login + STARTTLS) or 465 (implicit TLS). (2) Gmail's server asks DNS for the MX record of example.org to find Rahul's mail server. (3) It relays the email to that server with SMTP on port 25. (4) The server stores it in Rahul's mailbox. (5) His phone and laptop read it with IMAP (143, or 993 with TLS) so both stay in sync; POP3 (110/995) would download it to one device. If he uses webmail, the browser uses HTTPS (443).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Give five differences between POP3 and IMAP. Which would you set up for someone who uses a phone and a laptop?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">POP3 downloads mail to the device and usually deletes it from the server; IMAP keeps it on the server. POP3 suits one device; IMAP syncs many. POP3 does not sync read status, folders or deletions; IMAP does (flags like \Seen are stored on the server). POP3 works fully offline; IMAP works offline only for synced mail. POP3 needs little server storage; IMAP needs more. Ports: POP3 110/995, IMAP 143/993. For phone + laptop: IMAP over TLS (993).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> Why has SSH replaced Telnet? And which of FTPS and SFTP runs over SSH?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Telnet (port 23) sends the user name, password and every command in plain text and does not verify the server, so anyone capturing traffic can read or hijack the session. SSH (port 22) encrypts everything, verifies the server's host key, detects tampering and supports key-based login and file copy (SCP, SFTP). SFTP runs over SSH (port 22, one connection). FTPS is FTP with TLS added (port 21 with AUTH TLS, or 990), keeping FTP's two connections.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which of the following protocol pairs can be used to send and retrieve e-mails (in that order)? <small>(GATE CS 2019)</small>
+        <div class="opts"><button data-k="a">(a) IMAP, POP3</button><button data-k="b">(b) SMTP, POP3</button><button data-k="c">(c) SMTP, MIME</button><button data-k="d">(d) IMAP, SMTP</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. SMTP sends (pushes); POP3 (or IMAP) retrieves. MIME is a message format, not a retrieval protocol.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M2.</b> What is the port number for FTP data (in active mode)? <small>(Testbook FTP MCQ)</small>
+        <div class="opts"><button data-k="a">(a) 21</button><button data-k="b">(b) 20</button><button data-k="c">(c) 22</button><button data-k="d">(d) 25</button></div>
+        <div class="feedback explain">Answer: <b>(b) 20</b>. 21 is the control connection, 22 is SSH, 25 is SMTP.</div>
+      </div>
+      <div class="quiz-q" data-answer="b">
+        <b>M3.</b> Which port does SFTP (SSH File Transfer Protocol) use? <small>(Adda247 MCQ)</small>
+        <div class="opts"><button data-k="a">(a) 21</button><button data-k="b">(b) 22</button><button data-k="c">(c) 23</button><button data-k="d">(d) 990</button></div>
+        <div class="feedback explain">Answer: <b>(b) 22</b>. SFTP runs inside SSH. 21 is FTP control, 23 is Telnet, 990 is implicit FTPS.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../33-cookies-sessions-tokens/">← Lesson 33</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../35-apis-rest-websockets/"><b>Lesson 35: APIs, REST, WebSockets →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

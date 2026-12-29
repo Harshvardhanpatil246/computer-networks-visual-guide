@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 37: Encryption &amp; Hashing basics | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 37</h4>
+    <a href="#basics">1. Plaintext, ciphertext, key</a>
+    <a href="#symmetric">2. Symmetric encryption</a>
+    <a href="#asymmetric">3. Asymmetric encryption</a>
+    <a href="#symvsasym">4. Symmetric vs asymmetric</a>
+    <a href="#hybrid">5. Using both + Diffie-Hellman</a>
+    <a href="#hashing">6. Hashing</a>
+    <a href="#passwords">7. Passwords &amp; file checks</a>
+    <a href="#compare">8. Hashing vs encryption vs encoding</a>
+    <a href="#signatures">9. Digital signatures</a>
+    <a href="#hmac">10. MAC / HMAC (awareness)</a>
+    <a href="#example">11. Real-world example</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (62)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 7 · Security</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 37: Encryption &amp; Hashing basics</h1>
+      <p class="oneliner">In one line: <b>encryption</b> hides data with a <b>key</b> and can be reversed (<b>symmetric</b> = one shared key, fast, e.g. AES; <b>asymmetric</b> = a public/private key pair, slower, e.g. RSA, and it solves key sharing). <b>Hashing</b> makes a fixed-size, <b>one-way</b> fingerprint (e.g. SHA-256) to check integrity and store passwords. <b>Encoding</b> (e.g. Base64) only changes the format and hides nothing. A <b>digital signature</b> (sign with the private key, verify with the public key) proves who sent data and that it was not changed.</p>
+      <p style="color:var(--muted)">Recap: Lesson 5 said HTTPS is "HTTP, encrypted with TLS" and that Telnet sends passwords in plain text. Lesson 19 showed checksums and CRC, which catch <b>accidental</b> bit errors. Lesson 27 noted that QUIC has encryption built in. This lesson opens <b>Module 7 · Security</b> and gives you the toolbox behind all of that: the same tools are used by HTTPS and certificates (<a href="../32-https-tls/">Lesson 32</a>), login tokens like JWT (<a href="../33-cookies-sessions-tokens/">Lesson 33</a>) and SSH keys (<a href="../34-ftp-smtp-ssh/">Lesson 34</a>).</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Cognizant GenC:</b> "Explain the differences between symmetric and asymmetric encryption algorithms." (placementpreparation.io, Topic 8: Advanced Technical Questions, Q1)</li>
+          <li><b>IBPS SO (IT Officer):</b> the Mains syllabus lists "Cryptography" and "Digital Signatures" under Cyber Security (Oliveboard); Bankersadda lists "encryption (symmetric vs asymmetric), SSL/TLS, firewalls, digital signatures". The memory-based 2025 Mains paper (Adda247) asked which key encrypts in asymmetric encryption, the certificate standard (X.509), and what gives non-repudiation.</li>
+          <li><b>Networking lists:</b> "What are Symmetric and Asymmetric Encryption?" (GeeksforGeeks Q58) · "What is the importance of Encryption on a network?" (Guru99 Q82) · "What is the RSA algorithm?" (Guru99 Q98) · "Explain the RSA algorithm briefly." (Edureka Q46) · "What is the use of encryption and decryption?" (SoftwareTestingHelp Q50)</li>
+          <li><b>Security lists:</b> "How is Encryption different from Hashing?" and "What are salted hashes?" (Edureka) · "Explain the concept of a digital signature." (Simplilearn) · "Explain the main difference between Diffie-Hellman and RSA." (Guru99 Q50) · "How are hashing and encrypting different? What about hashing and salting?" (The Forage) · and more in the <a href="questions.html">question bank</a>.</li>
+        </ul>
+        <p style="margin:6px 0 0">These are third-party prep sites, not the companies themselves.</p></div>
+      <div class="mistake" style="margin-top:10px"><p><b>⚖️ How important is this for you? (honest picture)</b> The big fresher <b>CN</b> lists we opened (GUVI, underratedcoder, Unstop, Tecmint, Masai School, PrepInsta, Simplilearn) ask about <b>HTTPS/TLS</b> (Lesson 32), not about crypto basics. Crypto basics come up as <b>follow-ups</b> ("HTTPS encrypts… how?") and are asked a lot in <b>security and back-end</b> interviews. Of the company pages we opened, only Cognizant GenC lists one (symmetric vs asymmetric). For <b>IBPS SO (IT)</b> it is in the syllabus. For <b>GATE CS</b> it is <b>not</b> in the 2026 syllabus (older papers had RSA and Diffie-Hellman numericals). So: learn <b>symmetric vs asymmetric</b> and <b>hashing vs encryption vs encoding</b> perfectly 🔴, and the rest well 🟡.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 62 questions</a>
+    </div>
+
+    <section class="block" id="basics">
+      <h2>1. Plaintext, ciphertext, key: what encryption is <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why does it exist?</b> Your data crosses networks you do not control: café Wi-Fi, your ISP, many routers (Lesson 22). Microsoft's cryptography guide says it plainly: on such networks, communication "is susceptible to being read or even modified by unauthorized third parties". Someone could <b>read</b> your message, <b>change</b> it, or <b>pretend</b> to be someone else. Cryptography gives a tool for each danger.</p>
+      <ul>
+        <li><b>Plaintext</b> = the normal, readable data ("Pay Ravi ₹500").</li>
+        <li><b>Ciphertext</b> = the scrambled output that looks random.</li>
+        <li><b>Cipher</b> = the algorithm (the method) that scrambles and unscrambles, e.g. AES.</li>
+        <li><b>Key</b> = a secret value (a long random number) that the cipher uses. Same plaintext + different key → completely different ciphertext.</li>
+        <li><b>Encryption</b> = plaintext → ciphertext. <b>Decryption</b> = ciphertext → plaintext, which needs the right key.</li>
+        <li><b>Cryptography</b> = the study and use of these techniques.</li>
+      </ul>
+      <pre>
+  "Pay Ravi ₹500"  ──►  [ cipher + KEY ]  ──►  516afc79...88785f8c  ──►  [ cipher + KEY ]  ──►  "Pay Ravi ₹500"
+     plaintext            encrypt               ciphertext                decrypt              plaintext
+                                          (AES-128, demo key, computed with Node)</pre>
+      <div class="explain"><p><b>The algorithm is public; the key is the secret.</b> AES is a published standard that anyone can read. The old DES standard put it this way: the algorithms "are commonly known", and "the cryptographic security of the data depends on the security provided for the key" (FIPS 46-3). So never rely on a "secret method"; rely on a secret key.</p></div>
+      <h3>What each tool protects</h3>
+      <table>
+        <tr><th>Goal</th><th>Meaning (Microsoft Learn's list)</th><th>Tool in this lesson</th></tr>
+        <tr><td><b>Confidentiality</b></td><td>Protect data "from being read"</td><td>Encryption (sections 2–5)</td></tr>
+        <tr><td><b>Integrity</b></td><td>Protect data "from being changed" (detect changes)</td><td>Hashing (6), MAC/HMAC (10), digital signatures (9)</td></tr>
+        <tr><td><b>Authentication</b></td><td>"Ensure that data originates from a particular party"</td><td>MAC/HMAC, digital signatures, certificates (Lesson 32)</td></tr>
+        <tr><td><b>Non-repudiation</b></td><td>Stop a party "from denying that they sent a message"</td><td>Digital signatures only</td></tr>
+      </table>
+      <p style="color:var(--muted)">🟢 The <b>CIA triad</b> (asked by Edureka and Guru99) is Confidentiality, Integrity and <b>Availability</b>. Availability (keeping the service up) is protected by other means, such as defences against DDoS attacks (Lesson 39), not by encryption.</p>
+    </section>
+
+    <section class="block" id="symmetric">
+      <h2>2. Symmetric encryption: one shared secret key <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="symmetric"></div>
+      <ul>
+        <li><b>Definition:</b> the <b>same key</b> encrypts and decrypts. Also called <b>secret-key</b> or <b>conventional</b> encryption (UT Austin CS361; Testbook MCQ).</li>
+        <li><b>Main example: AES</b> (Advanced Encryption Standard, FIPS 197): works on <b>128-bit blocks</b>, with keys of <b>128, 192 or 256 bits</b> (AES-128, AES-192, AES-256). Others: <b>ChaCha20</b> (used in TLS 1.3, RFC 8446), and old ones you will see in MCQs: <b>DES</b> (56-bit key, withdrawn by NIST in 2005 because it "no longer provides the security that is needed"), <b>3DES</b>, Blowfish, RC4.</li>
+        <li><b>Strength: speed.</b> Microsoft Learn: secret-key algorithms "are very fast (compared with public-key algorithms) and are well suited for performing cryptographic transformations on large streams of data." So symmetric ciphers encrypt the actual data: web traffic, files, disks.</li>
+        <li><b>Problem 1: key sharing</b> (key distribution). Both sides must already have the same key. Sending it over the same network lets an attacker copy it. Microsoft: symmetric encryption "presumes two parties have agreed on a key".</li>
+        <li><b>Problem 2: too many keys.</b> Every pair of people needs its own key: <b>n(n−1)/2</b> keys for n people (UT Austin CS361 lecture 44). 10 people → 45 keys; 1,000 people → 499,500 keys.</li>
+      </ul>
+      <h3>Block cipher vs stream cipher <span class="pill aware">🟢 + 🎯 MCQ</span></h3>
+      <p><b>Block cipher</b>: encrypts fixed-size blocks (AES: 16 bytes; DES: 8 bytes). <b>Stream cipher</b>: produces a stream of key bits and combines it with the data bit by bit or byte by byte (ChaCha20, the old RC4). Both are symmetric. (Asked by Guru99 Q54 and Final Round AI.)</p>
+    </section>
+
+    <section class="block" id="asymmetric">
+      <h2>3. Asymmetric (public key) encryption: a key pair <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="asymmetric"></div>
+      <ul>
+        <li><b>Definition:</b> two different keys, made together as a <b>pair</b>. The <b>public key</b> can be given to anyone. The <b>private key</b> stays with its owner. Microsoft Learn: "data that is encrypted with the public key can be decrypted only with the private key, and data that is signed with the private key can be verified only with the public key."</li>
+        <li><b>To send Ravi a secret:</b> encrypt with <b>Ravi's public key</b>; only <b>Ravi's private key</b> decrypts it. (IBPS SO 2025 memory-based paper: "which key is used to encrypt the message before sending?" → the receiver's public key.)</li>
+        <li><b>Examples:</b> <b>RSA</b> (built from two large prime numbers; its safety rests on how hard it is to factor a huge number back into those primes), <b>ECC</b> (elliptic curve cryptography: same strength with much smaller keys), <b>Diffie-Hellman</b> (for agreeing on a key, section 5), and signature schemes like ECDSA and EdDSA.</li>
+        <li><b>Strength:</b> solves key sharing (the public key can travel in the open), and each person needs only one pair: <b>2n keys</b> for n people (UT Austin CS361).</li>
+        <li><b>Weakness: slow.</b> Microsoft Learn: public-key algorithms "are very slow compared with secret-key algorithms, and are not designed to encrypt large amounts of data." Edureka's RSA answer also says it "is considered to be slow".</li>
+        <li><b>Key sizes are not comparable</b> to symmetric ones. NIST's key-length table (SP 800-57, via keylength.com) puts <b>AES-128 ≈ RSA-3072 ≈ ECC-256</b> in strength; RSA-2048 is the common minimum today.</li>
+      </ul>
+      <div class="explain"><p><b>The padlock picture, used carefully:</b> the public key is like an <b>open padlock</b> that Ravi hands out to everyone; anyone can snap it shut on a box, but only Ravi's private key opens it. The picture fits <b>encryption</b> well. It does <b>not</b> fit signatures (section 9), where the private key does the work and the public key checks it. And one detail the picture hides: you must be sure the padlock really is Ravi's. If an attacker swaps in their own padlock, they can read everything (a man-in-the-middle). <b>Certificates</b> solve that (section 9, Lesson 32).</p></div>
+    </section>
+
+    <section class="block" id="symvsasym">
+      <h2>4. Symmetric vs asymmetric: the comparison table <span class="pill must">🔴 Most asked in this lesson</span></h2>
+      <table>
+        <tr><th>Feature</th><th>Symmetric</th><th>Asymmetric</th></tr>
+        <tr><td>Keys</td><td><b>One shared secret key</b> for both encrypt and decrypt</td><td><b>Key pair</b>: public key + private key</td></tr>
+        <tr><td>Also called</td><td>Secret-key, conventional encryption</td><td>Public-key encryption</td></tr>
+        <tr><td>Speed</td><td><b>Very fast</b></td><td><b>Much slower</b></td></tr>
+        <tr><td>Good for</td><td>Bulk data: web traffic, files, disks</td><td>Small data: exchanging keys, signatures</td></tr>
+        <tr><td>Key sharing</td><td>The <b>problem</b>: the secret must reach the other side safely</td><td>Solved: the public key can be shared openly</td></tr>
+        <tr><td>Keys for n users 🎯</td><td><b>n(n−1)/2</b></td><td><b>2n</b> (n pairs)</td></tr>
+        <tr><td>Typical key size</td><td>128 or 256 bits (AES)</td><td>2048–3072 bits (RSA); 256 bits (ECC)</td></tr>
+        <tr><td>Examples</td><td>AES, ChaCha20; old: DES, 3DES, RC4, Blowfish</td><td>RSA, ECC (ECDH, ECDSA), Diffie-Hellman</td></tr>
+        <tr><td>Gives</td><td>Confidentiality</td><td>Confidentiality, key exchange, <b>digital signatures</b> (authenticity, non-repudiation)</td></tr>
+        <tr><td>In HTTPS</td><td>Encrypts all the page data (AES-GCM or ChaCha20)</td><td>Agrees the key and proves the server's identity</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ 30-second answer:</b> "Symmetric encryption uses one shared secret key to both encrypt and decrypt. It is very fast, so it is used for bulk data, and AES is the standard example. Its problem is key distribution: both sides need the same key, and n users need n(n−1)/2 keys. Asymmetric encryption uses a key pair: anyone can encrypt with the public key, but only the private key can decrypt. RSA and elliptic-curve cryptography are examples. It solves key sharing and enables digital signatures, but it is much slower. So real systems like HTTPS use both: asymmetric cryptography to agree on a key and prove identity, then symmetric AES for the actual data."</p></div>
+      <div class="mistake"><p><b>⚠️ "Asymmetric is more secure."</b> Some answers say this (e.g. GeeksforGeeks Q58). It is not that simple. Strength depends on the algorithm and key size: AES-128 is roughly as strong as RSA-3072. Asymmetric's real advantage is <b>key distribution and signatures</b>, not "more security". UT Austin's lecture: key sizes in the two approaches "are not directly comparable."</p></div>
+    </section>
+
+    <section class="block" id="hybrid">
+      <h2>5. Why real systems use both, and Diffie-Hellman <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="keyexchange"></div>
+      <p><b>Hybrid encryption:</b> use the slow public-key step once, for a small secret (the key), then the fast symmetric cipher for all the data. Microsoft Learn: "Typically, public-key encryption is used to encrypt a key and IV to be used by a secret-key algorithm. After the key and IV are transferred, secret-key encryption is used for the remainder of the session." There are two ways to get that shared key:</p>
+      <table>
+        <tr><th>Way</th><th>How</th><th>Where</th></tr>
+        <tr><td><b>Key transport</b></td><td>One side makes a random AES key and encrypts it with the other side's RSA public key</td><td>Older TLS (1.2) "RSA key exchange"; removed in TLS 1.3</td></tr>
+        <tr><td><b>Key agreement</b> (Diffie-Hellman)</td><td>Both sides compute the same secret; it is <b>never sent</b></td><td>TLS 1.3 (RFC 8446: key exchange is "(EC)DHE"), SSH (RFC 4253, section 8: "Diffie-Hellman Key Exchange")</td></tr>
+      </table>
+      <h3>Diffie-Hellman in plain words <span class="pill imp">🟡</span> <span class="pill gate">🎯</span></h3>
+      <ol>
+        <li>Both sides agree, in public, on two numbers: a big prime <b>p</b> and a base <b>g</b> (the "yellow paint").</li>
+        <li>Riya picks a secret <b>a</b>; Ravi picks a secret <b>b</b> (the secret colours). These are never sent.</li>
+        <li>Riya sends <b>gᵃ mod p</b>; Ravi sends <b>gᵇ mod p</b> (the mixtures). An attacker sees both but cannot practically work back to a or b for big numbers (this is the "discrete logarithm" problem).</li>
+        <li>Riya computes (gᵇ)ᵃ mod p, Ravi computes (gᵃ)ᵇ mod p. Both get <b>gᵃᵇ mod p</b>: the shared secret, which becomes the AES key.</li>
+      </ol>
+      <ul>
+        <li><b>Diffie-Hellman vs RSA</b> (Guru99 Q50): Diffie-Hellman only <b>agrees on a key</b> (Microsoft Learn: it "can be used only for key generation"); RSA can <b>encrypt</b> small data and <b>sign</b>.</li>
+        <li><b>Diffie-Hellman alone does not prove who is on the other side.</b> An attacker in the middle could run it separately with each side. So TLS adds a <b>signature</b> from the server's certificate key (RFC 8446 lists RSA, ECDSA and EdDSA for this). Details: <a href="../32-https-tls/">Lesson 32</a>.</li>
+        <li>🟢 <b>Forward secrecy</b> (Guru99 Q52): TLS 1.3 uses fresh ("ephemeral") Diffie-Hellman keys for every connection. RFC 8446: "all public-key based key exchange mechanisms now provide forward secrecy." So even if the server's long-term private key is stolen later, old recorded sessions stay unreadable.</li>
+      </ul>
+      <div class="mistake"><p><b>⚠️ "HTTPS encrypts the data with public and private keys."</b> GUVI's HTTPS answer says HTTPS "encrypts communications through public and private keys". More precisely: public-key cryptography is used to <b>agree the keys</b> and <b>prove the server's identity</b>; the page data itself is encrypted with <b>symmetric</b> session keys. underratedcoder puts it well: "They then agree session keys, and every byte after that is encrypted." Every TLS 1.3 cipher suite is symmetric: TLS_AES_128_GCM_SHA256 is the one every implementation "MUST" support (RFC 8446).</p></div>
+    </section>
+
+    <section class="block" id="hashing">
+      <h2>6. Hashing: a one-way fingerprint <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="hashing"></div>
+      <p class="sub"><b>Why does it exist?</b> Often you don't need to hide data; you need to <b>prove it did not change</b>, or to check a password without keeping it. Encryption is the wrong tool for that. A hash is a short "fingerprint" you can compare.</p>
+      <ul>
+        <li><b>Definition:</b> a hash function "maps data from any length to a fixed-length byte sequence" (Microsoft Learn). NIST describes it as "producing a short string of characters called a hash", and says "it is impossible to reconstruct the original message from the hash alone." Its output is also called a <b>digest</b> or message digest.</li>
+      </ul>
+      <table>
+        <tr><th>Property</th><th>Meaning</th></tr>
+        <tr><td><b>Fixed-size output</b></td><td>Any input, 5 bytes or 5 GB → same output size (SHA-256: 256 bits = 64 hex characters)</td></tr>
+        <tr><td><b>Deterministic</b></td><td>Same input → same hash, every time, on every computer</td></tr>
+        <tr><td><b>One-way</b></td><td>No key, no "decrypt": you cannot get the input back from the hash</td></tr>
+        <tr><td><b>Avalanche effect</b></td><td>A tiny change gives a totally different hash. NIST: "even a slight change to the message alters the resulting hash dramatically." Microsoft: one changed bit can change about 50% of the output</td></tr>
+        <tr><td><b>Collision resistant</b></td><td>Nobody can find two different inputs with the same hash. (Collisions must exist, since inputs are endless and outputs are fixed; they must just be infeasible to find.)</td></tr>
+      </table>
+      <h3>Real outputs (we computed these ourselves)</h3>
+      <pre>
+ Input (UTF-8, no newline)   Algorithm   Hash (hex)
+ "hello"                     SHA-256     2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+ "Hello"  (capital H)        SHA-256     185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969
+                                         → 125 of the 256 bits are different (avalanche)
+ 1,000,000 × "a"             SHA-256     cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0
+ "hello"                     MD5         5d41402abc4b2a76b9719d911017c592            (128 bits = 32 hex)
+ "hello"                     SHA-1       aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d    (160 bits = 40 hex)
+
+ Made with Node.js:   require('crypto').createHash('sha256').update('hello').digest('hex')
+ Checked with:        printf 'hello' | sha256sum          (Linux / Git Bash)
+                      certutil -hashfile hello.txt SHA256  (Windows, file containing just: hello)</pre>
+      <h3>Which hash algorithms are safe? <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Algorithm</th><th>Output</th><th>Status (with source)</th></tr>
+        <tr><td><b>MD5</b></td><td>128 bits</td><td>❌ <b>Broken.</b> RFC 6151: "MD5 is no longer acceptable where collision resistance is required such as digital signatures." Attacks cited there find a collision "in about one minute on a standard notebook PC".</td></tr>
+        <tr><td><b>SHA-1</b></td><td>160 bits</td><td>❌ <b>Broken.</b> First real collision shown on 23 February 2017 by CWI Amsterdam and Google ("SHAttered"). NIST retired it in December 2022: phase out by 31 December 2030; "migrate to SHA-2 or SHA-3 as soon as possible."</td></tr>
+        <tr><td><b>SHA-256</b> (SHA-2 family; also SHA-384, SHA-512)</td><td>256 bits</td><td>✅ Standard choice today (NIST FIPS 180-4).</td></tr>
+        <tr><td><b>SHA-3</b></td><td>e.g. 256 bits</td><td>✅ Newer NIST standard (FIPS 202).</td></tr>
+      </table>
+      <p style="color:var(--muted)">Some download pages still show MD5 or SHA-1 values. They can still catch <b>accidental</b> corruption, but never trust them against an attacker. 🟢 Do not confuse cryptographic hashes with the hash functions used in hash tables (data structures): those aim for speed, not security.</p>
+    </section>
+
+    <section class="block" id="passwords">
+      <h2>7. Uses of hashing: password storage and file integrity <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="passwords"></div>
+      <h3>7.1 How passwords should be stored (OWASP Password Storage Cheat Sheet)</h3>
+      <ul>
+        <li><b>Never plain text.</b> And <b>not encryption</b> either: OWASP says hashing is one-way, while encryption is two-way, so an attacker with the encrypted data and the key "can retrieve the original plaintext".</li>
+        <li><b>Salt</b> = "a unique, randomly generated string that is added to each password as part of the hashing process" (OWASP). It is made by the system, one per user, and stored next to the hash (it is not a secret). It makes two equal passwords hash differently and makes ready-made lookup tables of hashes (<b>rainbow tables</b>) useless.</li>
+        <li><b>Slow hash.</b> OWASP: "Fast hashing algorithms such as SHA-256 are not suitable for password storage" because "they allow attackers to perform large numbers of guesses quickly." Use, in OWASP's order: <b>Argon2id</b> → <b>scrypt</b> → <b>bcrypt</b> (legacy systems; work factor 10 or more; 72-byte password limit) → <b>PBKDF2</b> (when FIPS compliance is needed; 600,000+ iterations with HMAC-SHA-256).</li>
+        <li><b>Work factor</b> = "the number of iterations of the hashing algorithm" (OWASP); you can raise it as computers get faster. 🟢 A <b>pepper</b> is an extra secret shared by all passwords and kept outside the database.</li>
+      </ul>
+      <pre>
+ SIGN UP:  salt = random()                      LOGIN:  read salt + hash for "riya"
+           hash = slowHash(salt + password)             h = slowHash(salt + typed password)
+           store  riya | salt | hash                     h == stored hash ?  → yes: log in
+           (the password itself is never stored)        (the password is never decrypted: it can't be)
+
+ Demo values from the scene (Node's built-in scrypt, 32-byte output):
+   crypto.scryptSync('password123', 'x7Qp9LmA2vRt', 32) → a364b8b336b164732c78d9fe6dbfbdf1d441205cb9732eb72298aa38869f322b
+   crypto.scryptSync('password123', 'K2mzB8wQe4Yn', 32) → 4c0e02521c481974cc2f9b08575c52d32ba335af7f9fe0b1ad3b1cf8d8d875e5
+   Same password, different salts → completely different hashes.</pre>
+      <div class="mistake"><p><b>⚠️ Wrong definition seen on prep sites:</b> Guru99 and Tutorialspoint describe salting as "adding special characters" to passwords. That is not salting. A salt is <b>random data the system adds before hashing</b>, different for every user; the user never sees it. Also: if a website can email you your <b>old</b> password, it must be storing it in a reversible form, which is a bad sign.</p></div>
+      <h3>7.2 File integrity checks <span class="pill imp">🟡</span></h3>
+      <p>Download pages often publish a <b>SHA-256</b> value next to the file. After downloading, compute the hash yourself and compare. Different hash = the file is damaged or was changed.</p>
+      <pre>
+ Windows:  certutil -hashfile hello.txt SHA256          (or in PowerShell: Get-FileHash hello.txt)
+ Linux:    sha256sum hello.txt
+
+ Real output on our test file (it contains just the 5 letters: hello):
+   SHA256 hash of hello.txt:
+   2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+   CertUtil: -hashfile command completed successfully.</pre>
+      <p><b>The catch:</b> the published hash must come from a place you trust (an HTTPS page, or a signed file). An attacker who can replace the file on a mirror and also the hash next to it can fool you. Microsoft Learn notes that a plain hash sent with a message "does not establish the authenticity of the sender". That is why we need keys again: MAC/HMAC (section 10) and digital signatures (section 9).</p>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>8. Hashing vs encryption vs encoding <span class="pill must">🔴 Most confused trio</span></h2>
+      <div data-scene="compare"></div>
+      <p><b>Encoding</b> means changing data into another format so a system can carry or understand it. Auth0's guide: encoding transforms data "so that it can be understood and consumed by different systems", and "Encoding has no security purpose." <b>Base64</b> (RFC 4648) turns every 3 bytes into 4 characters from a 64-character alphabet (A–Z, a–z, 0–9, + and /), with "=" as padding. RFC 4648 itself warns that Base64 "visually hides otherwise easily recognized information" but "does not provide any computational confidentiality."</p>
+      <pre>
+ Base64("hello")               = aGVsbG8=
+ Base64("Aladdin:open sesame") = QWxhZGRpbjpvcGVuIHNlc2FtZQ==    (the example in RFC 7617, HTTP Basic login)
+ Decode it back, no key needed:  Buffer.from('aGVsbG8=', 'base64').toString()  → hello</pre>
+      <table>
+        <tr><th></th><th>Encoding (Base64)</th><th>Encryption (AES, RSA)</th><th>Hashing (SHA-256)</th></tr>
+        <tr><td>Purpose</td><td><b>Format / compatibility</b></td><td><b>Confidentiality</b> (secrecy)</td><td><b>Integrity</b> (detect change), password storage</td></tr>
+        <tr><td>Key?</td><td>No key</td><td><b>Yes</b></td><td>No key</td></tr>
+        <tr><td>Reversible?</td><td>Yes, by <b>anyone</b></td><td>Yes, <b>only with the key</b></td><td><b>No</b> (one-way)</td></tr>
+        <tr><td>Output size</td><td>Grows with input (about 4/3 of it)</td><td>About the input size</td><td><b>Fixed</b> (256 bits for SHA-256)</td></tr>
+        <tr><td>Security?</td><td><b>None</b></td><td>Yes</td><td>Yes (against change, not against reading)</td></tr>
+        <tr><td>Examples</td><td>Base64, URL encoding, ASCII, UTF-8</td><td>AES, ChaCha20, RSA</td><td>SHA-256, SHA-3; (MD5, SHA-1 broken)</td></tr>
+        <tr><td>Where you meet it</td><td>Email attachments (MIME, RFC 2045), data URLs, HTTP Basic auth header, JWT parts</td><td>HTTPS, Wi-Fi, disk encryption, messaging</td><td>Password storage, download checks, digital signatures</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ Say it like this:</b> "Encoding changes the format so data can be carried, like Base64; there is no key and anyone can reverse it, so it gives no security. Encryption uses a key to keep data secret, and it can be reversed only with the right key. Hashing is one-way: it turns any data into a fixed-size fingerprint that cannot be reversed, so it is used to check integrity and to store passwords."</p></div>
+      <div class="mistake"><ul>
+        <li><b>"Base64 is encryption."</b> No. HTTP Basic authentication sends "user:password" in Base64, and RFC 7617 says the user-id and password "are passed over the network as cleartext" unless TLS is used. A JWT's parts are Base64url-encoded (Auth0), so anyone can decode and read its payload; the signature only stops changes (Lesson 33).</li>
+        <li><b>"Hashing is one-way encryption."</b> Some sites say this (tpointtech). Better not to: encryption is defined by being reversible with a key; a hash has no key and no decryption.</li>
+        <li>🟢 The word "encoding" also appears in other places: line coding like Manchester encoding (physical layer, how bits become signals) and encoder/decoder circuits (Edureka Q47–48). Different topic, same word.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="signatures">
+      <h2>9. Digital signatures (and how certificates use them) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="signature"></div>
+      <p class="sub"><b>Why does it exist?</b> Encryption hides data but does not prove <b>who</b> sent it. A plain hash proves data is unchanged only if you already trust the hash. A digital signature proves both, using the key pair "the other way round".</p>
+      <ol>
+        <li><b>Sign:</b> hash the message, then use the <b>sender's private key</b> to create the signature from that hash. (Microsoft Learn describes the classic RSA view: the digest is "encrypted" with the private key.)</li>
+        <li><b>Send</b> the message + the signature. The message is <b>not</b> hidden.</li>
+        <li><b>Verify:</b> the receiver hashes the message itself and checks the signature with the <b>sender's public key</b>. Match → genuine and unchanged. Any change to the message → the check fails.</li>
+      </ol>
+      <ul>
+        <li><b>Gives:</b> integrity, authenticity and <b>non-repudiation</b>. FIPS 186-5: signatures "detect unauthorized modifications to data and to authenticate the identity of the signatory", and this is "known as non-repudiation since the signatory cannot easily repudiate the signature at a later time." (IBPS SO 2025 memory-based paper: "mainly used for non-repudiation" → digital signature.)</li>
+        <li><b>Does NOT give confidentiality</b> (Testbook MCQ). Microsoft Learn: "for the message to be secret, it must also be encrypted."</li>
+        <li><b>Algorithms</b> approved in FIPS 186-5 (2023): <b>RSA</b>, <b>ECDSA</b>, <b>EdDSA</b>. (The older DSA may now only verify old signatures.)</li>
+      </ul>
+      <table>
+        <tr><th>I want to…</th><th>Use this key</th></tr>
+        <tr><td>Send Ravi a secret</td><td>Encrypt with <b>Ravi's public key</b></td></tr>
+        <tr><td>Read a secret sent to me</td><td>Decrypt with <b>my private key</b></td></tr>
+        <tr><td>Sign something</td><td>Sign with <b>my private key</b></td></tr>
+        <tr><td>Check Riya's signature</td><td>Verify with <b>Riya's public key</b></td></tr>
+      </table>
+      <p><b>Memory line:</b> "<b>Encrypt with THEIR public key. Sign with YOUR private key.</b>" The private key is always used by its owner: to decrypt and to sign.</p>
+      <h3>Where signatures are used</h3>
+      <ul>
+        <li><b>Certificates (HTTPS):</b> a certificate is a document (format <b>X.509</b>) holding a website's <b>name and public key</b>, <b>signed by a Certificate Authority (CA)</b>. RFC 5280: certificates "bind public key values to subjects", and "The binding is asserted by having a trusted CA digitally sign each certificate." Your browser checks that signature with the CA's public key. This is how you know the "padlock" really belongs to the bank. Full story: <a href="../32-https-tls/">Lesson 32</a>.</li>
+        <li><b>SSH key login:</b> you put your public key on the server; at login your computer signs with your private key. RFC 4252: "the possession of a private key serves as authentication." See <a href="../34-ftp-smtp-ssh/">Lesson 34</a>.</li>
+        <li><b>Login tokens (JWT):</b> a token signed with RS256 ("RSASSA-PKCS1-v1_5 using SHA-256") or ES256 ("ECDSA using P-256 and SHA-256") (RFC 7518). See <a href="../33-cookies-sessions-tokens/">Lesson 33</a>.</li>
+        <li><b>Software updates and apps:</b> code signing, so your device installs only genuine updates (Guru99 Q62 asks about Microsoft's Authenticode).</li>
+      </ul>
+      <table>
+        <tr><th>Digital signature</th><th>Digital certificate</th></tr>
+        <tr><td>A value computed over some data with a private key</td><td>A document (X.509) that holds a public key + its owner's name</td></tr>
+        <tr><td>Proves this data came from the key owner and is unchanged</td><td>Proves which public key belongs to which website or person</td></tr>
+        <tr><td>Made by the sender</td><td>Issued and signed by a CA</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="hmac">
+      <h2>10. MAC / HMAC, and the "integrity ladder" <span class="pill aware">🟢 Awareness</span></h2>
+      <p>A <b>MAC</b> (message authentication code) is a check value made from the data <b>and a shared secret key</b>. <b>HMAC</b> (RFC 2104) builds one from a normal hash: HMAC = H(K ⊕ opad, H(K ⊕ ipad, message)). Only someone with the key can make or check it. Example (computed with Node): HMAC-SHA256 with key "my-secret-key" over "Pay Ravi Rs 500" = <code>5d8c5409b0a70e39…e8bf1c</code>.</p>
+      <table>
+        <tr><th>Check</th><th>Key?</th><th>Catches</th><th>Can an attacker fake it?</th><th>Used in</th></tr>
+        <tr><td>Parity, checksum, CRC (Lesson 19)</td><td>No</td><td><b>Accidental</b> bit errors</td><td>Yes: just recompute it</td><td>Ethernet FCS, TCP/UDP checksum</td></tr>
+        <tr><td>Hash (SHA-256)</td><td>No</td><td>Any change, if the hash is trusted</td><td>Yes, if they can replace the hash too</td><td>Download checks, inside signatures</td></tr>
+        <tr><td><b>HMAC</b></td><td>Shared secret</td><td>Any change + proves it came from a key holder</td><td>No (needs the key)</td><td>JWT HS256 ("HMAC using SHA-256", RFC 7518), GitHub webhooks (X-Hub-Signature-256: HMAC-SHA256)</td></tr>
+        <tr><td><b>Digital signature</b></td><td>Private key (verify with public)</td><td>Any change + proves who signed + non-repudiation</td><td>No (needs the private key)</td><td>Certificates, SSH, app updates</td></tr>
+      </table>
+      <p style="color:var(--muted)">Why HMAC has no non-repudiation: both sides hold the same key, so either could have made it. 🟢 GitHub's docs also warn: when comparing HMACs in code, "Never use a plain == operator"; use a constant-time comparison.</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example: logging in to your bank website</h2>
+      <table>
+        <tr><th>What happens</th><th>Tool from this lesson</th></tr>
+        <tr><td>Your browser checks that the site's certificate is genuine</td><td><b>Digital signature</b> by a CA (X.509 certificate), Lesson 32</td></tr>
+        <tr><td>Browser and server agree on session keys</td><td><b>Diffie-Hellman</b> (ECDHE in TLS 1.3): asymmetric</td></tr>
+        <tr><td>Your password and every page travel</td><td><b>AES-GCM or ChaCha20</b>: symmetric</td></tr>
+        <tr><td>The server checks your password</td><td>Recompute a <b>salted slow hash</b> (Argon2id / bcrypt) and compare</td></tr>
+        <tr><td>The server gives you a login token</td><td>JWT: <b>Base64url-encoded</b> (readable!) and <b>signed</b> with HMAC or RSA/ECDSA, Lesson 33</td></tr>
+        <tr><td>You download the bank's app update</td><td><b>Code signature</b> checked by your phone; you can also compare a <b>SHA-256</b> value</td></tr>
+        <tr><td>A developer at the bank deploys code with <code>git push</code> over SSH</td><td><b>SSH key pair</b>: a signature proves the developer's identity, Lesson 34</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> (1) <b>Never write your own crypto</b>; use TLS and well-known libraries. (2) Store passwords with <b>Argon2id or bcrypt</b> through a library, never MD5/SHA-256 alone, never encrypted, never plain. (3) <b>Base64 is not protection</b>: an API key "hidden" in Base64 in a config file is still exposed. (4) Use <b>SHA-256</b> for integrity, <b>HMAC</b> when two services share a secret (webhooks), <b>signatures</b> when anyone must verify. (5) Keep <b>private keys</b> out of Git and logs; a leaked private key breaks everything built on it.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"Encryption converts readable plaintext into unreadable ciphertext using a key, so only someone with the right key can read it. In symmetric encryption, like AES, one shared key encrypts and decrypts; it is fast. In asymmetric encryption, like RSA, a public key encrypts and only the matching private key decrypts; it is slower but solves key sharing. Hashing is different: it is a one-way function that gives a fixed-size fingerprint, like SHA-256, used for integrity and password storage."</p>
+      <h3>🗣️ 30-second answer: "What is the difference between symmetric and asymmetric encryption?"</h3>
+      <p class="say">"Symmetric encryption uses a single shared secret key for both encryption and decryption. It is very fast, so it is used for bulk data; AES is the standard. Its problem is getting the key to the other side safely, and every pair of users needs its own key. Asymmetric encryption uses a key pair: a public key that anyone can use to encrypt, and a private key that only the owner uses to decrypt or to sign. RSA and elliptic-curve cryptography are examples. It solves key distribution and enables digital signatures, but it is much slower. That's why HTTPS uses both: public-key cryptography to agree the session key and authenticate the server, then AES for the data."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many opened pages asked them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is the difference between symmetric and asymmetric encryption? (11 pages, incl. Cognizant GenC; in the IBPS SO syllabus)</summary>Symmetric: one shared secret key, very fast, bulk data, key-sharing problem, n(n−1)/2 keys; AES. Asymmetric: public/private key pair, much slower, small data, key sharing solved, 2n keys, enables signatures; RSA, ECC. Real systems use both (section 4).</details>
+      <details class="qa"><summary>Q2. What is encryption and decryption, and why is encryption important on a network? (9 pages, counting "What is cryptography?": Guru99 Q82, SoftwareTestingHelp Q50, Simplilearn, Edureka…)</summary>Encryption turns plaintext into ciphertext with a cipher and a key; decryption reverses it with the right key. It matters because data crosses networks we don't control: without it anyone on the path (café Wi-Fi, ISP) can read or change it. It provides confidentiality.</details>
+      <details class="qa"><summary>Q3. What is salting? How should passwords be stored? (6 pages: Edureka, Guru99 Q33, PyNet Labs, The Forage, Final Round AI, Tutorialspoint)</summary>Never plain, never encrypted: hash them with a slow password hash (Argon2id, scrypt, bcrypt, PBKDF2) plus a unique random salt per user, stored with the hash. The salt makes equal passwords hash differently and defeats rainbow tables; slowness makes guessing expensive (OWASP).</details>
+      <details class="qa"><summary>Q4. How is hashing different from encryption? (and from encoding) (5 pages: Edureka, tpointtech Q12, The Forage, Final Round AI Q5, CodeSignal)</summary>Encryption is two-way with a key (confidentiality). Hashing is one-way, no key, fixed-size output (integrity, passwords). Encoding (Base64) is two-way with no key: format only, no security (section 8).</details>
+      <details class="qa"><summary>Q5. What is the RSA algorithm? (Guru99 Q98, Edureka Q46, Final Round AI Q3)</summary>The most common public-key (asymmetric) algorithm. Keys are built from two large primes; the public key encrypts or verifies, the private key decrypts or signs. Its security rests on how hard it is to factor the huge product of the primes. It is slow, so it protects keys and signatures, not bulk data. Common key size: 2048 bits or more.</details>
+      <details class="qa"><summary>Q6. What is a digital signature? (Simplilearn, Edureka, Final Round AI Q7; IBPS SO MCQ)</summary>A value made by hashing a message and signing the hash with the sender's private key. Anyone verifies it with the sender's public key. It proves integrity, authenticity and non-repudiation, but not confidentiality. Certificates, SSH keys and signed tokens use it.</details>
+      <details class="qa"><summary>Q7. What are common hashing algorithms? Are MD5 and SHA-1 safe? (tpointtech Q14, Final Round AI Q6 and Q21)</summary>SHA-256 (SHA-2) and SHA-3 are the safe choices. MD5 (128-bit) and SHA-1 (160-bit) are broken: practical collisions exist (RFC 6151; SHAttered 2017), and NIST is phasing SHA-1 out by 2030. Neither MD5 nor plain SHA-256 should be used alone for passwords.</details>
+      <details class="qa"><summary>Q8. What is Diffie-Hellman? How is it different from RSA? (Guru99 Q50, Final Round AI Q10)</summary>A key-agreement method: both sides exchange public values and each computes the same shared secret, which is never sent. RSA can encrypt and sign; Diffie-Hellman only agrees on a key and needs signatures to prove identity. TLS 1.3 uses (EC)DHE.</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why does HTTPS use both symmetric and asymmetric encryption?</summary>Asymmetric is slow but solves key sharing and proves identity; symmetric is fast but needs a shared key. So TLS uses public-key cryptography once to agree session keys and authenticate the server, then AES or ChaCha20 for all data. (underratedcoder lists "compare symmetric vs asymmetric in TLS handshake aloud" as a practice task for top companies.)</details>
+      <details class="qa"><summary>To send a secret message to Ravi, which key do you use? To sign it?</summary>Encrypt with Ravi's public key (he decrypts with his private key). Sign with your own private key (anyone verifies with your public key).</details>
+      <details class="qa"><summary>Is asymmetric encryption more secure than symmetric?</summary>Not by itself. Strength depends on the algorithm and key size (AES-128 ≈ RSA-3072). Asymmetric's advantage is key distribution and signatures.</details>
+      <details class="qa"><summary>Can you decrypt a hash?</summary>No. There is no key and no decryption. Attackers can only guess inputs and compare hashes, which is why passwords need salts and slow hashes.</details>
+      <details class="qa"><summary>Why not encrypt passwords instead of hashing them?</summary>Encryption is reversible: the key must be on the server, so an attacker who steals the database and the key gets every password. A hash cannot be reversed, and the server never needs the original.</details>
+      <details class="qa"><summary>What is the avalanche effect?</summary>A tiny input change gives a completely different hash: about half the output bits flip. "hello" and "Hello" share almost nothing in their SHA-256 values (125 of 256 bits differ).</details>
+      <details class="qa"><summary>What is a hash collision?</summary>Two different inputs with the same hash. They must exist (fixed output size) but must be infeasible to find. Practical collisions were found for MD5 and SHA-1, so they are broken.</details>
+      <details class="qa"><summary>Checksum/CRC vs hash vs digital signature?</summary>Checksum/CRC: accidental errors only; anyone can recompute. Hash: any change, if the hash itself is trusted. HMAC: shared key. Signature: private key, anyone verifies, non-repudiation (section 10).</details>
+      <details class="qa"><summary>Is a JWT encrypted?</summary>A normal (signed) JWT is not: its parts are Base64url-encoded, so anyone can read the payload. The signature (HMAC or RSA/ECDSA) only stops changes. Never put secrets in it (Lesson 33).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"Base64 is encryption." It is <b>encoding</b>: no key, anyone decodes it.</li>
+        <li>"Hashing is encryption" or "we decrypt the hash at login." A hash is one-way; at login you <b>hash again and compare</b>.</li>
+        <li>"Sign with the public key" or "encrypt for Ravi with my private key." Encrypt with the <b>receiver's public</b> key; sign with <b>your private</b> key.</li>
+        <li>"A digital signature keeps the message secret." It gives integrity, authenticity and non-repudiation, <b>not confidentiality</b>.</li>
+        <li>"HTTPS encrypts the data with RSA." The data is encrypted with <b>symmetric</b> keys; public-key crypto agrees the keys and proves identity.</li>
+        <li>"MD5 or SHA-256 is fine for passwords." Use <b>Argon2id / bcrypt / scrypt / PBKDF2</b> with a salt.</li>
+        <li>"Salting means adding special characters to your password." A salt is <b>random data the system adds</b> before hashing, unique per user.</li>
+        <li>"The algorithm must be kept secret." The algorithm is public; <b>the key</b> is the secret.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p style="color:var(--muted)">Status check: the GATE CS 2026 syllabus (Section 10: Computer Networks) has no network-security topics, and GATE Overflow tags the old RSA and Diffie-Hellman questions "out-of-gatecse-syllabus". These facts still matter for <b>IBPS SO (IT)</b>, other bank/PSU IT exams and old-paper practice.</p>
+      <ul>
+        <li><b>Number of keys for n users:</b> symmetric <b>n(n−1)/2</b>; asymmetric <b>2n</b> (n pairs) (UT Austin CS361). n = 10 → 45 vs 20; n = 100 → 4,950 vs 200.</li>
+        <li><b>Key space:</b> an n-bit key gives <b>2ⁿ</b> possible keys (Testbook). DES: 56-bit key → 2⁵⁶; AES-128 → 2¹²⁸.</li>
+        <li><b>DES</b> (FIPS 46-3): 64-bit block, 64-bit key of which <b>56 bits</b> are used (8 are parity), 16 rounds; withdrawn 2005. <b>3DES/TDEA</b>: E-D-E with three DES keys. <b>AES</b> (FIPS 197): 128-bit block; 128/192/256-bit keys; <b>10/12/14 rounds</b>.</li>
+        <li><b>Names:</b> symmetric = secret-key = conventional = private-key encryption; asymmetric = public-key. "Which does not use a key?" → <b>message digest (hash)</b> (Testbook).</li>
+        <li><b>Who uses which key:</b> encrypt with the <b>receiver's public</b> key, decrypt with the <b>receiver's private</b> key; sign with the <b>sender's private</b> key, verify with the <b>sender's public</b> key. Digital signature → integrity, authentication, <b>non-repudiation</b>; <b>not confidentiality</b>. Certificate format: <b>X.509</b>.</li>
+        <li><b>Hash sizes:</b> MD5 128 bits, SHA-1 160 bits, SHA-256 256 bits, SHA-512 512 bits.</li>
+        <li><b>Classical ciphers:</b> <b>substitution</b> replaces letters (Caesar cipher, shift 3: HELLO → KHOOR); <b>transposition</b> rearranges their order. <b>Block</b> vs <b>stream</b> ciphers (section 2).</li>
+        <li><b>Base64 size:</b> every 3 bytes → 4 characters (30 bytes → 40 characters).</li>
+      </ul>
+      <h3>RSA numerical (asked in GATE CSE 2017 Set 1, Q44; Testbook MCQs) <span class="pill gate">🎯</span></h3>
+      <pre>
+ Key generation:  n = p × q,   φ(n) = (p − 1)(q − 1),   pick e with gcd(e, φ) = 1,   d = e⁻¹ mod φ   (e × d mod φ = 1)
+ Encrypt:  C = Mᵉ mod n          Decrypt:  M = Cᵈ mod n          Public key = (e, n), private key = (d, n)
+
+ GATE CSE 2017:  p = 13, q = 17, public key e = 35 → private key d = ?
+   n = 221,  φ = 12 × 16 = 192,  35 × d ≡ 1 (mod 192) → d = 11   (35 × 11 = 385 = 2 × 192 + 1)   Answer: 11
+
+ Tiny full example:  p = 3, q = 11 → n = 33, φ = 20, e = 3 → d = 7 (3 × 7 = 21 = 20 + 1)
+   M = 4:  C = 4³ mod 33 = 64 mod 33 = 31;   back:  31⁷ mod 33 = 4  ✔
+ (all values checked with a script)</pre>
+      <h3>Diffie-Hellman numerical (GATE IT 2005 Q79 per GATE Overflow; examside lists it as GATE CSE 2005)</h3>
+      <pre>
+ Modulus p = 7, primitive root g = 3; A's secret a = 2, B's secret b = 5
+   A sends 3² mod 7 = 2;   B sends 3⁵ mod 7 = 243 mod 7 = 5
+   A computes 5² mod 7 = 4;   B computes 2⁵ mod 7 = 32 mod 7 = 4   → shared key = 4  (checked with a script)</pre>
+      <ul>
+        <li><b>Memory-based IBPS SO IT Mains 2025</b> (Adda247, not official): "In Asymmetric Encryption, which key is used to encrypt the message before sending?" → receiver's public key · "standard used for digital certificates in a public key infrastructure?" → X.509 · "mainly used for non-repudiation?" → digital signature.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://blockchain.mit.edu/hash/" target="_blank" rel="noopener">MIT Blockchain demo: Hash</a></td><td>An <b>interactive</b> box: type anything and watch its SHA-256 hash change with every letter. The fastest way to "feel" the avalanche effect. Opened and checked.</td></tr>
+        <tr><td><a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef (by GCHQ)</a></td><td>A browser tool where you can try Base64, AES and hashes yourself; its README says data is processed in your browser. Found by search.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ssl/how-does-public-key-encryption-work/" target="_blank" rel="noopener">Cloudflare Learning: How does public key cryptography work?</a></td><td>A clear explainer of public/private keys and how TLS uses them to agree session keys. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Password Storage Cheat Sheet</a></td><td>The industry reference for salts, Argon2id, bcrypt, scrypt and PBKDF2 (section 7 quotes it). Opened and checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=Computerphile+Secret+Key+Exchange+Diffie-Hellman" target="_blank" rel="noopener">YouTube search: "Computerphile Secret Key Exchange (Diffie-Hellman)"</a></td><td>Dr Mike Pound explains Diffie-Hellman with the paint idea (about 9 minutes, per listing sites). ⚠️ <b>Search link</b>: the youtube.com page itself was not opened.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=Computerphile+Hashing+Algorithms+and+Security" target="_blank" rel="noopener">YouTube search: "Computerphile Hashing Algorithms and Security"</a></td><td>Tom Scott on what hashes are for and why old ones get replaced. ⚠️ <b>Search link</b>: a specific video URL was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>Encryption</b> = plaintext → ciphertext with a <b>key</b>; reversible with the key; gives <b>confidentiality</b>. The algorithm is public, the key is secret.</li>
+        <li><b>Symmetric</b> = one shared key, very fast, AES (128-bit block; 128/192/256-bit keys); problem: key sharing, n(n−1)/2 keys. <b>Asymmetric</b> = public + private key pair, slow, RSA / ECC; solves key sharing, 2n keys, enables signatures.</li>
+        <li><b>Real systems use both</b>: public-key crypto (Diffie-Hellman + certificate signature) to agree a key and prove identity, then AES for the data (TLS 1.3, Lesson 32).</li>
+        <li><b>Hashing</b> = one-way, no key, fixed size (SHA-256: 256 bits), deterministic, avalanche, collision resistant. MD5 and SHA-1 are broken. Passwords: <b>salt + slow hash</b> (Argon2id, bcrypt). <b>Encoding</b> (Base64) = format only, no security.</li>
+        <li><b>Digital signature</b> = sign with the sender's private key, verify with the sender's public key → integrity, authenticity, non-repudiation (not secrecy). Certificates (X.509), SSH keys and JWTs use them. HMAC = hash + shared key.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 62 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What are plaintext, ciphertext and a key? What is the difference between encryption and decryption?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Plaintext is the normal readable data; ciphertext is the scrambled output; a key is the secret value the cipher (algorithm) uses. Encryption turns plaintext into ciphertext using the key; decryption turns ciphertext back into plaintext, which needs the right key. The algorithm can be public; the key must stay secret.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Symmetric encryption is much faster. Why can't we use only symmetric encryption on the internet, and how does HTTPS solve it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Both sides need the same secret key first, and sending it over the network lets an attacker copy it (key-sharing problem); also n users would need n(n−1)/2 keys. HTTPS uses public-key cryptography (Diffie-Hellman key agreement, plus a certificate signature to prove the server's identity) to agree a fresh session key, then encrypts all data with fast symmetric AES or ChaCha20.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You are building the sign-up and login for an app. How will you store the users' passwords, and why not encrypt them?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Generate a unique random salt per user and store salt + slowHash(salt + password) using Argon2id or bcrypt (via a library). At login, recompute with the stored salt and compare. Not encryption, because it is reversible: the key would sit on the server and a breach would expose every password. Not MD5/SHA-256 alone, because fast hashes allow huge numbers of guesses; the salt defeats rainbow tables and makes equal passwords hash differently.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Compare encoding, encryption and hashing: purpose, key, reversibility and one example each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Encoding: format/compatibility, no key, reversible by anyone, no security (Base64). Encryption: confidentiality, uses a key, reversible only with the key (AES, RSA). Hashing: integrity and password storage, no key, not reversible, fixed-size output (SHA-256).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> How does a digital signature work, and what does it prove? Which key signs and which verifies?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The sender hashes the message and creates a signature from that hash with its private key; it sends message + signature. The receiver hashes the message and verifies the signature with the sender's public key. A match proves integrity (unchanged), authenticity (from the private-key holder) and non-repudiation. It does not hide the message; that needs encryption.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> In asymmetric encryption, which key does Riya use to encrypt a message so that only Ravi can read it?
+        <div class="opts"><button data-k="a">(a) Riya's private key</button><button data-k="b">(b) Ravi's public key</button><button data-k="c">(c) Riya's public key</button><button data-k="d">(d) Ravi's private key</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Only Ravi's private key can decrypt it. (Asked in the memory-based IBPS SO IT Mains 2025 paper.)</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> Ten people want to talk privately in pairs using only symmetric encryption. How many keys are needed?
+        <div class="opts"><button data-k="a">(a) 10</button><button data-k="b">(b) 20</button><button data-k="c">(c) 45</button><button data-k="d">(d) 100</button></div>
+        <div class="feedback explain">Answer: <b>(c) 45</b> = n(n−1)/2 = 10 × 9 / 2. With asymmetric encryption: 2n = 20 keys.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> Which of these is NOT a security mechanism, because anyone can reverse it without a key?
+        <div class="opts"><button data-k="a">(a) AES</button><button data-k="b">(b) SHA-256 with a salt</button><button data-k="c">(c) RSA</button><button data-k="d">(d) Base64</button></div>
+        <div class="feedback explain">Answer: <b>(d) Base64</b>: an encoding, not encryption (RFC 4648: no "computational confidentiality").</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../36-type-a-url/">← Lesson 36</a> · <a href="../../index.html">All lessons</a> · Next: <b>Lesson 38: Firewall, VPN, Proxy</b> (coming soon)</p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

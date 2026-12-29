@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 35: APIs, REST and WebSockets | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 35</h4>
+    <a href="#api">1. What is an API?</a>
+    <a href="#rest">2. What is REST?</a>
+    <a href="#constraints">3. The REST constraints</a>
+    <a href="#crud">4. Resources, methods, status codes</a>
+    <a href="#idempotency">5. Idempotency, PUT vs POST vs PATCH</a>
+    <a href="#design">6. Design a small REST API</a>
+    <a href="#soap">7. REST vs SOAP (+ GraphQL, gRPC)</a>
+    <a href="#realtime">8. Live updates: polling to WebSocket</a>
+    <a href="#websocket">9. WebSockets: the handshake</a>
+    <a href="#wsvshttp">10. WebSocket vs HTTP, when to use</a>
+    <a href="#example">11. Real-world example</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 6 · Application Layer &amp; Web</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 35: APIs, REST and WebSockets</h1>
+      <p class="oneliner">In one line: an <b>API</b> is a contract that says how one program may ask another for data or actions. A <b>REST API</b> is the most common style on the web: every thing is a <b>resource</b> with a URL (like <code>/users/42</code>), you act on it with HTTP methods (GET, POST, PUT, PATCH, DELETE), you get back JSON and a status code, and every request stands alone (<b>stateless</b>). When the server must <b>push</b> updates the moment they happen (chat, live scores), apps use a <b>WebSocket</b>: one HTTP request is upgraded (<b>101 Switching Protocols</b>) into a long-lived, two-way connection.</p>
+      <p style="color:var(--muted)">Recap: <a href="../03-network-architecture/">Lesson 3</a> showed client-server and 3-tier apps (frontend → backend API → database). <a href="../15-ports-sockets/">Lesson 15</a> showed sockets (and warned that a socket is not a WebSocket). <a href="../26-tcp-handshake/">Lesson 26</a> showed how a TCP connection opens. <a href="../31-http/">Lesson 31</a> covers HTTP methods, status codes and headers, and <a href="../33-cookies-sessions-tokens/">Lesson 33</a> covers cookies, sessions and tokens. The full journey of one page load comes in Lesson 36. This lesson uses those pieces to answer: <b>how do programs talk to each other over the web, and how does a server send live updates?</b></p>
+      <div class="explain" style="margin-top:10px"><b>📊 How important is this lesson? (honest answer)</b><ul>
+        <li><b>Classic CN fresher lists rarely ask it.</b> We opened GUVI, Tecmint, Guru99, Simplilearn (CN), PrepInsta, Unstop (networking), GeeksforGeeks (networking) and Masai School: none has a REST or WebSocket question. Only underratedcoder asks "What is a WebSocket and when is it used?" and "What is gRPC vs REST?", and Masai School's HTTP-methods answer points to a REST explainer.</li>
+        <li><b>Developer and backend lists ask it a lot.</b> "What is REST?", "PUT vs PATCH", "What is idempotency?", "REST vs SOAP" appear on placementpreparation.io's REST page, Internshala, Simplilearn, DataCamp, roadmap.sh, Educative, Hackr.io, Testbook and Unstop's backend list. If your resume shows a web project, expect these.</li>
+        <li><b>Company pages:</b> placementpreparation.io's Accenture and Cognizant GenC pages tell candidates to study "client-server interactions … HTTP/HTTPS protocols, RESTful APIs, and WebSockets" (a study tip, not a question). The Cognizant GenC page also asks: "Describe the steps to set up a simple RESTful API using Node.js and Express." These are third-party prep sites, not the companies.</li>
+        <li><b>GATE / Govt:</b> the official GATE 2027 CS syllabus lists only "DNS and HTTP" at the application layer, so REST and WebSockets are not GATE topics. Bank IT-officer exams may ask full forms (REST, SOAP, WSDL, JSON). See the corner below.</li>
+      </ul></div>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (pages we opened):</b> "What is a REST API?" (placementpreparation.io REST page Q1; Simplilearn Q1; Testbook Q1; Hackr.io Q1; Indeed: "What's REST API?") · "What is REST?" (Internshala Q1; Educative Q1; Guru99 web services Q23) · "What does REST stand for, and what are its architectural constraints?" (placementpreparation.io Q2; DataCamp Q1; roadmap.sh Q20) · "What does stateless mean in REST?" (Internshala Q11; Simplilearn Q5; roadmap.sh Q11; DataCamp Q6; Educative Q9; Hackr.io Q7) · "What is the difference between PUT and PATCH?" (Simplilearn Q6; Internshala Q17; DataCamp Q5; placementpreparation.io Q6) · "When should you use put vs. post?" (roadmap.sh Q17; DataCamp Q4; Educative Q8) · "What is idempotency?" (Simplilearn; roadmap.sh Q12; DataCamp Q11; Hackr.io Q20; placementpreparation.io Q15; Unstop backend Q48) · "What is the difference between REST and SOAP?" (placementpreparation.io Q3; DataCamp Q2; roadmap.sh Q31; Educative Q12; Hackr.io Q11; Testbook Q3; Unstop backend Q4) · "How do you version a REST API?" / "How does pagination work?" (roadmap.sh Q21, Q27; Educative Q14, Q15; DataCamp Q19, Q20) · "What is a WebSocket and when is it used?" (underratedcoder Q22) / "What are web sockets?" (Unstop backend Q27) / "How does WebSocket differ from HTTP?" and "Describe the WebSocket handshake process." (Java Guides Q2, Q3) · "When should you use WebSockets versus SSE?" (DataCamp Q44) · "What is gRPC vs REST?" (underratedcoder Q23; Unstop backend Q57).</div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="api">
+      <h2>1. What is an API? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="api"></div>
+      <p class="sub"><b>Why does it exist?</b> Programs need each other. A weather app needs data that lives on the weather service's servers. A shopping site needs a payment service to charge your card. One program cannot reach inside another program's code or database (that would be unsafe and would break whenever the other side changed). They need an agreed way to ask. That agreement is an <b>API</b>.</p>
+      <ul>
+        <li><b>API = Application Programming Interface.</b> AWS's definition: APIs are "mechanisms that enable two software components to communicate with each other". In simple words: <b>a contract</b> that lists what you may ask for, exactly how to ask (format, parameters, authentication) and what you get back.</li>
+        <li><b>Client</b> = the program that sends the request (the weather app). <b>Server</b> = the program that answers (AWS: "The application sending the request is called the client, and the application sending the response is called the server").</li>
+        <li><b>Endpoint</b> = one address that does one job, e.g. <code>GET https://api.example.com/weather?city=Pune</code>. An API is usually a set of endpoints.</li>
+        <li><b>API documentation</b> = the written contract: every endpoint, its inputs, outputs and errors.</li>
+      </ul>
+      <div class="explain"><p><b>The restaurant picture (use it carefully):</b> the <b>menu</b> is the API: it lists what you can order and how, but not how the kitchen cooks. You (the <b>client</b>) order from the menu; the <b>kitchen</b> (server code and database) stays hidden; the waiter carries your order and brings the dish (like HTTP carrying requests and responses). Where the picture breaks: a real API also has rules a menu doesn't (authentication, status codes, rate limits), and the API is the <b>contract</b>, not the waiter. Interviewers like the analogy, but follow it with the technical definition.</p></div>
+      <table>
+        <tr><th></th><th>Library / OS API</th><th>Web API</th></tr>
+        <tr><td>Where the other side runs</td><td>Inside the same program or machine</td><td>On another computer, across the network</td></tr>
+        <tr><td>How you call it</td><td>A function call: Python's <code>len()</code>, Java's <code>list.add()</code>, the socket calls <code>connect()</code> and <code>send()</code> from Lesson 15</td><td>An HTTP request: method + URL + headers + body (Lesson 31)</td></tr>
+        <tr><td>What comes back</td><td>A return value</td><td>A status code + data, usually JSON</td></tr>
+        <tr><td>Examples</td><td>Language standard libraries, OS system calls</td><td>Weather, maps, payment and login APIs; your own app's backend</td></tr>
+      </table>
+      <p><b>Types by who may use them 🟢</b> (AWS): <b>private</b> (inside one company), <b>public</b> (anyone, often with a free API key), <b>partner</b> (only approved business partners).</p>
+      <pre>// Calling a web API from JavaScript (a real public test API, JSONPlaceholder)
+const res  = await fetch("https://jsonplaceholder.typicode.com/todos/1");
+const todo = await res.json();
+console.log(res.status, todo);   // 200 { userId: 1, id: 1, title: "delectus aut autem", completed: false }</pre>
+      <p style="color:var(--muted)">Final Round AI's networking list asks exactly this: "Write a JavaScript function that fetches data from a public API and logs the response." (Q25)</p>
+    </section>
+
+    <section class="block" id="rest">
+      <h2>2. What is REST? <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub"><b>Why a "style"?</b> Anyone can invent an API in any shape: <code>/getUserDetails</code>, <code>/doDeleteUser</code>, one URL for everything… Every API would then work differently. REST is a set of design rules that makes web APIs predictable, so a developer who knows one REST API can guess how another works.</p>
+      <ul>
+        <li><b>REST = REpresentational State Transfer.</b> It is an <b>architectural style</b> (a set of design rules), described by <b>Roy Fielding</b> in his PhD dissertation at the <b>University of California, Irvine (2000)</b>. It is <b>not</b> a protocol, a standard, a library or a file format. Guru99: "REST itself is not a standard, while it uses various standards such as HTTP, URL".</li>
+        <li><b>REST API / RESTful API</b> = a web API that follows the REST rules.</li>
+        <li><b>Resource</b> = any thing the API exposes: a user, a book, an order. Fielding: "Any information that can be named can be a resource." Each resource has its own URL: <code>/books/17</code>.</li>
+        <li><b>Representation</b> = the form in which a resource is sent, usually <b>JSON</b> (sometimes XML, HTML or text). Fielding: "a sequence of bytes, plus representation metadata to describe those bytes" (for example the <code>Content-Type</code> header, such as <code>application/json</code>).</li>
+        <li><b>The name, decoded:</b> the client receives a <b>representation</b> of a resource's current <b>state</b> (e.g. the JSON of book 17), and changes that state by <b>transferring</b> a new representation back (e.g. a PATCH with <code>{"available": false}</code>).</li>
+        <li><b>JSON</b> = JavaScript Object Notation: RFC 8259 calls it "a lightweight, text-based, language-independent data interchange format". It has objects <code>{ }</code>, arrays <code>[ ]</code>, strings, numbers, booleans and null. Every language can read it, which is why REST APIs use it.</li>
+      </ul>
+      <table>
+        <tr><th>HTTP</th><th>REST</th></tr>
+        <tr><td>A <b>protocol</b>: the actual rules for requests and responses on the wire (Lesson 31)</td><td>A <b>style</b>: rules for how to design an API's URLs, methods and responses</td></tr>
+        <tr><td>Used by browsers, APIs, file downloads, everything on the web</td><td>Used to design web APIs; in practice REST APIs run over HTTP</td></tr>
+        <tr><td>Defines GET, POST, status codes, headers</td><td>Says: use those methods and codes with their real meaning, on resource URLs</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "REST, Representational State Transfer, is an architectural style for web APIs, from Roy Fielding's 2000 dissertation. Everything is a resource with a URL, clients use standard HTTP methods on those URLs, data usually travels as JSON, and every request is stateless and self-contained."</p></div>
+    </section>
+
+    <section class="block" id="constraints">
+      <h2>3. The REST constraints, in plain words <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="stateless"></div>
+      <p>An API is "RESTful" when it follows these rules from Fielding's chapter 5. Five are required and one (code on demand) is optional, so some lists say "<b>five</b> constraints" (Educative) and others say "<b>six</b>" (roadmap.sh, DataCamp). Both are counting the same rules.</p>
+      <table>
+        <tr><th>Constraint</th><th>What it means</th><th>Why it helps</th></tr>
+        <tr><td><b>1. Client-server</b></td><td>The client (app, browser) and the server (API + database) are separate and talk only through the API. Fielding: "Separation of concerns."</td><td>Frontend and backend can change independently; one backend serves web, Android and iOS (Lesson 3).</td></tr>
+        <tr><td><b>2. Stateless</b> 🔴</td><td>Fielding: "each request from client to server must contain all of the information necessary to understand the request." The server keeps <b>no session memory</b> between requests; the client sends its token every time (Lesson 33).</td><td>Any server can answer any request, so a load balancer can spread traffic and a crashed server loses nothing.</td></tr>
+        <tr><td><b>3. Cacheable</b></td><td>Responses must be "implicitly or explicitly labeled as cacheable or non-cacheable", e.g. <code>Cache-Control: max-age=60</code>.</td><td>Repeated GETs can be answered by a cache or CDN (<a href="../41-load-balancer-cdn-caching/">Lesson 41</a>) without reaching the server.</td></tr>
+        <tr><td><b>4. Uniform interface</b></td><td>Every API is used the same way: resources named by URLs; changed by sending representations (JSON); self-descriptive messages (method, status code, <code>Content-Type</code>); and links to related actions (<b>HATEOAS</b> 🟢, "hypermedia as the engine of application state").</td><td>Predictable: <code>GET /books/17</code> and <code>DELETE /books/17</code> mean what they say in every REST API.</td></tr>
+        <tr><td><b>5. Layered system</b></td><td>The client only talks to the next layer; it cannot tell whether it reached the real server or a load balancer, cache or gateway in between.</td><td>You can add caches, load balancers and security layers without changing the client.</td></tr>
+        <tr><td><b>6. Code on demand</b> (optional)</td><td>The server may send code (e.g. JavaScript) for the client to run. Fielding: "only an optional constraint".</td><td>Rarely asked; just know it's the optional one.</td></tr>
+      </table>
+      <div class="mistake"><p><b>⚠️ "Stateless" does not mean "stores nothing".</b> The orders, users and books are stored in a database; that is <b>resource state</b>, and REST is fine with it. Stateless means the server keeps no memory of the <b>conversation</b> (no "this user is on step 2 of checkout" kept in server memory). Each request carries what is needed, e.g. <code>Authorization: Bearer &lt;token&gt;</code>.</p></div>
+    </section>
+
+    <section class="block" id="crud">
+      <h2>4. Resources, URLs, methods and status codes (CRUD) <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="crud"></div>
+      <h3>URLs are nouns; the method is the verb</h3>
+      <table>
+        <tr><th>✅ RESTful</th><th>❌ Not RESTful (verbs in the URL)</th></tr>
+        <tr><td><code>GET /users/42</code></td><td><code>GET /getUser?id=42</code></td></tr>
+        <tr><td><code>POST /users</code></td><td><code>POST /createUser</code></td></tr>
+        <tr><td><code>DELETE /users/42</code></td><td><code>GET /deleteUser?id=42</code> (dangerous: GET must not change data)</td></tr>
+        <tr><td><code>GET /users/42/orders</code> (nested: orders of user 42)</td><td><code>GET /getOrdersOfUser?uid=42</code></td></tr>
+      </table>
+      <ul>
+        <li><b>Collection</b> = plural noun: <code>/users</code>. <b>Item</b> = collection + id: <code>/users/42</code>.</li>
+        <li><b>Path parameter</b> picks <i>which</i> resource: the <code>42</code> in <code>/users/42</code>. <b>Query parameter</b> filters, sorts or pages a collection: <code>/users?city=Pune&amp;sort=name&amp;page=2</code>.</li>
+      </ul>
+      <h3>CRUD → HTTP methods (the meanings come from Lesson 31)</h3>
+      <table>
+        <tr><th>CRUD</th><th>Method + URL</th><th>Typical success code</th><th>Common error codes</th></tr>
+        <tr><td><b>C</b>reate</td><td><code>POST /todos</code> (JSON body)</td><td><b>201 Created</b> + <code>Location: /todos/42</code></td><td>400 (bad input), 409 (already exists)</td></tr>
+        <tr><td><b>R</b>ead</td><td><code>GET /todos</code>, <code>GET /todos/42</code></td><td><b>200 OK</b> + JSON</td><td>404 (no such todo)</td></tr>
+        <tr><td><b>U</b>pdate (replace)</td><td><code>PUT /todos/42</code> (the whole todo)</td><td>200 OK or <b>204 No Content</b> (201 if PUT created it)</td><td>400, 404</td></tr>
+        <tr><td><b>U</b>pdate (partial)</td><td><code>PATCH /todos/42</code> (only changed fields)</td><td>200 OK (with the updated todo) or 204</td><td>400, 404, 409</td></tr>
+        <tr><td><b>D</b>elete</td><td><code>DELETE /todos/42</code></td><td><b>204 No Content</b> (or 200 with a body)</td><td>404</td></tr>
+      </table>
+      <p><b>Status codes a REST API should use</b> (full list in Lesson 31): <b>400</b> Bad Request (the client sent something invalid) · <b>401</b> not authenticated / <b>403</b> not allowed (Lesson 33) · <b>404</b> Not Found · <b>405</b> Method Not Allowed (e.g. DELETE on a read-only resource) · <b>409</b> Conflict (clashes with the current state, e.g. deleting a book that is on loan) · <b>422</b> 🟢 Unprocessable Content (valid JSON, but the values make no sense) · <b>429</b> 🟢 Too Many Requests ("rate limiting", RFC 6585) · <b>500</b> server error. RFC 9110: 201 means "one or more new resources being created", identified by the <code>Location</code> header.</p>
+      <h3>A real REST call: JSONPlaceholder (a free public test API)</h3>
+      <p>We ran these with <code>curl -i</code> on 29 Dec 2026 against <a href="https://jsonplaceholder.typicode.com/" target="_blank" rel="noopener">JSONPlaceholder</a>, "a free online REST API that you can use whenever you need some fake data". Some headers are trimmed (…). Its guide says writes are faked: "The resource is not really updated on the server, but the response is faked as if."</p>
+      <pre>$ curl -i https://jsonplaceholder.typicode.com/todos/1
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+cache-control: max-age=43200          ← cacheable for 12 hours
+…
+{
+  "userId": 1,
+  "id": 1,
+  "title": "delectus aut autem",
+  "completed": false
+}
+
+$ curl -i -X POST https://jsonplaceholder.typicode.com/todos \
+       -H "Content-Type: application/json" \
+       -d '{"title":"Revise REST","completed":false,"userId":1}'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+location: https://jsonplaceholder.typicode.com/todos/201     ← URL of the new resource
+…
+{
+  "title": "Revise REST",
+  "completed": false,
+  "userId": 1,
+  "id": 201
+}
+
+$ curl -i https://jsonplaceholder.typicode.com/todos/9999
+HTTP/1.1 404 Not Found</pre>
+    </section>
+
+    <section class="block" id="idempotency">
+      <h2>5. Safe and idempotent methods; PUT vs POST vs PATCH <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="idem"></div>
+      <ul>
+        <li><b>Idempotent</b> (RFC 9110): "the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request." Doing it twice = doing it once.</li>
+        <li><b>Safe</b> (RFC 9110): "essentially read-only": the client does not ask for any change on the server. Every safe method is also idempotent.</li>
+        <li><b>Why it matters:</b> RFC 9110 says idempotent requests "can be repeated automatically if a communication failure occurs before the client is able to read the server's response." Mobile networks drop responses all the time, so clients, proxies and libraries retry. A retry must not charge a customer twice.</li>
+      </ul>
+      <table>
+        <tr><th>Method</th><th>Safe?</th><th>Idempotent?</th><th>Why</th></tr>
+        <tr><td>GET, HEAD, OPTIONS</td><td>✅</td><td>✅</td><td>Only read</td></tr>
+        <tr><td>PUT</td><td>❌</td><td>✅</td><td>"Set book 17 to exactly this": the second time, it is already that</td></tr>
+        <tr><td>DELETE</td><td>❌</td><td>✅</td><td>Once deleted, deleting again changes nothing (the response may be 404, the effect is the same)</td></tr>
+        <tr><td>POST</td><td>❌</td><td>❌</td><td>"Create a new order": every call can create another one</td></tr>
+        <tr><td>PATCH</td><td>❌</td><td>❌ (not guaranteed)</td><td>RFC 5789: "PATCH is neither safe nor idempotent". <code>{"done": true}</code> repeated is harmless, but "add 1 to stock" repeated is not</td></tr>
+      </table>
+      <h3>PUT vs POST vs PATCH</h3>
+      <table>
+        <tr><th></th><th>POST</th><th>PUT</th><th>PATCH</th></tr>
+        <tr><td>Meaning</td><td>Create a new item in a collection (or run a process)</td><td>Create <b>or replace</b> the resource at this exact URL (RFC 9110: "created or replaced with the state defined by the representation")</td><td>Change <b>part</b> of a resource (RFC 5789: "partial resource modification")</td></tr>
+        <tr><td>URL</td><td>The collection: <code>POST /todos</code> (server picks the id)</td><td>The item: <code>PUT /todos/42</code> (client knows the id)</td><td>The item: <code>PATCH /todos/42</code></td></tr>
+        <tr><td>Body</td><td>The new item</td><td>The <b>complete</b> new version</td><td>Only the fields that change</td></tr>
+        <tr><td>Idempotent?</td><td>❌</td><td>✅</td><td>❌ not guaranteed</td></tr>
+      </table>
+      <p><b>See the difference for real.</b> Both requests below sent only <code>{"completed": true}</code> to todo 1 (JSONPlaceholder, 29 Dec 2026). PATCH kept the other fields; PUT <b>replaced</b> the whole todo, so title and userId disappeared:</p>
+      <pre>PATCH /todos/1  {"completed":true}        PUT /todos/1  {"completed":true}
+HTTP/1.1 200 OK                           HTTP/1.1 200 OK
+{                                         {
+  "userId": 1,                              "completed": true,
+  "id": 1,                                  "id": 1
+  "title": "delectus aut autem",          }
+  "completed": true                       ← title and userId are gone:
+}                                            PUT replaced the whole resource</pre>
+      <h3>Making POST safe to retry: idempotency keys 🟡</h3>
+      <p>The client creates a unique random key for one action and sends it as a header; the server stores the result under that key and, on a retry with the same key, returns the saved result instead of doing the work again. Stripe's payment API works like this: "if a connection error occurs, you can safely repeat the request without risk of creating a second object or performing the update twice." An IETF draft, "The Idempotency-Key HTTP Header Field", is standardising the header (still a draft, not an RFC, as of Nov 2026).</p>
+      <pre>POST /v1/orders
+Idempotency-Key: 7c1d9e2a-5b3f-4c8e-9a61-2f0b8d4e6a13
+Content-Type: application/json
+
+{ "productId": 501, "qty": 1 }</pre>
+    </section>
+
+    <section class="block" id="design">
+      <h2>6. Design a small REST API (the interview task) <span class="pill must">🔴 Must learn</span></h2>
+      <p class="sub">Asked as: "How do you design a REST API?" (Testbook Q5), "Design a REST API for a hotel booking system" (DataCamp Q46), "Write a sample REST API request and response for creating a user." (placementpreparation.io), "Describe the steps to set up a simple RESTful API using Node.js and Express." (Cognizant GenC page, placementpreparation.io).</p>
+      <h3>A 5-step method you can say out loud</h3>
+      <ol>
+        <li><b>Find the resources (nouns):</b> for a library: <b>books</b>, <b>members</b>, <b>loans</b>. Borrowing is not a verb URL like <code>/borrowBook</code>; it <b>creates a loan</b>.</li>
+        <li><b>Give each action a method + URL</b> (table below).</li>
+        <li><b>Define the JSON in and out, and the status codes</b>, including errors.</li>
+        <li><b>Add the cross-cutting parts:</b> authentication (a token in the <code>Authorization</code> header, Lesson 33), input validation, <b>pagination</b>, <b>versioning</b>, rate limits (429).</li>
+        <li><b>Think about retries:</b> GET/PUT/DELETE are idempotent; for POSTs that must not repeat (a payment, a loan), accept an idempotency key.</li>
+      </ol>
+      <table>
+        <tr><th>Action</th><th>Method + URL</th><th>Success</th><th>Errors</th></tr>
+        <tr><td>List available books, page 2</td><td><code>GET /v1/books?available=true&amp;page=2&amp;limit=20</code></td><td>200 + list</td><td>400 (bad limit)</td></tr>
+        <tr><td>One book</td><td><code>GET /v1/books/17</code></td><td>200</td><td>404</td></tr>
+        <tr><td>Add a book (librarian)</td><td><code>POST /v1/books</code></td><td>201 + Location</td><td>400, 401/403, 409 (ISBN already exists)</td></tr>
+        <tr><td>Replace a book's details</td><td><code>PUT /v1/books/17</code></td><td>200 / 204</td><td>400, 404</td></tr>
+        <tr><td>Fix one field</td><td><code>PATCH /v1/books/17</code></td><td>200</td><td>400, 404</td></tr>
+        <tr><td>Remove a book</td><td><code>DELETE /v1/books/17</code></td><td>204</td><td>404, 409 (book is on loan)</td></tr>
+        <tr><td>Borrow a book</td><td><code>POST /v1/loans</code> <code>{"bookId":17,"memberId":5}</code></td><td>201</td><td>409 (already on loan)</td></tr>
+        <tr><td>Return it</td><td><code>PATCH /v1/loans/88</code> <code>{"returned":true}</code></td><td>200</td><td>404</td></tr>
+        <tr><td>A member's loans</td><td><code>GET /v1/members/5/loans</code></td><td>200</td><td>404</td></tr>
+      </table>
+      <pre>POST /v1/loans                         HTTP/1.1 409 Conflict
+Authorization: Bearer &lt;token&gt;           Content-Type: application/json
+Content-Type: application/json
+                                        { "error": "BOOK_ON_LOAN",
+{ "bookId": 17, "memberId": 5 }           "message": "Book 17 is already on loan." }</pre>
+      <p>A clear error body (a short code + a human message) together with the right status code is what interviewers look for. Don't return <code>200 OK</code> with <code>{"error": …}</code> inside.</p>
+      <h3>Versioning <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Why:</b> APIs change, but old mobile app versions keep calling the old shape. A <b>breaking change</b> (renaming or removing a field, changing a type) needs a new version; <b>adding</b> an optional field usually does not.</li>
+        <li><b>How</b> (roadmap.sh lists all three): in the URL path <code>/v1/books</code> → <code>/v2/books</code> (simplest and most common; Stripe's API URLs look like <code>https://api.stripe.com/v1/customers</code>), in a header, or in a query parameter. Keep v1 running until clients move.</li>
+      </ul>
+      <h3>Pagination <span class="pill aware">🟢</span></h3>
+      <ul>
+        <li><b>Why:</b> never return 50,000 rows in one response. Return a <b>page</b> and tell the client how to get the next one.</li>
+        <li><b>Offset/limit (page numbers):</b> <code>?page=2&amp;limit=20</code> or <code>?offset=20&amp;limit=20</code>. Simple; but slow for very large offsets, and rows can shift if data changes between pages (Educative: "can be slow for large offsets").</li>
+        <li><b>Cursor:</b> <code>?after=book_1740&amp;limit=20</code>: "give me 20 after this one". Stable and fast at scale (Simplilearn: "For large datasets, cursor-based pagination is often better").</li>
+      </ul>
+      <pre>$ curl -i "https://jsonplaceholder.typicode.com/todos?_page=2&amp;_limit=2"      (real output, trimmed)
+HTTP/1.1 200 OK
+link: &lt;…?_page=1&amp;_limit=2&gt;; rel="first", &lt;…?_page=1&amp;_limit=2&gt;; rel="prev",
+      &lt;…?_page=3&amp;_limit=2&gt;; rel="next", &lt;…?_page=100&amp;_limit=2&gt;; rel="last"
+x-total-count: 200
+[ { "userId": 1, "id": 3, "title": "fugiat veniam minus", "completed": false },
+  { "userId": 1, "id": 4, "title": "et porro tempora", "completed": true } ]</pre>
+    </section>
+
+    <section class="block" id="soap">
+      <h2>7. REST vs SOAP, and where GraphQL and gRPC fit <span class="pill must">🔴 REST vs SOAP</span> <span class="pill aware">🟢 GraphQL, gRPC</span></h2>
+      <p><b>SOAP</b> is an older way to build web services. The W3C standard calls SOAP 1.2 "a lightweight protocol intended for exchanging structured information" that uses "XML technologies". Every message is an XML <b>Envelope</b> with an optional <b>Header</b> and a required <b>Body</b>, and the service is described in <b>WSDL</b> (Web Services Description Language, an XML description of the operations). MCQs expand SOAP as <b>Simple Object Access Protocol</b> (the title of SOAP 1.1, 2000); since SOAP 1.2 the W3C says the name "is no longer" an acronym.</p>
+      <table>
+        <tr><th>Feature</th><th>REST</th><th>SOAP</th></tr>
+        <tr><td>What it is</td><td><b>Architectural style</b> (design rules)</td><td><b>Protocol</b> with a strict message format (W3C standard)</td></tr>
+        <tr><td>Data format</td><td>Any: usually <b>JSON</b>, also XML, HTML, text</td><td><b>XML only</b> (Envelope, Header, Body)</td></tr>
+        <tr><td>How actions are chosen</td><td>HTTP methods on resource URLs (GET /books/17)</td><td>The operation is named inside the XML; requests are normally HTTP <b>POST</b> (SOAP 1.2 HTTP binding: "HTTP POST corresponds to the SOAP Request-Response MEP")</td></tr>
+        <tr><td>Transport</td><td>HTTP (in practice)</td><td>Usually HTTP; the spec allows other bindings (e.g. "over a TCP stream")</td></tr>
+        <tr><td>Contract</td><td>Optional (OpenAPI document)</td><td><b>WSDL</b>: a formal, machine-readable contract</td></tr>
+        <tr><td>Caching</td><td>GET responses can be cached</td><td>Hard: requests are POSTs (Hackr.io: "REST allows responses to be cached, but SOAP doesn't")</td></tr>
+        <tr><td>Weight</td><td>Light, less bandwidth</td><td>Heavier XML envelopes, more bandwidth (Educative)</td></tr>
+        <tr><td>Security</td><td>HTTPS (Lesson 32) + tokens (Lesson 33)</td><td>HTTPS, plus optional message-level <b>WS-Security</b> (an OASIS standard)</td></tr>
+        <tr><td>Where you meet it</td><td>Almost every modern web and mobile API</td><td>Older enterprise, banking and government integrations</td></tr>
+      </table>
+      <div class="explain"><p><b>Say it like this:</b> "REST is an architectural style; SOAP is a protocol. REST uses HTTP methods on resource URLs and usually JSON, so it's light and cacheable. SOAP wraps every call in an XML envelope with a formal WSDL contract and optional WS-Security, so it's heavier but strict. Most new public APIs are REST; SOAP is still found in older enterprise and banking systems."</p></div>
+      <h3>GraphQL and gRPC (awareness) <span class="pill aware">🟢</span></h3>
+      <table>
+        <tr><th></th><th>REST</th><th>GraphQL</th><th>gRPC</th></tr>
+        <tr><td>Idea</td><td>Many URLs, one per resource</td><td>"a query language for your API": one endpoint (usually <code>/graphql</code>); the client lists exactly the fields it wants</td><td>Call a function on another machine "as if it were a local object" (remote procedure call)</td></tr>
+        <tr><td>Data format</td><td>JSON (usually)</td><td>JSON responses</td><td><b>Protocol Buffers</b> (compact binary, with generated types)</td></tr>
+        <tr><td>Transport</td><td>HTTP</td><td>HTTP (POST; GET allowed for queries)</td><td><b>HTTP/2</b> ("largely follows HTTP semantics over HTTP/2")</td></tr>
+        <tr><td>Streaming</td><td>No (use SSE / WebSocket)</td><td>Not covered here</td><td>Yes: server, client and bidirectional streaming</td></tr>
+        <tr><td>From a browser</td><td>Native (<code>fetch</code>)</td><td>Native (<code>fetch</code>)</td><td>Not natively: needs gRPC-Web and a proxy</td></tr>
+        <tr><td>Typical use</td><td>Public APIs, web and mobile apps</td><td>Screens that need data from many resources in one round trip</td><td>Fast calls between a company's own services</td></tr>
+      </table>
+      <p style="color:var(--muted)">underratedcoder's answer to "What is gRPC vs REST?": "Use REST at the public edge. Use gRPC between your own services." and "Browsers do not speak gRPC natively, so a gateway usually translates."</p>
+    </section>
+
+    <section class="block" id="realtime">
+      <h2>8. Live updates: short polling, long polling, SSE, WebSockets <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="realtime"></div>
+      <p class="sub"><b>The problem:</b> HTTP is request-response. The <b>client always speaks first</b>; the server can only answer. REST is perfect for "show me my orders", but how does the app learn, the moment it happens, that a new chat message arrived or a wicket fell? RFC 6455 (WebSocket) calls the old workarounds "an abuse of HTTP to poll the server for updates".</p>
+      <table>
+        <tr><th>Technique</th><th>How it works</th><th>Direction</th><th>Good</th><th>Bad</th><th>Use when</th></tr>
+        <tr><td><b>Short polling</b></td><td>Client sends a request every N seconds: "anything new?" (RFC 6202: "a client sends regular requests to the server")</td><td>Client asks</td><td>Simplest; works everywhere</td><td>Mostly empty answers; an update can wait up to N seconds</td><td>Rare updates, e.g. "is my report ready?" every 30 s</td></tr>
+        <tr><td><b>Long polling</b></td><td>Client asks; the server "defers its response until an update is available" or a timeout; client asks again at once (RFC 6202)</td><td>Client asks, server answers late</td><td>Near real-time over plain HTTP; works through strict proxies</td><td>Still one full request per update; the server holds many waiting requests</td><td>A fallback when WebSockets are blocked</td></tr>
+        <tr><td><b>Server-Sent Events (SSE)</b></td><td>One HTTP request; the response stays open (<code>Content-Type: text/event-stream</code>) and the server writes events into it; browser API <code>EventSource</code></td><td><b>Server → client only</b> (MDN: "you can't send events from a client to a server")</td><td>Simple, plain HTTP; the browser <b>reconnects automatically</b> and resends the last event id</td><td>One-way; text only (UTF-8); over HTTP/1.1 a browser allows only about 6 such connections (MDN)</td><td>Notifications, live score feeds, order tracking, streaming an AI answer word by word</td></tr>
+        <tr><td><b>WebSocket</b></td><td>One HTTP request is upgraded (101) into a persistent connection that carries small frames (RFC 6455)</td><td><b>Both ways, any time</b> (full-duplex)</td><td>Lowest overhead per message; text or binary</td><td>Stateful connections to scale; your own reconnect logic; idle connections can be dropped by proxies</td><td>Chat, multiplayer games, collaborative editors, live trading screens</td></tr>
+      </table>
+      <pre>// SSE in the browser                        // What the server streams (text/event-stream)
+const es = new EventSource("/api/orders/123/events");   id: 41
+es.onmessage = (e) =&gt; console.log(e.data);              data: {"status":"picked_up"}
+
+                                                         id: 42
+                                                         data: {"status":"on_the_way"}</pre>
+      <p>Real example of SSE: Anthropic's Claude API docs say you can set <code>"stream": true</code> to "incrementally stream the response using server-sent events (SSE)". That is how chat apps show an AI answer appearing word by word.</p>
+      <div class="explain"><p><b>Choose in one breath:</b> "If updates are rare, polling is fine. If only the server needs to push, like notifications or a live feed, Server-Sent Events are enough. If both sides send often, like chat or a game, use a WebSocket." (underratedcoder: "Server-Sent Events are enough when only the server talks.")</p></div>
+    </section>
+
+    <section class="block" id="websocket">
+      <h2>9. WebSockets: the upgrade handshake <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="handshake"></div>
+      <ul>
+        <li><b>WebSocket</b> (RFC 6455, 2011): "enables two-way communication between a client" (usually a browser) and a server, over <b>one TCP connection</b> that stays open. RFC 6455: "The WebSocket Protocol is an independent TCP-based protocol. Its only relationship to HTTP is that its handshake is interpreted by HTTP servers as an Upgrade request." So it is an <b>application-layer</b> protocol that runs on TCP (not a transport protocol, and not the OS "socket" of Lesson 15).</li>
+        <li><b>Full-duplex</b> = both sides can send at the same time, without waiting for the other (Lesson 26 called TCP full-duplex too).</li>
+      </ul>
+      <h3>The handshake, step by step</h3>
+      <ol>
+        <li>TCP 3-way handshake (Lesson 26); for <code>wss://</code>, a TLS handshake on top (Lesson 32).</li>
+        <li>The client sends a normal HTTP/1.1 <b>GET</b> with <code>Upgrade: websocket</code>, <code>Connection: Upgrade</code>, a random <code>Sec-WebSocket-Key</code> and <code>Sec-WebSocket-Version: 13</code>.</li>
+        <li>The server replies <b>101 Switching Protocols</b> (RFC 9110: the server "understands and is willing to comply with the client's request" to change "the application protocol being used on this connection"), with <code>Sec-WebSocket-Accept</code>: a value calculated from the client's key, which proves the server really speaks WebSocket. Any other status means the upgrade failed.</li>
+        <li>From now on the connection carries <b>WebSocket frames</b>, not HTTP: <b>text</b> or <b>binary</b> data frames, <b>ping/pong</b> (heartbeat) and <b>close</b>.</li>
+      </ol>
+      <pre>Client → Server  (RFC 6455, section 1.2)        Server → Client
+GET /chat HTTP/1.1                              HTTP/1.1 101 Switching Protocols
+Host: server.example.com                        Upgrade: websocket
+Upgrade: websocket                              Connection: Upgrade
+Connection: Upgrade                             Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Origin: http://example.com
+Sec-WebSocket-Version: 13</pre>
+      <p><b>We tried it for real</b> (29 Dec 2026) against the public echo server <code>echo.websocket.org</code>, sending the same sample key as the RFC. The server answered exactly as the RFC shows (other headers trimmed), and then sent its first WebSocket message:</p>
+      <pre>$ curl -i -N --http1.1 -H "Connection: Upgrade" -H "Upgrade: websocket" \
+       -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
+       https://echo.websocket.org/
+HTTP/1.1 101 Switching Protocols
+upgrade: websocket
+connection: Upgrade
+sec-websocket-accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+…
+(then the first WebSocket text frame from the server: "Request served by …")</pre>
+      <h3>ws:// and wss://</h3>
+      <table>
+        <tr><th>Scheme</th><th>Default port (RFC 6455)</th><th>Encrypted?</th><th>Like</th></tr>
+        <tr><td><code>ws://</code></td><td>80</td><td>No</td><td>http://</td></tr>
+        <tr><td><code>wss://</code></td><td>443</td><td>Yes, over TLS</td><td>https://</td></tr>
+      </table>
+      <p>Using ports 80 and 443 lets WebSockets pass through firewalls that already allow web traffic. MDN: "the WebSocket connection should use <code>wss</code>", and pages served over HTTPS must not open plain <code>ws://</code> connections (mixed content).</p>
+      <pre>// Browser client (try it in the DevTools console on any https page)
+const ws = new WebSocket("wss://echo.websocket.org");
+ws.addEventListener("open",    () =&gt; ws.send(JSON.stringify({ text: "Reached?" })));
+ws.addEventListener("message", (e) =&gt; console.log("got:", e.data));   // the echo server sends it back
+// later: ws.close();</pre>
+      <p style="color:var(--muted)">🟢 With HTTP/2 the Upgrade header is not allowed (MDN: the mechanism "is specific to HTTP/1.1"); RFC 8441 (2018) defines a different way to run WebSockets over one HTTP/2 stream. For interviews, the HTTP/1.1 Upgrade + 101 answer is what is expected.</p>
+    </section>
+
+    <section class="block" id="wsvshttp">
+      <h2>10. WebSocket vs HTTP, and when to use which <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="chat"></div>
+      <table>
+        <tr><th>Feature</th><th>HTTP (REST)</th><th>WebSocket</th></tr>
+        <tr><td>Model</td><td>Request → response; the <b>client always starts</b></td><td><b>Full-duplex</b>: either side sends at any time</td></tr>
+        <tr><td>Connection</td><td>Short exchanges; each message is a new request (even if the TCP connection is reused)</td><td>One long-lived connection per client</td></tr>
+        <tr><td>Overhead per message</td><td>Full HTTP headers on every request</td><td>A small frame header (2 to 14 bytes) after one handshake</td></tr>
+        <tr><td>Server push</td><td>No (needs polling or SSE)</td><td><b>Yes</b></td></tr>
+        <tr><td>State</td><td>Stateless (REST)</td><td><b>Stateful</b>: the server tracks every open connection</td></tr>
+        <tr><td>Caching</td><td>GET responses are cacheable</td><td>Not cacheable</td></tr>
+        <tr><td>Scheme / port</td><td>http:// 80, https:// 443</td><td>ws:// 80, wss:// 443</td></tr>
+        <tr><td>Best for</td><td>CRUD, forms, pages, file downloads, payments</td><td>Chat, live scores, multiplayer games, collaborative editing, trading dashboards</td></tr>
+      </table>
+      <h3>When <b>not</b> to use a WebSocket, and its practical challenges <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Don't use it for normal CRUD.</b> Login, profile, history and payments are request-response: REST is simpler, cacheable and stateless. Most real apps use REST for those and a WebSocket only for the live part.</li>
+        <li><b>Scaling:</b> every online user holds an open connection on some server. With many servers, a message for Meera may reach a server she is not connected to, so servers pass messages through a <b>publish/subscribe</b> system.</li>
+        <li><b>Reconnects:</b> unlike <code>EventSource</code>, the browser's WebSocket does not reconnect by itself; the app must retry and catch up on missed messages.</li>
+        <li><b>Idle connections:</b> underratedcoder: "plan for proxies that drop idle connections"; that is what ping/pong heartbeats are for.</li>
+        <li><b>Security:</b> "Authenticate the upgrade" (underratedcoder): check the user's token or cookie on the handshake request, use <code>wss://</code>, and check the <code>Origin</code> header.</li>
+        <li><b>Fallback:</b> when WebSockets are blocked, libraries such as Socket.IO fall back to HTTP long polling (Socket.IO docs).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world example: one food-delivery app uses all of it</h2>
+      <table>
+        <tr><th>What you do in the app</th><th>What happens underneath</th></tr>
+        <tr><td>Open the app, see restaurants near you</td><td><b>REST</b>: <code>GET /v1/restaurants?lat=…&amp;lng=…&amp;page=1</code> → 200 + JSON list (paginated, cacheable)</td></tr>
+        <tr><td>Open a menu</td><td><b>REST</b>: <code>GET /v1/restaurants/88/menu</code></td></tr>
+        <tr><td>Place the order (and the network blips)</td><td><b>REST</b>: <code>POST /v1/orders</code> with an <b>idempotency key</b>, so a retry does not create two orders → 201 Created</td></tr>
+        <tr><td>Pay</td><td>The app's backend calls a payment provider's API over HTTPS (Lesson 32); the provider then calls the backend back (a <b>webhook</b>) when the payment succeeds</td></tr>
+        <tr><td>"Order picked up", "Arriving in 5 min"</td><td>Server push: <b>SSE</b> works (server → you only); push notifications also work when the app is closed</td></tr>
+        <tr><td>Watch the rider move on the map and chat with them</td><td><b>WebSocket</b>: frequent updates in both directions</td></tr>
+        <tr><td>Rate the food afterwards</td><td><b>REST</b>: <code>POST /v1/orders/123/review</code></td></tr>
+      </table>
+      <p style="color:var(--muted)">This is a typical design, not a description of any particular company's system. The same pattern appears in cab, chat and stock-trading apps: REST for normal actions, a push channel for live updates.</p>
+      <div class="explain"><p><b>For a software engineer:</b> in a Node.js/Express or Spring Boot project, each route (<code>app.get("/v1/books/:id", …)</code> or <code>@GetMapping("/v1/books/{id}")</code>) is one REST endpoint. Test APIs with <code>curl</code> or Postman. Watch WebSocket traffic in the browser: DevTools → Network → filter "WS" → click the connection → Messages.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"An API is a contract that lets one program request data or actions from another. A REST API is a web API that follows the REST architectural style: everything is a resource identified by a URL, clients act on resources with standard HTTP methods like GET, POST, PUT, PATCH and DELETE, data usually travels as JSON, responses use proper status codes, and every request is stateless. A WebSocket is a protocol that starts as an HTTP request, upgrades with a 101 response, and then keeps one TCP connection open for two-way, real-time messages."</p>
+      <h3>🗣️ 30-second answer: "What is REST, and when would you use WebSockets instead?"</h3>
+      <p class="say">"REST, Representational State Transfer, is an architectural style for web APIs from Roy Fielding. You model things as resources with URLs, like slash users slash 42, and use HTTP methods on them: GET to read, POST to create, PUT or PATCH to update, DELETE to remove, with status codes like 200, 201, 204, 400 and 404. It's stateless, so each request carries its own token, which makes it easy to cache and to scale behind a load balancer. But HTTP is request-response: the server can't speak first. When the server must push updates in real time and both sides talk often, like chat or live games, I'd use a WebSocket: it upgrades an HTTP connection with a 101 response into a persistent, full-duplex connection. If only the server pushes, Server-Sent Events are simpler."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many of the pages we opened ask them; the counts come from REST/backend lists, which ask about REST by design; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is REST / a REST API? (13 pages: placementpreparation.io, Simplilearn, Internshala, roadmap.sh, DataCamp, Educative, Hackr.io, Testbook, Indeed, Guru99, SoftwareTestingHelp, upGrad, roadmap.sh backend)</summary>REST (Representational State Transfer) is an architectural style for designing web APIs, from Roy Fielding's 2000 dissertation. A REST API exposes resources at URLs, uses HTTP methods with their standard meaning, usually exchanges JSON, returns proper status codes and is stateless. (Section 2.)</details>
+      <details class="qa"><summary>Q2. Which HTTP methods does REST use? What is CRUD? (12 pages)</summary>Create = POST (201 + Location), Read = GET (200), Update = PUT (replace) or PATCH (partial), Delete = DELETE (204). Method meanings are in Lesson 31. (Section 4.)</details>
+      <details class="qa"><summary>Q3. What is a resource / an endpoint / a URI in REST? (10 pages)</summary>A resource is any named thing the API exposes (a user, an order). Its URI/URL identifies it: /users/42. An endpoint is one method + URL that does one job, e.g. GET /users/42. URLs are nouns; the method is the verb. (Sections 1, 4.)</details>
+      <details class="qa"><summary>Q4. Which status codes should a REST API return? (9 pages, e.g. placementpreparation.io: "Explain 200, 201, 400, 401, 404, 500.")</summary>200 OK (read/update with body), 201 Created (+ Location), 204 No Content (delete/update with no body), 400 Bad Request (invalid input), 401/403 (not logged in / not allowed), 404 Not Found, 405 Method Not Allowed, 409 Conflict, 429 Too Many Requests, 500 server error. (Section 4.)</details>
+      <details class="qa"><summary>Q5. What does "stateless" mean in REST? (8 pages)</summary>Each request contains everything needed to process it (Fielding: "all of the information necessary to understand the request"); the server keeps no session memory between requests. The client sends its token every time. Benefit: any server can answer, so it scales and survives crashes. Data in the database is still stored. (Section 3.)</details>
+      <details class="qa"><summary>Q6. What is idempotency? Which methods are idempotent? (8 pages)</summary>Repeating the same request has the same effect as sending it once (RFC 9110). GET, HEAD, OPTIONS, PUT, DELETE are idempotent; POST is not; PATCH is not guaranteed. Safe = read-only (GET, HEAD, OPTIONS). It matters because clients retry after failures. (Section 5.)</details>
+      <details class="qa"><summary>Q7. How do you version a REST API? (8 pages)</summary>Put the version in the URL (/v1/books, most common), or in a header, or a query parameter. Create a new version only for breaking changes; keep the old one running until clients move. (Section 6.)</details>
+      <details class="qa"><summary>Q8. What are the REST constraints? What makes an API RESTful? (7 pages)</summary>Client-server, stateless, cacheable, uniform interface (resources by URL, representations, self-descriptive messages, HATEOAS), layered system, and optional code on demand. (Section 3.)</details>
+      <details class="qa"><summary>Q9. PUT vs PATCH? PUT vs POST? (7 pages)</summary>PUT replaces the whole resource at a known URL and is idempotent. PATCH changes only some fields and is not guaranteed idempotent. POST creates a new item in a collection (server picks the id) and is not idempotent. (Section 5, with real output.)</details>
+      <details class="qa"><summary>Q10. What is the difference between REST and SOAP? (7 pages)</summary>REST is an architectural style using HTTP methods on resource URLs, usually JSON, light and cacheable. SOAP is a protocol: XML envelopes, a WSDL contract, usually HTTP POST, optional WS-Security; heavier and stricter, found in older enterprise and banking systems. (Section 7.)</details>
+      <details class="qa"><summary>Q11. How does pagination work? (7 pages)</summary>Return results a page at a time: offset/limit (?page=2&amp;limit=20; simple, slow for huge offsets) or cursor (?after=lastId; stable and fast at scale). Tell the client how to get the next page (a next link or cursor). (Section 6.)</details>
+      <details class="qa"><summary>Q12. What is a WebSocket and when is it used? (6 pages: underratedcoder Q22, Unstop backend Q27, Java Guides, Devinterview, ClimbTheLadder, GeeksforGeeks)</summary>A protocol (RFC 6455) that starts as an HTTP request, upgrades with 101 Switching Protocols, then keeps one TCP connection open for full-duplex messages. Used when both sides send often or the server must push instantly: chat, live scores, games, collaborative editors, trading. (Sections 9, 10.)</details>
+      <details class="qa"><summary>Q13. Design a REST API for X (library, hotel booking, todo). (5 pages)</summary>Resources (nouns) → method + URL per action → JSON + status codes incl. errors → auth, validation, pagination, versioning, rate limits → idempotency for retried POSTs. (Section 6.)</details>
+      <details class="qa"><summary>Q14. What is JSON, and why do REST APIs use it? (4 pages)</summary>JavaScript Object Notation: a lightweight, text-based, language-independent data format (RFC 8259) of objects, arrays, strings, numbers, booleans and null. Human-readable, small, and every language can parse it. (Section 2.)</details>
+      <details class="qa"><summary>Q15. REST vs GraphQL? gRPC vs REST? (4 pages each)</summary>GraphQL: one endpoint, the client asks for exactly the fields it needs. gRPC: remote procedure calls over HTTP/2 with binary Protocol Buffers and streaming, used between internal services; browsers need gRPC-Web + a proxy. REST stays the default for public APIs. (Section 7.)</details>
+      <details class="qa"><summary>Q16. How does a WebSocket differ from HTTP? How does the handshake work? (3 pages)</summary>HTTP: request-response, client starts, headers on every request, stateless. WebSocket: after one HTTP GET with Upgrade: websocket and a 101 reply (with Sec-WebSocket-Accept from the client's key), one persistent full-duplex connection with small frames. (Sections 9, 10.)</details>
+      <details class="qa"><summary>Q17. Polling vs long polling vs Server-Sent Events vs WebSockets? (3 pages: DataCamp Q44, Devinterview Q13 and Q15)</summary>Short polling asks repeatedly (wasteful). Long polling: the server holds the request until there is news. SSE: one open HTTP response, server → client only, auto-reconnect. WebSocket: two-way, any time, lowest overhead per message. (Section 8.)</details>
+      <details class="qa"><summary>Q18. What is an API? (Internshala Q2, Unstop backend Q3)</summary>An Application Programming Interface: a contract that defines how one program can request data or actions from another, what to send and what comes back. Web APIs are called over HTTP; library APIs are function calls. (Section 1.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Is REST a protocol? Is it tied to HTTP and JSON?</summary>No, it's an architectural style. In practice REST APIs use HTTP, and JSON is the most common format, but XML or other formats are allowed.</details>
+      <details class="qa"><summary>If REST is stateless, how does the server know who I am?</summary>Each request carries a credential, usually a token in the Authorization header (Lesson 33). The server validates it on every request instead of remembering you.</details>
+      <details class="qa"><summary>Which status code after a successful PATCH? After DELETE?</summary>PATCH: 200 OK with the updated resource (or 204 if no body). DELETE: 204 No Content (or 200 with a body).</details>
+      <details class="qa"><summary>A client retries POST /orders after a timeout and duplicate orders appear. Fix?</summary>Accept an idempotency key header: the client generates one unique key per order; the server stores the result under that key and returns it on a retry instead of creating a new order (Stripe works this way).</details>
+      <details class="qa"><summary>Is DELETE still idempotent if the second call returns 404?</summary>Yes. Idempotency is about the effect on the server (the item is gone either way), not identical responses. RFC 9110: "the response might differ".</details>
+      <details class="qa"><summary>What is HATEOAS?</summary>"Hypermedia as the engine of application state": responses include links to related actions (e.g. a "next" page link, a "cancel" link on an order), so clients follow links instead of hard-coding URLs. Part of the uniform interface constraint; knowing it by name is enough for most interviews.</details>
+      <details class="qa"><summary>REST vs AJAX?</summary>Different things. AJAX is a browser technique for calling a server in the background without reloading the page (today usually fetch()). REST is a style for designing the server's API. An AJAX call often calls a REST API.</details>
+      <details class="qa"><summary>ws:// vs wss://? Which ports?</summary>ws:// is unencrypted, default port 80; wss:// runs over TLS, default port 443 (RFC 6455). Always use wss:// in production.</details>
+      <details class="qa"><summary>Is a WebSocket the same as a socket? Is it a transport-layer protocol?</summary>No and no. A socket is the OS endpoint for any TCP/UDP connection (Lesson 15). WebSocket is an application-layer protocol that runs over one TCP connection (RFC 6455: "an independent TCP-based protocol").</details>
+      <details class="qa"><summary>What if WebSockets are blocked by a proxy or firewall?</summary>Fall back to long polling (or SSE for one-way). Libraries such as Socket.IO do this automatically. Using wss:// on port 443 also helps, because firewalls usually allow it.</details>
+      <details class="qa"><summary>How do you handle WebSocket disconnections?</summary>Detect them (close event, missed pongs), reconnect with increasing delays, re-authenticate, and fetch missed messages (e.g. a REST call for messages after the last id you saw).</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>"REST is a protocol." It is an <b>architectural style</b>; HTTP is the protocol.</li>
+        <li>"REST means JSON." JSON is the usual format, not a requirement.</li>
+        <li>"Stateless means the server stores no data." It stores data; it keeps no <b>session/conversation</b> memory.</li>
+        <li>Verbs in URLs (<code>/getUser</code>, <code>/deleteOrder</code>) and changing data with GET.</li>
+        <li>"PUT and PATCH are the same." PUT replaces the whole resource; PATCH changes part of it.</li>
+        <li>"POST is idempotent" or "idempotent means the same response every time." POST is not; idempotent means the same <b>effect</b>.</li>
+        <li>Returning <code>200 OK</code> for errors, with the error hidden in the body.</li>
+        <li>"WebSocket is a transport-layer protocol" or "WebSocket = socket." It's an application protocol over TCP.</li>
+        <li>"Server-Sent Events are two-way." They are <b>server → client only</b>.</li>
+        <li>"WebSockets are always better than REST." They are stateful and harder to scale; use them only for the live, two-way part.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <p><b>Honest note:</b> the official GATE 2027 CS syllabus (IIT Madras) ends its Computer Networks section with "socket API; DNS and HTTP". REST, SOAP and WebSockets are <b>not</b> listed, so don't expect GATE questions on them (HTTP itself is covered in Lesson 31). For bank IT-officer exams, Oliveboard lists "Web Technologies" as a small, low-to-medium priority area (3–5%); Bankersadda's IBPS SO networks list does not mention web services. Expect at most full-form and one-fact MCQs like these:</p>
+      <ul>
+        <li><b>Full forms:</b> API = Application Programming Interface · REST = REpresentational State Transfer · SOAP = Simple Object Access Protocol (AffairsCloud web-technology set: "SOAP Stands for?") · WSDL = Web Services Description Language · UDDI = Universal Description, Discovery and Integration (an XML-based registry of web services) · JSON = JavaScript Object Notation · XML = eXtensible Markup Language · SSE = Server-Sent Events · RPC = Remote Procedure Call · gRPC = "gRPC Remote Procedure Calls" (grpc.io's own joke).</li>
+        <li><b>Who and when:</b> REST, Roy Fielding, PhD dissertation, UC Irvine, 2000. WebSocket, RFC 6455, 2011. SOAP 1.1, W3C Note, 2000; SOAP 1.2, W3C Recommendation.</li>
+        <li><b>RFC 9110:</b> safe methods = GET, HEAD, OPTIONS, TRACE; idempotent = PUT, DELETE + the safe methods. POST: neither. PATCH (RFC 5789): "neither safe nor idempotent".</li>
+        <li><b>Status codes:</b> 101 Switching Protocols (WebSocket upgrade) · 201 Created · 204 No Content · 405 Method Not Allowed · 409 Conflict · 429 Too Many Requests (RFC 6585).</li>
+        <li><b>WebSocket facts:</b> runs over TCP; handshake = HTTP GET with <code>Upgrade: websocket</code> → <code>101</code>; ws:// port 80, wss:// port 443; frame types: text (opcode 0x1), binary (0x2), close (0x8), ping (0x9), pong (0xA); frames from client to server are masked.</li>
+        <li><b>Sec-WebSocket-Accept</b> = Base64( SHA-1( key + the fixed GUID <code>258EAFA5-E914-47DA-95CA-C5AB0DC85B11</code> ) ). RFC example: key <code>dGhlIHNhbXBsZSBub25jZQ==</code> → <code>s3pPLMBiTxaQ9kYGzzhZRbK+xOo=</code> (we re-computed it with Node.js).</li>
+        <li><b>Numerical (polling waste):</b> an app polls every 5 s for 1 hour and only 3 updates happen: 3600 / 5 = 720 requests, 720 − 3 = <b>717</b> answers were "nothing new". With SSE or a WebSocket: 1 connection, 3 messages.</li>
+        <li><b>Numerical (frame header):</b> base header 2 bytes; +2 bytes if the payload is 126–65,535 bytes, +8 bytes if larger; +4 bytes masking key on client → server frames. So a 100-byte message from the client has a 2 + 4 = <b>6-byte</b> header; a 300-byte message from the server has 2 + 2 = <b>4 bytes</b> (RFC 6455, section 5.2).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://jsonplaceholder.typicode.com/todos/1" target="_blank" rel="noopener">JSONPlaceholder: /todos/1</a></td><td>Try a real REST API now: open it in your browser to see the JSON, or run the curl commands from section 4. Free fake data for practice.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" target="_blank" rel="noopener">MDN: The WebSocket API</a></td><td>The browser's WebSocket interface, with guides for writing a client and a server.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events" target="_blank" rel="noopener">MDN: Using server-sent events</a></td><td>EventSource, the text/event-stream format (data, event, id, retry) and automatic reconnection.</td></tr>
+        <tr><td><a href="https://aws.amazon.com/what-is/restful-api/" target="_blank" rel="noopener">AWS: What is a RESTful API?</a></td><td>A plain-English explainer of REST principles and the parts of a request.</td></tr>
+        <tr><td><a href="https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm" target="_blank" rel="noopener">Roy Fielding (2000), Chapter 5: REST</a></td><td>The original definition of the REST constraints. Read section 5.1 once; it is shorter than you think.</td></tr>
+        <tr><td><a href="https://www.rfc-editor.org/rfc/rfc6455" target="_blank" rel="noopener">RFC 6455: The WebSocket Protocol</a></td><td>Section 1.2 has the exact handshake shown above; section 1.1 explains why polling was a problem.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=REST+API+explained+for+beginners" target="_blank" rel="noopener">YouTube search: "REST API explained for beginners"</a></td><td>Many short videos with diagrams of resources, methods and status codes. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=polling+vs+long+polling+vs+SSE+vs+websockets" target="_blank" rel="noopener">YouTube search: "polling vs long polling vs SSE vs websockets"</a></td><td>System-design style comparisons with timelines. ⚠️ <b>Search link</b>.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>API</b> = a contract for how programs talk. Web API = over HTTP; library API = function calls.</li>
+        <li><b>REST</b> = REpresentational State Transfer, an <b>architectural style</b> (Fielding, 2000): resources with URLs (nouns), HTTP methods (verbs), JSON, proper status codes. Constraints: client-server, <b>stateless</b>, cacheable, uniform interface, layered (+ optional code on demand).</li>
+        <li><b>CRUD</b>: POST → 201 + Location · GET → 200 · PUT (replace) / PATCH (partial) → 200/204 · DELETE → 204. Errors: 400, 404, 409, 429.</li>
+        <li><b>Idempotent</b> = same effect if repeated: GET, PUT, DELETE (yes); POST, PATCH (no). Use an idempotency key to make POST safe to retry. Version with <code>/v1/</code>; paginate big lists.</li>
+        <li><b>REST vs SOAP</b>: style + JSON + light vs protocol + XML + WSDL. <b>Live updates</b>: polling → long polling → SSE (one-way) → <b>WebSocket</b> (HTTP GET + Upgrade → <b>101</b> → full-duplex over one TCP connection; ws 80, wss 443).</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, design, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is REST? Name its constraints, and say which one is optional.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">REST (Representational State Transfer) is an architectural style for designing web APIs, from Roy Fielding's 2000 dissertation: resources identified by URLs, standard HTTP methods, representations such as JSON, proper status codes. Constraints: client-server, stateless, cacheable, uniform interface, layered system, and code on demand, which is the optional one.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why does REST insist on being stateless? What does the client send with every request, and what does the server gain?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Because the server keeps no session memory, each request must carry everything needed, including the client's token (e.g. Authorization: Bearer …). The gain: any server behind a load balancer can answer any request, servers can be added or can crash without losing sessions, and responses are easier to cache. Data in the database is still stored; only conversation state is not kept.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> Design the endpoints for a to-do app: list to-dos (page 2), create one, mark one done, delete one. Give the method, URL and success status code for each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">GET /v1/todos?page=2&amp;limit=20 → 200 · POST /v1/todos {"title": "…"} → 201 Created + Location: /v1/todos/42 · PATCH /v1/todos/42 {"done": true} → 200 (or 204) · DELETE /v1/todos/42 → 204 No Content. Errors: 400 for a missing title, 404 for an unknown id.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> PUT vs PATCH vs POST: give the meaning, the URL each is sent to, and whether each is idempotent.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">POST /todos: create a new item, server picks the id; not idempotent. PUT /todos/42: create or replace the whole resource with the body; idempotent. PATCH /todos/42: change only the fields sent; not guaranteed idempotent (RFC 5789). Sending only {"completed": true} with PUT wipes the other fields; with PATCH it keeps them.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> A cricket app must show each ball's result to millions of fans the moment it happens, and fans never send anything back on that screen. Polling, SSE or WebSocket? How does a WebSocket connection start, if you chose it?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Server-Sent Events fit best: the data flows only server → client, it is plain HTTP, and the browser reconnects automatically. Polling wastes requests and adds delay. A WebSocket also works but is more than needed for one-way data. A WebSocket starts with an HTTP GET carrying Upgrade: websocket, Connection: Upgrade and a Sec-WebSocket-Key; the server replies 101 Switching Protocols with Sec-WebSocket-Accept, and the TCP connection then carries full-duplex frames.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which HTTP method is NOT idempotent?
+        <div class="opts"><button data-k="a">(a) GET</button><button data-k="b">(b) POST</button><button data-k="c">(c) PUT</button><button data-k="d">(d) DELETE</button></div>
+        <div class="feedback explain">Answer: <b>(b) POST</b>. Each POST may create a new resource. GET, PUT and DELETE are idempotent (RFC 9110).</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> A server accepts a WebSocket upgrade request. Which status code does it send?
+        <div class="opts"><button data-k="a">(a) 200 OK</button><button data-k="b">(b) 201 Created</button><button data-k="c">(c) 101 Switching Protocols</button><button data-k="d">(d) 302 Found</button></div>
+        <div class="feedback explain">Answer: <b>(c) 101 Switching Protocols</b>, with Upgrade: websocket and Sec-WebSocket-Accept (RFC 6455). Any other code means the handshake failed.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> Which statement about REST and SOAP is correct?
+        <div class="opts"><button data-k="a">(a) REST is an architectural style; SOAP is an XML-based protocol</button><button data-k="b">(b) REST works only with XML; SOAP works with JSON</button><button data-k="c">(c) Both are protocols defined in the same RFC</button><button data-k="d">(d) SOAP responses are cached by HTTP caches like REST GETs</button></div>
+        <div class="feedback explain">Answer: <b>(a)</b>. REST is a style that usually uses JSON; SOAP is a protocol that uses XML envelopes and WSDL, and its POST requests are not cached the way REST GETs are.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../34-ftp-smtp-ssh/">← Lesson 34</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../36-type-a-url/"><b>Lesson 36: What happens when you type a URL →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
