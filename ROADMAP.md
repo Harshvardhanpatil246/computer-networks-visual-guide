@@ -111,7 +111,7 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | 40 | Bandwidth, Latency, Throughput, Jitter | 🟡 | ✅ Lesson ready |
 | 41 | Load Balancer, CDN, Caching | 🟡 | ✅ Lesson ready |
 | 42 | Practical commands: ping, ipconfig, nslookup, tracert, netstat | 🟡 | ✅ Lesson ready |
-| 43 | Final revision: top 50 CN interview Q&A | 🔴 | ⬜ |
+| 43 | Final revision: top 50 CN interview Q&A | 🔴 | ✅ Lesson ready |
 
 ---
 

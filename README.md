@@ -68,6 +68,7 @@ Each lesson also has:
 | 40 | Bandwidth, Latency, Throughput, Jitter | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/40-bandwidth-latency/) | [📋 64 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/40-bandwidth-latency/questions.html) | [📁 Folder](lessons/40-bandwidth-latency/) |
 | 41 | Load Balancer, CDN, Caching | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/41-load-balancer-cdn-caching/) | [📋 64 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/41-load-balancer-cdn-caching/questions.html) | [📁 Folder](lessons/41-load-balancer-cdn-caching/) |
 | 42 | Commands: ping, ipconfig, nslookup, tracert | 🟡 Important | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/42-network-commands/) | [📋 64 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/42-network-commands/questions.html) | [📁 Folder](lessons/42-network-commands/) |
+| 43 | Final Revision: Top CN Interview Q&A | 🔴 Must learn | [▶ Open](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/43-final-revision/) | [📋 75 questions](https://harshvardhanpatil246.github.io/computer-networks-visual-guide/lessons/43-final-revision/questions.html) | [📁 Folder](lessons/43-final-revision/) |
 
 Full 43-topic roadmap, with exam analysis: **[ROADMAP.md](ROADMAP.md)**
 

@@ -63,7 +63,7 @@ const MODULES = [
     [40, 'Bandwidth, Latency, Throughput, Jitter', 'imp', 'lessons/40-bandwidth-latency/'],
     [41, 'Load Balancer, CDN, Caching', 'imp', 'lessons/41-load-balancer-cdn-caching/'],
     [42, 'Commands: ping, ipconfig, nslookup, tracert', 'imp', 'lessons/42-network-commands/'],
-    [43, 'Final Revision: Top CN Interview Q&A', 'must'],
+    [43, 'Final Revision: Top CN Interview Q&A', 'must', 'lessons/43-final-revision/'],
   ]},
 ];
 

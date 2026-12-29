@@ -20,7 +20,10 @@ function renderBank(root, bank, storeKey) {
         const id = 'q' + (++n);
         q.id = id;
         const [cls, label] = QTAGS[q.tag];
-        const watch = q.scene === 'gate'
+        // q.from (revision banks): link to the scene in the lesson that teaches it
+        const watch = q.from
+          ? `<a href="${q.from}">▶ Lesson ${q.fromN}: watch the animation</a>`
+          : q.scene === 'gate'
           ? `<a href="${bank.lessonUrl}#gate">📖 Read: GATE corner</a>`
           : `<a href="${bank.lessonUrl}#${q.scene}">▶ Watch the animation</a>`;
         let body = '';
