@@ -102,8 +102,8 @@ Legend: 🔴 Must learn · 🟡 Important · 🟢 Awareness · 🎯 GATE/Govt ma
 | # | Topic | Priority | Status |
 |---|---|---|---|
 | 37 | Encryption basics (symmetric vs asymmetric), hashing | 🟡 | ✅ Lesson ready |
-| 38 | Firewall, VPN, Proxy | 🔴 | ⬜ |
-| 39 | Common attacks: DoS/DDoS, MITM, phishing, spoofing | 🟡 | ⬜ |
+| 38 | Firewall, VPN, Proxy | 🔴 | ✅ Lesson ready |
+| 39 | Common attacks: DoS/DDoS, MITM, phishing, spoofing | 🟡 | ✅ Lesson ready |
 
 ### Module 8: Performance & Practical
 | # | Topic | Priority | Status |

@@ -56,8 +56,8 @@ const MODULES = [
   ]},
   { title: 'Module 7: Security', lessons: [
     [37, 'Encryption & Hashing basics', 'imp', 'lessons/37-encryption-hashing/'],
-    [38, 'Firewall, VPN, Proxy', 'must'],
-    [39, 'Common Attacks (DoS, MITM, Phishing…)', 'imp'],
+    [38, 'Firewall, VPN, Proxy', 'must', 'lessons/38-firewall-vpn-proxy/'],
+    [39, 'Common Attacks (DoS, MITM, Phishing…)', 'imp', 'lessons/39-network-attacks/'],
   ]},
   { title: 'Module 8: Performance & Practical', lessons: [
     [40, 'Bandwidth, Latency, Throughput, Jitter', 'imp', 'lessons/40-bandwidth-latency/'],

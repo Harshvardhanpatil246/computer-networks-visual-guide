@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 39: Common Attacks (DoS/DDoS, MITM, Phishing, Spoofing, SQL Injection, XSS, CSRF) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 39</h4>
+    <a href="#basics">1. What is a network attack?</a>
+    <a href="#dos">2. DoS vs DDoS, botnets</a>
+    <a href="#mitm">3. Man-in-the-middle and sniffing</a>
+    <a href="#phishing">4. Phishing (and spear phishing)</a>
+    <a href="#spoofing">5. Spoofing: IP, ARP, DNS, email</a>
+    <a href="#passwords">6. Brute force and credential stuffing</a>
+    <a href="#sqli">7. SQL injection</a>
+    <a href="#xss">8. XSS and CSRF</a>
+    <a href="#malware">9. Malware: virus, worm, trojan, ransomware</a>
+    <a href="#summary">10. Attack → layer → defence table</a>
+    <a href="#example">11. Real-world examples</a>
+    <a href="#interview">12. Interview preparation</a>
+    <a href="#gate">13. GATE / Govt corner</a>
+    <a href="#watch">14. Watch more</a>
+    <a href="#revision">15. Quick revision</a>
+    <a href="#practice">16. Practice</a>
+    <a href="questions.html">📋 Question bank (65)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill imp">🟡 IMPORTANT</span><span class="pill">Module 7 · Security</span><span class="pill">~40 min</span></div>
+      <h1>Lesson 39: Common Attacks (DoS/DDoS, MITM, Phishing, Spoofing, and the web attacks freshers are asked about)</h1>
+      <p class="oneliner">In one line: a <b>network attack</b> is an attempt to <b>block</b>, <b>read</b>, <b>change</b> or <b>misuse</b> data or services without permission. <b>DoS/DDoS</b> floods a service until real users can't reach it; <b>man-in-the-middle</b> secretly sits between two parties; <b>phishing</b> tricks a person into giving away secrets; <b>spoofing</b> fakes who sent something; <b>brute force</b> guesses passwords; and the web trio <b>SQL injection, XSS and CSRF</b> abuse how a web app handles input and how a browser trusts a site. Each has a clear defence, and that is what interviewers want to hear.</p>
+      <p style="color:var(--muted)">Recap: Lesson 13 showed <a href="../13-mac-address-arp/#spoofing">ARP spoofing</a>, Lesson 24 the <a href="../24-icmp-ping-traceroute/#attacks">ICMP attacks</a> (ping flood, ping of death, smurf), and Lesson 26 the <a href="../26-tcp-handshake/#synflood">SYN flood</a>. Lesson 29 explains DNS caching, Lesson 32 HTTPS and certificates, Lesson 33 cookies and sessions, Lesson 37 encryption and hashing, and Lesson 38 firewalls, VPNs and proxies. This lesson puts the <b>attacks</b> together: what each one is, how it works, a real example where one is verified, and how to <b>defend</b>.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as:</b> "What is DoS?" (Guru99 Q29) · "Explain what is Denial of Service (DoS)?" (Edureka Q26) · "Explain how a distributed denial-of-service (DDoS) attack works and how to mitigate it." (Unstop Q90) · "What is a DDoS attack, and how does it work?" (Simplilearn, cyber security list) · "How would you handle a DDoS (Distributed Denial of Service) attack?" (GUVI, cyber security Q10) · "What is a Man-in-the-Middle (MitM) attack? How would you prevent it?" (GUVI, cyber security Q7) · "How to prevent MITM?" (GeeksforGeeks, cyber security Q27) · "What is Phishing? Provide an example." (Simplilearn, cyber security) · "Differentiate between spear phishing and phishing." (GeeksforGeeks, cyber security Q25) · "What are some common security threats in networking?" (PrepInsta, intermediate Q10) · "Explain the purpose of ARP spoofing." (Unstop Q77) · "What is DNS cache poisoning and how can it be prevented?" (GeeksforGeeks, networking Q45) · "What is Spoofing?" (GeeksforGeeks, cyber security Q30) · "What is network sniffing?" (Simplilearn, Edureka, Guru99 cyber security lists) · "What is a Brute Force Attack? How can you prevent it?" (Edureka, cyber security Q17) · "Describe SQL Injection and how you can prevent it." (GUVI, cyber security Q9) · "How do you protect a server from SQL injection attacks?" (Internshala web developer list, Q16) · "What is Cross-Site Scripting (XSS), and how can you prevent it?" (GUVI, cyber security Q13) · "Can you explain the difference between Cross-Site Request Forgery (CSRF) and XSS?" (Internshala, Q34) · "Can you explain the difference between a virus, a worm, and a Trojan?" (GUVI, cyber security Q2).</div>
+      <p class="sub"><b>Why 🟡 overall, with 🔴 parts (honest importance):</b> attacks are <b>not</b> a standard topic in mass-recruiter CN rounds. We opened 13 general networking lists and 5 company pages; only 6 of them asked any attack question (Guru99 and Edureka: "What is DoS?"; Unstop: DDoS, ARP spoofing, MAC flooding; PrepInsta: common threats; GeeksforGeeks: DNS cache poisoning; underratedcoder: SYN flood, and "DDoS/SYN flood mitigation" for tier-1 product and cloud roles). The TCS, Wipro, Capgemini, Cognizant and Deloitte pages had none. But <b>every one of the 5 cyber security interview lists</b> we opened (GUVI, GeeksforGeeks, Simplilearn, Edureka, Guru99) asked <b>DDoS, man-in-the-middle, phishing, SQL injection, XSS, brute force and virus vs worm</b>, and a web developer list (Internshala) asked SQL injection, XSS and CSRF. So: the five most repeated attacks are 🔴 <b>if</b> security, web development or a "follow-up after HTTPS / firewall" comes up; the rest are 🟡 or 🟢. GATE CS 2026 and 2027 syllabi have <b>no</b> network security; IBPS SO (IT) lists cyber security (section 13).</p>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 65 questions</a>
+    </div>
+
+    <section class="block" id="basics">
+      <h2>1. What is a network attack? Words first <span class="pill imp">🟡 Foundation</span></h2>
+      <p class="sub"><b>Why attacks are possible at all:</b> the core internet protocols were built to <b>deliver</b> data, not to prove <b>who</b> sent it. ARP accepts replies nobody asked for (Lesson 13). Routers forward a packet by its <b>destination</b> address and do not check its source address (that is why RFC 2827 asks ISPs to filter fake ones). Plain DNS answers and email "From" lines carry no proof of origin, which is why DNSSEC and DMARC were added later. And plain HTTP sends everything as readable text. Attackers use exactly these gaps.</p>
+      <ul>
+        <li><b>Vulnerability</b> = a weakness (a bug, a weak password, a missing patch). <b>Threat</b> = someone or something that could use it. <b>Attack</b> = an actual attempt to use it.</li>
+        <li><b>What an attack breaks</b> (the "CIA triad", asked in most cyber security lists): <b>Confidentiality</b> (someone reads what they shouldn't: sniffing), <b>Integrity</b> (someone changes data: man-in-the-middle, SQL injection), <b>Availability</b> (real users can't use the service: DoS).</li>
+        <li><b>Passive vs active</b> (GeeksforGeeks cyber Q8): a <b>passive</b> attack only listens (sniffing, eavesdropping), so it is hard to detect; an <b>active</b> attack sends, changes or floods traffic (DoS, spoofing, man-in-the-middle that alters data).</li>
+      </ul>
+      <table>
+        <tr><th>Where it happens</th><th>Attacks in this lesson</th></tr>
+        <tr><td>At the <b>person</b> (tricked into acting)</td><td>Phishing, smishing, vishing (section 4)</td></tr>
+        <tr><td>On the <b>local network / Wi-Fi</b></td><td>Sniffing, evil twin, ARP spoofing, MAC flooding (sections 3 and 5)</td></tr>
+        <tr><td>On the <b>path across the internet</b></td><td>IP spoofing, DNS cache poisoning, man-in-the-middle (sections 3 and 5)</td></tr>
+        <tr><td>At the <b>server</b></td><td>DoS / DDoS, brute force, credential stuffing, SQL injection (sections 2, 6, 7)</td></tr>
+        <tr><td>In the <b>browser</b>, using a trusted site</td><td>XSS, CSRF (section 8)</td></tr>
+        <tr><td>On the <b>device</b> itself</td><td>Malware: virus, worm, trojan, ransomware, spyware (section 9)</td></tr>
+      </table>
+      <div class="mistake"><p><b>⚖️ Learn these to defend, never to attack.</b> Testing or breaking into a system you do not own or have written permission to test is a crime. In India it falls under the Information Technology Act, 2000 (Section 43 for damage and compensation, Section 66 for the criminal offence). This lesson shows how attacks <b>work</b>, at the level an engineer needs to <b>prevent</b> them; it has no step-by-step attack instructions.</p></div>
+    </section>
+
+    <section class="block" id="dos">
+      <h2>2. DoS vs DDoS: flooding a service until it fails <span class="pill must">🔴 Most asked attack</span></h2>
+      <div data-scene="ddos"></div>
+      <p class="sub"><b>Why it matters:</b> a shop that cannot take orders, a bank app that won't open, a result website that crashes on result day. An attacker does not need to steal anything to cause damage; making a service <b>unavailable</b> is enough.</p>
+      <ul>
+        <li><b>DoS (denial of service):</b> CISA: "A denial-of-service (DoS) attack occurs when legitimate users are unable to access information systems…" because of an attacker's actions. Usually it <b>floods</b> the target with traffic "until the target cannot respond or simply crashes".</li>
+        <li><b>DDoS (distributed DoS):</b> CISA: it "occurs when multiple machines are operating together to attack one target." The traffic comes from thousands of addresses at once, so it is far bigger and much harder to block.</li>
+        <li><b>Botnet:</b> Cloudflare: "a group of computers which have been infected by malware and have come under the control of a malicious actor." Each infected device is a <b>bot</b> (or <b>zombie</b>); the attacker (the "bot herder") sends commands through a <b>command-and-control (C&amp;C) server</b>. The owners usually don't know their device is part of it.</li>
+        <li><b>Symptoms</b> (CISA): unusually slow network performance, one website unavailable, or no website reachable at all. CISA notes these "can resemble non-malicious availability issues", so a slow site is not proof of an attack.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>DoS</th><th>DDoS</th></tr>
+        <tr><td>Sources</td><td>One machine (one connection or address)</td><td>Many machines (a botnet), often thousands</td></tr>
+        <tr><td>Size</td><td>Limited by one machine's bandwidth</td><td>Can reach terabits per second</td></tr>
+        <tr><td>Block it by</td><td>Blocking or rate-limiting that one address</td><td>Not possible by one address: needs filtering at scale (CDN / scrubbing)</td></tr>
+        <tr><td>Hard to trace?</td><td>Easier</td><td>Harder (traffic comes from infected innocent devices)</td></tr>
+      </table>
+      <h3>The three kinds (Cloudflare's grouping) <span class="pill must">🔴</span></h3>
+      <table>
+        <tr><th>Kind</th><th>What it exhausts</th><th>Measured in</th><th>Example</th></tr>
+        <tr><td><b>Volumetric</b></td><td>The bandwidth of the target's link ("fill the pipe")</td><td>Bits per second</td><td><b>Amplification</b>: the attacker sends small requests to open servers (DNS resolvers, memcached) with the <b>victim's IP faked as the source</b>, so the big replies all land on the victim.</td></tr>
+        <tr><td><b>Protocol</b></td><td>Connection tables in servers, firewalls and load balancers (layers 3 and 4)</td><td>Packets per second</td><td><b>SYN flood</b>: half-open TCP connections fill the table (<a href="../26-tcp-handshake/#synflood">Lesson 26</a>)</td></tr>
+        <tr><td><b>Application layer</b> (layer 7)</td><td>The server's CPU, memory or database: each request is costly to answer</td><td>Requests per second</td><td><b>HTTP flood</b>: many bots request a heavy page (search, login) again and again; each request looks like a normal visitor</td></tr>
+      </table>
+      <p style="color:var(--muted)">The older ICMP floods (ping flood, smurf) and the ping of death are in <a href="../24-icmp-ping-traceroute/#attacks">Lesson 24</a>. Sources group them differently, so learn them by how they work rather than by category.</p>
+      <h3>Defences <span class="pill must">🔴</span></h3>
+      <ul>
+        <li><b>Rate limiting:</b> cap requests per IP address, per user or per API key; return "too many requests" above the cap. Stops one-source floods and slows bots.</li>
+        <li><b>Filtering</b> at the firewall or router: drop traffic from known-bad sources, malformed packets and unneeded ports (firewalls: Lesson 38).</li>
+        <li><b>SYN cookies</b> against SYN floods: the server keeps no state until the handshake completes (RFC 4987, Lesson 26).</li>
+        <li><b>Ingress filtering (BCP 38, RFC 2827):</b> ISPs drop packets with source addresses that could not come from their customers, which kills spoofed floods and amplification at the source.</li>
+        <li><b>CDN / DDoS scrubbing services</b> (Cloudflare, Akamai and others): a huge network of data centres sits in front of the site, absorbs the flood and passes only clean traffic. <a href="../41-load-balancer-cdn-caching/">Lesson 41</a> explains CDNs.</li>
+        <li><b>For application-layer floods:</b> a web application firewall (WAF), challenges such as a CAPTCHA for suspicious clients, caching heavy pages, and extra capacity (autoscaling).</li>
+        <li><b>Protect the devices that become bots:</b> CISA's Mirai alert advises: "Ensure all default passwords are changed to strong passwords."</li>
+      </ul>
+      <div class="explain"><p><b>Real examples (verified):</b> <b>Mirai (2016)</b>: CISA alert TA16-288A says the Mirai malware scanned the internet for IoT devices, "primarily home routers, network-enabled cameras, and digital video recorders", using "a short list of 62 common default usernames and passwords". Its botnet hit the KrebsOnSecurity blog with more than "620 gigabits per second" and OVH with "at least 1.1 terabits per second". <b>GitHub (28 February 2018)</b>: GitHub's incident report says an amplification attack using memcached servers "peaked at 1.35Tbps via 126.9 million packets per second". GitHub was unavailable from 17:21 to 17:26 UTC and intermittently until 17:30 UTC, and moved its traffic to Akamai to filter it.</p></div>
+    </section>
+
+    <section class="block" id="mitm">
+      <h2>3. Man-in-the-middle (MITM) and packet sniffing <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="mitm"></div>
+      <p class="sub"><b>Why it matters:</b> you log in to your bank from a café, a railway station or a hostel Wi-Fi. If someone on that network can sit between you and the bank, they can read your password, steal your session or change the payment. HTTPS was built to make this useless.</p>
+      <ul>
+        <li><b>Man-in-the-middle</b> (NIST): "An attack in which an attacker is positioned between two communicating parties in order to intercept and/or alter data traveling between them." Cloudflare calls it an <b>on-path attack</b>.</li>
+        <li><b>Packet sniffing</b>: capturing and reading the packets that pass over a network (Simplilearn: "intercepting and analyzing network traffic to gather information"). It is <b>passive</b>. The same tools (Wireshark, tcpdump) are normal troubleshooting tools for admins on networks they are allowed to monitor.</li>
+        <li><b>MITM is active</b>: the attacker can <b>read and change</b> traffic, or pretend to be either side. Sniffing only reads.</li>
+      </ul>
+      <h3>How an attacker gets into the middle</h3>
+      <table>
+        <tr><th>Method</th><th>How</th><th>Where taught</th></tr>
+        <tr><td><b>Evil twin / fake hotspot</b></td><td>A rogue Wi-Fi access point with the <b>same name</b> as the real one and a stronger signal; devices join it, so all traffic flows through the attacker (TechTarget: a rogue access point "that masquerades as a legitimate one")</td><td>Scene above</td></tr>
+        <tr><td><b>ARP spoofing</b></td><td>Fake ARP replies make the victim send frames for the gateway to the attacker's MAC; only inside the local network</td><td><a href="../13-mac-address-arp/#spoofing">Lesson 13</a></td></tr>
+        <tr><td><b>DNS spoofing</b></td><td>A forged DNS answer sends you to the attacker's server</td><td>Section 5</td></tr>
+        <tr><td>🟢 <b>MAC flooding</b> (to sniff on a switch)</td><td>A switch normally sends a frame only to the right port (Lesson 16). Unstop Q65: MAC flooding "overwhelms a switch's MAC address table by sending a flood of frames with different fake MAC addresses", so the switch floods frames to all ports and the attacker can sniff them. Defence: <b>port security</b> (limit MAC addresses per port).</td><td>Lesson 16 (switch)</td></tr>
+      </table>
+      <h3>Defences <span class="pill must">🔴</span></h3>
+      <ul>
+        <li><b>HTTPS (TLS) with certificate checking</b> (<a href="../32-https-tls/">Lesson 32</a>): data is encrypted end to end, and a fake server cannot show the real site's valid certificate, so the browser warns. <b>Never click past a certificate warning</b> on a login or payment page.</li>
+        <li><b>HSTS (HTTP Strict Transport Security)</b>: MDN: the header "informs browsers that the host should only be accessed using HTTPS", and on later visits "the browser will not allow the user to bypass secure connection errors". MDN's own example: at airport Wi-Fi the user joins "a rogue access point", the browser still uses HTTPS, sees the attacker's invalid certificate and blocks it. Weakness: the very first visit, fixed by the browsers' <b>HSTS preload list</b>.</li>
+        <li><b>VPN on public Wi-Fi</b> (<a href="../38-firewall-vpn-proxy/">Lesson 38</a>): encrypts all traffic to the VPN server. underratedcoder: the café "does not see the sites inside the tunnel".</li>
+        <li><b>Secure Wi-Fi</b>: WPA2/WPA3 with a strong password; avoid unknown open networks (GeeksforGeeks cyber Q27).</li>
+        <li><b>Encrypted protocols everywhere</b>: SSH instead of Telnet, SFTP instead of FTP (Lesson 34); and multi-factor login, so a stolen password alone is not enough.</li>
+      </ul>
+      <div class="explain"><p><b>Good follow-up</b> (underratedcoder Q13): "Does HTTPS hide which site you opened?" No. HTTPS hides the page, the data and the cookies, but the site's <b>name</b> can still leak through the DNS lookup and through the server name (SNI) sent at the start of the TLS handshake.</p></div>
+    </section>
+
+    <section class="block" id="phishing">
+      <h2>4. Phishing (and spear phishing, smishing, vishing) <span class="pill must">🔴 Most asked</span></h2>
+      <div data-scene="phishing"></div>
+      <p class="sub"><b>Why it matters:</b> attackers often find it easier to fool a person than to break encryption. Phishing goes around HTTPS, firewalls and strong passwords by getting the user to <b>hand over</b> the password and the OTP.</p>
+      <ul>
+        <li><b>Phishing</b> (NIST): "Tricking individuals into disclosing sensitive personal information through deceptive computer-based means." CISA: "Phishing is a form of social engineering", using "email or malicious websites… posing as a trustworthy organization." <b>Social engineering</b> = manipulating people instead of machines.</li>
+        <li><b>Spear phishing</b> (GeeksforGeeks cyber Q25): "A targeted phishing attack aimed at a specific individual or organization", while ordinary phishing is "a broad social engineering attack" sent to many users. Spear phishing uses your name, company or recent activity, so it looks more believable.</li>
+        <li><b>Smishing</b> = phishing by <b>SMS</b>; <b>vishing</b> = by <b>voice</b> call (CISA definitions).</li>
+        <li>🎯 <b>Pharming</b> = sending users to a fake website automatically, for example through DNS cache poisoning (section 5) or malware, even when they type the right address (asked in UGC NET CSE Dec 2022).</li>
+      </ul>
+      <h3>Indian examples (from the RBI Ombudsman's fraud booklet)</h3>
+      <table>
+        <tr><th>Fraud</th><th>How it works (booklet's words in quotes)</th><th>Precaution in the booklet</th></tr>
+        <tr><td><b>Phishing links</b></td><td>"Fraudsters create a third-party website which looks like existing genuine website, such as bank's website"; links are sent "through SMS / social media / email / Instant Messenger"; customers enter credentials "not checking the detailed URL"</td><td>"One should not click unknown links"; verify the website details before entering financial credentials</td></tr>
+        <tr><td><b>Vishing calls</b></td><td>Imposters call "as bankers / company executives / insurance agents / government officials" and pressure customers "into urgently / immediately sharing confidential details"</td><td>"Bank officials / financial institutions / any genuine entity never ask customers to share confidential information such as username / password / card details / CVV / OTP."</td></tr>
+        <tr><td><b>UPI "request money" trick</b></td><td>A fake buyer sends a UPI collect request and insists you approve it, claiming you are receiving money</td><td>"to receive money there is no need to enter your PIN / password anywhere." "If UPI or any other app asks you to enter your PIN to complete transaction, it means you will end up sending money instead of receiving it."</td></tr>
+        <tr><td><b>QR code scam</b></td><td>Fraudsters trick customers "into scanning QR codes using payment apps", which sends money out</td><td>"Be cautious while scanning any QR codes"</td></tr>
+      </table>
+      <p style="color:var(--muted)">Source: the Office of RBI Ombudsman, Mumbai-II booklet "Modus Operandi and Precautions to be taken against Fraudulent Transactions" (read via a public copy). RBI later published a similar public booklet, <b>BE(A)WARE</b> (RBI press release, 7 March 2022), which also covers phishing links and vishing.</p>
+      <h3>How to spot a phishing message</h3>
+      <ol>
+        <li><b>Urgency or threat</b>: CISA: "Urgent or emotionally appealing language, especially messages that claim dire consequences for not responding immediately".</li>
+        <li><b>Asks for secrets</b>: password, OTP, PIN, CVV, card number. CISA: "Requests to send personal and financial information".</li>
+        <li><b>Wrong or look-alike link / sender</b>: CISA: "Incorrect or misspelled email addresses or links" and "Untrusted shortened URLs". Read the real domain:</li>
+      </ol>
+      <pre>
+ https://netbanking.mybank.example/login       ✔ real domain = mybank.example   (the bank)
+ https://mybank.example.login-check.test/kyc   ✖ real domain = login-check.test (bank name is only a decoy)
+ https://rnybank.example/login                 ✖ "rn" looks like "m": a look-alike domain
+ https://&lt;short-link-service&gt;/x7Kp2            ⚠ a shortened link hides where it really goes
+ Rule: the real owner is the name just before the first single "/", read from the right.
+ (All names here are made-up examples using reserved test domains.)</pre>
+      <ul>
+        <li><b>The padlock is not proof</b>. FBI IC3 (2019): "Do not trust a website just because it has a lock icon or "https" in the browser address bar." HTTPS means the <b>connection</b> is encrypted, not that the <b>site</b> is honest; phishing sites get certificates too. (An older CISA tip says to look for "https" and the padlock; that only shows encryption.)</li>
+        <li><b>Defences for users:</b> don't click links in unexpected messages; open the bank's app or type its address yourself; verify by calling the official number; never share OTP or PIN; turn on multi-factor authentication. <b>In India</b>, report cyber fraud quickly on the national helpline <b>1930</b> (24 hours) or at <b>cybercrime.gov.in</b> (the Government of India's National Cyber Crime Reporting Portal).</li>
+        <li><b>Defences for organisations:</b> email filtering, SPF / DKIM / DMARC so fake company emails are caught (section 5), security awareness training, and phishing-resistant multi-factor login.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="spoofing">
+      <h2>5. Spoofing: faking who sent it (IP, ARP, DNS, email) <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="dnspoison"></div>
+      <p class="sub"><b>Spoofing</b> (GeeksforGeeks cyber Q30): "a type of cyberattack in which an attacker impersonates a legitimate user, device or system". On a network it means <b>putting a false identity field</b> into a message.</p>
+      <table>
+        <tr><th>Type</th><th>What is faked</th><th>Used for</th><th>Defence</th></tr>
+        <tr><td><b>IP spoofing</b> (layer 3)</td><td>The <b>source IP address</b> in the packet header</td><td>Hiding the attacker in floods; SYN floods; <b>reflection / amplification</b> (replies go to the faked address, the victim)</td><td><b>Ingress filtering</b> (BCP 38, RFC 2827)</td></tr>
+        <tr><td><b>ARP spoofing</b> (layer 2)</td><td>The MAC address that "owns" an IP (fake ARP reply)</td><td>Man-in-the-middle on the local network</td><td>Dynamic ARP Inspection, static ARP entries, encryption (<a href="../13-mac-address-arp/#spoofing">Lesson 13</a>)</td></tr>
+        <tr><td><b>DNS spoofing / cache poisoning</b> (application layer)</td><td>The <b>answer</b> to a DNS question</td><td>Sending everyone to a fake site (pharming)</td><td>Random query ID + random source port, <b>DNSSEC</b>, HTTPS certificate checks</td></tr>
+        <tr><td><b>Email spoofing</b> (application layer)</td><td>The <b>From</b> address of an email</td><td>Phishing that seems to come from your bank or boss</td><td><b>SPF, DKIM, DMARC</b> checks by mail servers</td></tr>
+      </table>
+      <h3>DNS cache poisoning (the scene above) <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li>CERT/CC (VU#800113, July 2008): cache poisoning is "an attack technique that allows an attacker to introduce forged DNS information into the cache of a caching nameserver." Once the fake answer is cached, every user of that resolver is sent to the attacker's address until the entry expires (TTL; caching is in <a href="../29-dns/">Lesson 29</a>).</li>
+        <li><b>How:</b> the resolver accepts a reply if its 16-bit query ID (and port) match the question. CERT's 2008 note says some servers sent every query from one fixed source port, and some made weakly random IDs, so an attacker only had to guess the ID by sending many forged replies faster than the real server.</li>
+        <li><b>Defences:</b> random <b>source port</b> as well as random ID (the 2008 patches; CERT says they greatly reduce but do not fully remove the risk); <b>DNSSEC</b>: ICANN: it "strengthens DNS authentication using digital signatures", so a resolver can verify that data "actually came from the zone" and "hasn't been modified in transit". DNSSEC proves authenticity; it does <b>not</b> encrypt the query. And <b>HTTPS</b> still catches the fake server, which has no valid certificate.</li>
+      </ul>
+      <h3>IP spoofing and email spoofing <span class="pill imp">🟡</span></h3>
+      <ul>
+        <li><b>Why IP spoofing works:</b> routers forward packets by destination and do not verify the source. <b>Its limit:</b> replies go to the <b>faked</b> address, so the attacker never sees them and cannot complete a TCP handshake (Lesson 26). That is why spoofing suits floods and reflection, not logging in.</li>
+        <li><b>Ingress filtering:</b> RFC 2827 (BCP 38, May 2000), "Network Ingress Filtering: Defeating Denial of Service Attacks which employ IP Source Address Spoofing", urges providers to drop traffic "which claims to have originated from outside" the customer's own address range.</li>
+        <li><b>Email:</b> SMTP itself lets a sender write any From address (SMTP: Lesson 34). RFC 7489 (DMARC) explains: "SPF and DKIM provide domain-level authentication". <b>SPF</b> lists which servers may send mail for a domain; <b>DKIM</b> adds a digital signature to each message; <b>DMARC</b> lets the domain owner publish what receivers should do with mail that fails these checks (for example, reject it). (The RFC Editor now marks RFC 7489 as replaced by newer DMARC RFCs, 9989 to 9991.)</li>
+        <li>🟢 <b>MAC spoofing</b>: changing a device's MAC address in software (Lesson 13), for example to get past a MAC filter.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="passwords">
+      <h2>6. Password attacks: brute force, credential stuffing, password spraying <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="passwords"></div>
+      <table>
+        <tr><th>Attack</th><th>OWASP's definition</th><th>Why it works</th></tr>
+        <tr><td><b>Brute force</b> (incl. <b>dictionary attack</b>)</td><td>"Testing multiple passwords from dictionary or other source against a single account."</td><td>Weak, common or short passwords; no limit on tries</td></tr>
+        <tr><td><b>Credential stuffing</b></td><td>"Testing username/password pairs obtained from the breach of another site."</td><td>People <b>reuse</b> passwords across sites</td></tr>
+        <tr><td><b>Password spraying</b></td><td>"Testing a single weak password against a large number of different accounts."</td><td>One try per account avoids lockouts</td></tr>
+      </table>
+      <ul>
+        <li><b>Multi-factor authentication (MFA):</b> OWASP: "by far the best defense against the majority of password-related attacks." A stolen or guessed password alone is not enough.</li>
+        <li><b>Limit the tries:</b> rate limiting, increasing delays, temporary lockout after repeated failures (GeeksforGeeks cyber Q64: "Implement account lockout and rate limiting"). OWASP warns that blocking IP addresses "should not be used as the sole or primary defense", because attackers spread tries over many addresses.</li>
+        <li><b>CAPTCHA:</b> protects against automated, scripted attempts (the ISRO CSE 2023 answer). OWASP adds that CAPTCHAs "may slow down" these attacks but can often be broken.</li>
+        <li><b>Better passwords:</b> long, unique per site (a password manager helps); block passwords known from breaches (OWASP recommends checking against breached-password lists).</li>
+        <li><b>Store passwords safely</b> on the server: never plain text; use slow, salted hashes such as bcrypt or Argon2 (<a href="../37-encryption-hashing/">Lesson 37</a>), so a leaked database is hard to crack.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="sqli">
+      <h2>7. SQL injection <span class="pill must">🔴 Most asked web attack</span></h2>
+      <div data-scene="sqli"></div>
+      <p class="sub"><b>Why it matters:</b> one unsafe line of code can let a stranger read, change or delete a whole database. OWASP's Top 10:2025 lists <b>A05:2025 Injection</b>, which "includes a range of issues from Cross-site Scripting… to SQL Injection".</p>
+      <ul>
+        <li><b>Definition</b> (OWASP): "A SQL injection attack occurs when untrusted data (usually strings) becomes part of a query's SQL syntax", which changes what the query does. PortSwigger: it "allows an attacker to interfere with the queries" an app makes to its database.</li>
+        <li><b>Root cause:</b> building the query by <b>joining strings</b> with user input, so the database cannot tell the programmer's code from the user's data.</li>
+      </ul>
+      <pre>
+ ❌ Unsafe: the input is pasted into the SQL text
+    query = "SELECT * FROM accounts WHERE name = '" + input + "'"
+
+    input = asha              →  ... WHERE name = 'asha'                  (1 row: fine)
+    input = x' OR '1'='1      →  ... WHERE name = 'x' OR '1'='1'          (true for EVERY row)
+    The quote in the input closed the string early; the rest became part of the command.
+
+ ✅ Safe: parameterised query (prepared statement)
+    stmt = db.prepare("SELECT * FROM accounts WHERE name = ?")
+    stmt.execute([input])      ← sent separately, always treated as data, never as SQL
+ (illustration only: pseudo-code, not tied to one language)</pre>
+      <h3>Defences (OWASP SQL Injection Prevention Cheat Sheet) <span class="pill must">🔴</span></h3>
+      <ol>
+        <li><b>Parameterised queries / prepared statements</b>: the primary defence (PortSwigger: "You can prevent most instances of SQL injection using parameterized queries"). ORMs and query builders do this for you when used normally.</li>
+        <li><b>Allow-list input validation</b> (for example, an "order by" column must be one of a fixed list). OWASP: "Input validation complements parameter binding; it does not replace it."</li>
+        <li><b>Least privilege</b>: the app's database account gets only the rights it needs. OWASP: "DO NOT ASSIGN DBA OR ADMIN TYPE ACCESS TO YOUR APPLICATION ACCOUNTS."</li>
+        <li><b>Don't rely on manual escaping</b>: OWASP marks it "STRONGLY DISCOURAGED" and "error-prone".</li>
+      </ol>
+      <p><span class="pill aware">🟢</span> A normal network firewall (layers 3 and 4) cannot see SQL injection: it arrives inside an allowed HTTPS request on port 443. A <b>web application firewall (WAF)</b> inspects HTTP requests and can block common patterns, but the real fix is in the code.</p>
+    </section>
+
+    <section class="block" id="xss">
+      <h2>8. XSS and CSRF: abusing the browser's trust <span class="pill must">🔴 XSS</span> <span class="pill imp">🟡 CSRF</span></h2>
+      <div data-scene="xss"></div>
+      <h3>Cross-site scripting (XSS)</h3>
+      <ul>
+        <li><b>Definition</b> (OWASP): "Cross-Site Scripting (XSS) attacks are a type of injection, in which malicious scripts are injected into otherwise benign and trusted websites." The script runs <b>in the victim's browser</b>, as if it came from the trusted site, so "the malicious script can access any cookies, session tokens, or other sensitive information retained by the browser."</li>
+        <li><b>Types</b> (OWASP): <b>stored</b> ("the injected script is permanently stored on the target servers", for example in a comment or profile), <b>reflected</b> ("reflected off the web server", usually from a crafted link), and 🟢 <b>DOM-based</b> (the page's own JavaScript puts unsafe data into the page).</li>
+        <li><b>Defences</b> (OWASP XSS Prevention Cheat Sheet; "no single technique will solve XSS"): <b>output encoding</b> (turn <code>&lt;</code> into <code>&amp;lt;</code> so the browser shows text instead of running it); <b>HTML sanitising</b> with a library (OWASP recommends DOMPurify) when users may post formatted text; modern <b>frameworks</b> such as React escape output by default (but escape hatches like <code>dangerouslySetInnerHTML</code> are risky); a <b>Content Security Policy (CSP)</b> header "as an additional layer of defense", not the main one; and <b>HttpOnly</b> cookies, which scripts cannot read, to limit the damage (<a href="../33-cookies-sessions-tokens/">Lesson 33</a>).</li>
+      </ul>
+      <h3>Cross-site request forgery (CSRF)</h3>
+      <ul>
+        <li><b>Definition</b> (OWASP): "Cross-Site Request Forgery (CSRF) is an attack that forces an end user to execute unwanted actions on a web application in which they're currently authenticated."</li>
+        <li><b>Why it works:</b> the browser automatically attaches the site's cookies to any request sent to that site, even one started by another page. OWASP's example: Alice is logged in to her bank; the attacker gets her to load a link or hidden form that sends a transfer to the attacker's account.</li>
+        <li><b>Target:</b> OWASP: "CSRF attacks target state-changing requests", because "the attacker doesn't receive the response". So the danger is actions (transfer, change email, change password), not reading data.</li>
+        <li><b>Defences</b> (OWASP CSRF Prevention Cheat Sheet): an <b>anti-CSRF token</b> (the synchronizer token pattern: a secret random value in the site's own forms that another site cannot know; check your framework's built-in protection first); <b>SameSite</b> cookies, which OWASP calls "useful as a defense-in-depth control but it does not replace a proper CSRF defense"; re-authentication (password or OTP) for sensitive actions; and "Do not use GET requests for state changing operations."</li>
+        <li><b>What does NOT stop CSRF</b> (OWASP): a secret cookie, accepting only POST, and HTTPS: "HTTPS by itself does nothing to defend against CSRF." And: "Cross-Site Scripting (XSS) can defeat all CSRF mitigation techniques!"</li>
+      </ul>
+      <table>
+        <tr><th></th><th>XSS</th><th>CSRF</th></tr>
+        <tr><td>What happens</td><td>The attacker's <b>script runs</b> in your browser inside the trusted site</td><td>Your browser is made to <b>send a request</b> you didn't intend to a site you're logged in to</td></tr>
+        <tr><td>Abuses</td><td>The user's trust in the site (the site serves the attacker's code)</td><td>The site's trust in the user's browser (it sends the cookie)</td></tr>
+        <tr><td>Can the attacker read data?</td><td>Yes: page content, cookies not marked HttpOnly, tokens</td><td>No: it can only trigger actions</td></tr>
+        <tr><td>Main defence</td><td>Output encoding / sanitising, CSP, HttpOnly cookies</td><td>Anti-CSRF tokens, SameSite cookies, re-authentication</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="malware">
+      <h2>9. Malware: virus, worm, trojan, ransomware, spyware <span class="pill imp">🟡 Follow-up</span> <span class="pill gate">🎯 Govt MCQ</span></h2>
+      <p class="sub"><b>Malware</b> = malicious software: any program written to harm a device, steal data or take control. "Virus vs worm vs trojan" appeared in all 5 cyber security lists we opened, and "where should you install antivirus?" in three networking lists. It is also a favourite in ISRO, UGC NET and bank IT-officer MCQs.</p>
+      <table>
+        <tr><th>Type</th><th>Definition (source)</th><th>How it spreads / what it does</th></tr>
+        <tr><td><b>Virus</b></td><td>NIST: "A program that replicates itself by attaching to other programs or files, where it hides until activated." "A virus cannot run by itself; it requires that its host program be run"</td><td>Needs a <b>host file</b> and a <b>user action</b> (opening the infected file)</td></tr>
+        <tr><td><b>Worm</b></td><td>NIST: "A self-replicating program that propagates itself through a network onto other computer systems" without "a host program or any user intervention"</td><td>Spreads <b>by itself</b> across the network, often through an unpatched service</td></tr>
+        <tr><td><b>Trojan (Trojan horse)</b></td><td>NIST: "A computer program that appears to have a useful function, but also has a hidden and potentially malicious function"</td><td>The user installs it, thinking it is useful (a fake app or "free" software); it does <b>not</b> self-replicate</td></tr>
+        <tr><td><b>Ransomware</b></td><td>CISA: "an ever-evolving form of malware designed to encrypt files on a device", then demands payment</td><td>Encrypts files; spreads by phishing, trojans or worm-like exploits</td></tr>
+        <tr><td><b>Spyware</b> (incl. keyloggers)</td><td>Guru99: "a malware that aims to steal data about the organization or person"</td><td>Secretly records activity, for example key presses</td></tr>
+        <tr><td><b>Bot</b></td><td>An infected device controlled remotely as part of a botnet (section 2)</td><td>Used for DDoS, spam, fraud</td></tr>
+      </table>
+      <ul>
+        <li><b>Example (verified):</b> <b>WannaCry</b> (CISA, 12 May 2017) was ransomware that spread "via the MS17-010/EternalBlue SMBv1.0 exploit", so it moved between computers like a worm. Microsoft's patch for that hole was dated 14 March 2017, two months earlier. CISA's advice: patch, keep tested backups separate from the network, and block SMB (TCP port 445) at the boundary if you cannot patch.</li>
+        <li><b>Firewall vs antivirus</b> (SoftwareTestingHelp Q43): a firewall controls <b>network traffic</b> by rules (Lesson 38); antivirus scans <b>files and programs</b> on the device. "A Firewall cannot protect the system from viruses, spyware, adware, etc." if you open an infected file yourself. You need both.</li>
+        <li><b>Where to install antivirus</b> (Guru99 Q76, Edureka Q40, Simplilearn): on <b>all</b> servers and workstations, not just the server.</li>
+        <li><b>Defences:</b> patch quickly, least privilege, don't open unexpected attachments or install apps from unknown sources, antivirus / endpoint protection, and offline or separate backups (the best answer to ransomware).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="summary">
+      <h2>10. The summary: attack → layer → what it breaks → defence <span class="pill must">🔴 Revise this</span></h2>
+      <p class="sub">"What are the common types of network attacks?" (PrepInsta, GeeksforGeeks, Edureka, Guru99, Simplilearn) is answered by this table. The layer is approximate: it shows where the attack mainly works, and many attacks touch several layers.</p>
+      <table>
+        <tr><th>Attack</th><th>Layer (approx.)</th><th>Breaks</th><th>Main defence</th></tr>
+        <tr><td>DoS / DDoS: volumetric, protocol (SYN flood)</td><td>3–4 (network, transport)</td><td>Availability</td><td>Rate limiting, filtering, SYN cookies, BCP 38, CDN / scrubbing</td></tr>
+        <tr><td>DDoS: application layer (HTTP flood)</td><td>7 (application)</td><td>Availability</td><td>WAF, rate limits, challenges, caching, CDN</td></tr>
+        <tr><td>Sniffing</td><td>1–2 (captures everything above)</td><td>Confidentiality</td><td>Encryption (HTTPS, SSH, VPN), WPA2/WPA3, switches + port security</td></tr>
+        <tr><td>Man-in-the-middle (evil twin, ARP, DNS)</td><td>2 and up</td><td>Confidentiality, integrity</td><td>HTTPS with certificate check, HSTS, VPN</td></tr>
+        <tr><td>ARP spoofing</td><td>2 (data link)</td><td>Confidentiality, integrity</td><td>Dynamic ARP Inspection, static ARP, encryption</td></tr>
+        <tr><td>IP spoofing</td><td>3 (network)</td><td>Enables DoS / reflection</td><td>Ingress filtering (BCP 38)</td></tr>
+        <tr><td>DNS spoofing / cache poisoning</td><td>7 (DNS)</td><td>Integrity</td><td>Random ID + port, DNSSEC, HTTPS</td></tr>
+        <tr><td>Email spoofing, phishing</td><td>7 + the human</td><td>Confidentiality</td><td>SPF / DKIM / DMARC, check links, MFA, awareness</td></tr>
+        <tr><td>Brute force, credential stuffing</td><td>7 (login)</td><td>Confidentiality</td><td>MFA, rate limits / lockout, unique passwords, slow hashes</td></tr>
+        <tr><td>SQL injection</td><td>7 (app → database)</td><td>Confidentiality, integrity</td><td>Parameterised queries, least privilege, allow-list validation</td></tr>
+        <tr><td>XSS</td><td>7 (browser)</td><td>Confidentiality, integrity</td><td>Output encoding, sanitising, CSP, HttpOnly cookies</td></tr>
+        <tr><td>CSRF</td><td>7 (browser)</td><td>Integrity</td><td>Anti-CSRF tokens, SameSite cookies, re-authentication</td></tr>
+        <tr><td>Malware (virus, worm, trojan, ransomware)</td><td>The device (host)</td><td>All three</td><td>Patching, antivirus, least privilege, backups</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="example">
+      <h2>11. Real-world examples (only verified ones)</h2>
+      <table>
+        <tr><th>Example</th><th>Attack type</th><th>Lesson</th></tr>
+        <tr><td><b>GitHub, 28 Feb 2018</b>: memcached amplification peaked at 1.35 Tbps; about 5 minutes down, then intermittent (GitHub incident report)</td><td>Volumetric DDoS + IP spoofing</td><td>Patch / close open amplifiers; use a scrubbing provider</td></tr>
+        <tr><td><b>Mirai, 2016</b>: IoT routers, cameras and video recorders taken over with 62 default username/password pairs (CISA TA16-288A)</td><td>Botnet → DDoS</td><td>Change default passwords</td></tr>
+        <tr><td><b>2008 DNS flaw</b> in many DNS servers (CERT VU#800113)</td><td>DNS cache poisoning</td><td>Random source ports; DNSSEC</td></tr>
+        <tr><td><b>WannaCry, May 2017</b> (CISA)</td><td>Ransomware spreading like a worm</td><td>Patch fast; keep backups</td></tr>
+        <tr><td><b>Fake bank links, vishing, UPI "request money"</b> (RBI Ombudsman booklet)</td><td>Phishing, smishing, vishing</td><td>Never share OTP/PIN; a PIN is needed only to <b>send</b> money</td></tr>
+        <tr><td>Everyday: café Wi-Fi with two networks of the same name</td><td>Possible evil twin → man-in-the-middle</td><td>HTTPS only, never ignore certificate warnings, use a VPN</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> most of these are fixed by habits, not by tools: parameterised queries for every database call, a framework that escapes output, CSRF protection switched on, HTTPS with HSTS, rate limits on login and public APIs, MFA, patched dependencies, and no default passwords anywhere. underratedcoder's company table lists "Design secure public API (TLS, WAF, rate limits)" as a practice task for tier-1 product companies.</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>12. Interview preparation 🎯</h2>
+      <h3>✅ Interview definition: say it like this</h3>
+      <p class="say">"A network attack is any attempt to block, read, change or misuse data or services without permission. The common ones are denial of service and DDoS, which attack availability; man-in-the-middle and sniffing, which attack confidentiality and integrity; phishing, which tricks people; spoofing, which fakes an identity like an IP address, ARP reply, DNS answer or email sender; password attacks like brute force; and web attacks like SQL injection, XSS and CSRF. Each has a standard defence: rate limiting and CDNs for DDoS, HTTPS and HSTS for man-in-the-middle, MFA for passwords, parameterised queries for SQL injection, output encoding for XSS and tokens for CSRF."</p>
+      <h3>🗣️ 30-second answer: "What is a DDoS attack, and how do you prevent it?"</h3>
+      <p class="say">"A denial-of-service attack tries to make a service unavailable to real users, usually by flooding it with traffic or requests. In a distributed DoS, the traffic comes from many machines at once, usually a botnet of infected devices like cameras and routers, so you can't just block one IP address. There are three kinds: volumetric attacks that fill the bandwidth, like amplification; protocol attacks that fill connection tables, like a SYN flood; and application-layer attacks like HTTP floods that make the server do expensive work. Defences are layered: rate limiting and filtering, SYN cookies, ISPs filtering spoofed addresses, and a CDN or DDoS scrubbing service in front that absorbs the traffic and passes only clean requests, plus a WAF for application-layer floods."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many of the pages we opened asked them; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is DoS / DDoS? How does it work and how do you prevent it? (9 pages: 4 networking + 5 cyber security lists)</summary>DoS makes a service unavailable to real users, usually by flooding it. DDoS uses many machines (a botnet), so blocking one source doesn't work. Kinds: volumetric (bandwidth; amplification), protocol (connection tables; SYN flood), application layer (HTTP flood). Defences: rate limiting, filtering, SYN cookies, BCP 38 ingress filtering, CDN / scrubbing, WAF. (Section 2.)</details>
+      <details class="qa"><summary>Q2. What is a man-in-the-middle attack? How do you prevent it? (6 pages)</summary>The attacker sits between two parties and can read and change their traffic (evil twin hotspot, ARP spoofing, DNS spoofing). Prevent with HTTPS/TLS and certificate checks (never ignore warnings), HSTS, a VPN on public Wi-Fi, WPA2/WPA3, SSH instead of Telnet, and MFA. (Section 3.)</details>
+      <details class="qa"><summary>Q3. What is phishing? Give an example. How do you prevent it? (6 pages + ISRO 2025 MCQ)</summary>Tricking a person into giving away secrets by pretending to be a trusted party, usually through a message with a fake link. Example: an SMS saying "your account will be blocked, update KYC" with a look-alike link that steals your login and OTP. Prevent: check the real domain, distrust urgency, never share OTP/PIN, use the official app, MFA, email filtering with SPF/DKIM/DMARC, awareness training. (Section 4.)</details>
+      <details class="qa"><summary>Q4. What is SQL injection and how do you prevent it? (6 pages incl. a web developer list)</summary>User input is pasted into an SQL query, so input containing SQL syntax changes the query's logic (for example, a condition that is always true returns every row). Prevent with parameterised queries / prepared statements (the primary fix), least-privilege database accounts and allow-list validation. Don't rely on manual escaping. (Section 7.)</details>
+      <details class="qa"><summary>Q5. What is XSS and how do you prevent it? (6 pages)</summary>Cross-site scripting: the attacker injects a script into a trusted site (stored, reflected or DOM-based), and it runs in victims' browsers with the site's privileges, so it can steal cookies or session tokens. Prevent with output encoding, HTML sanitising, frameworks that escape by default, CSP as an extra layer, and HttpOnly cookies. (Section 8.)</details>
+      <details class="qa"><summary>Q6. What is the difference between a virus, a worm and a trojan? (5 cyber security lists + UGC NET 2025 MCQ)</summary>A virus attaches to a host file and runs only when that file is run. A worm is a standalone program that spreads across the network by itself. A trojan pretends to be useful software and hides a malicious function; it doesn't self-replicate. (Section 9.)</details>
+      <details class="qa"><summary>Q7. What is a brute force attack? How do you prevent it? (5 pages)</summary>Guessing a password by trying many candidates (dictionary attack = common words). Related: credential stuffing (leaked pairs from another site) and password spraying (one password, many accounts). Prevent with MFA, rate limiting / lockout / delays, CAPTCHA, strong unique passwords, blocking breached passwords, and storing passwords as slow salted hashes. (Section 6.)</details>
+      <details class="qa"><summary>Q8. What is network sniffing? (4 pages)</summary>Capturing and reading packets on a network. Passive and hard to detect. Easy on open Wi-Fi or hubs; on switches it needs tricks like MAC flooding or ARP spoofing. Tools like Wireshark are also normal admin tools. Defence: encrypt everything (HTTPS, SSH, VPN), WPA2/WPA3, switch port security. (Section 3.)</details>
+      <details class="qa"><summary>Q9. What is ARP spoofing? How do you avoid it? (4 pages)</summary>Fake ARP replies map the attacker's MAC to the gateway's IP, so the victim's traffic passes through the attacker (man-in-the-middle), only on the local network. Avoid with Dynamic ARP Inspection, static ARP entries for key devices, segmentation, and encryption. (Lesson 13 + section 5.)</details>
+      <details class="qa"><summary>Q10. What is a botnet? (3 pages)</summary>A group of devices infected with malware and controlled remotely by an attacker (the bot herder) through a command-and-control server. Used for DDoS, spam and fraud. Mirai (2016) used IoT devices with default passwords. (Section 2.)</details>
+      <details class="qa"><summary>Q11. What is CSRF? How is it different from XSS? (3 pages)</summary>CSRF makes a logged-in user's browser send an unwanted state-changing request (the browser adds the cookie automatically). XSS runs the attacker's script inside the trusted site. CSRF defence: anti-CSRF tokens, SameSite cookies, re-authentication; XSS defence: output encoding, CSP. XSS can defeat CSRF defences. (Section 8.)</details>
+      <details class="qa"><summary>Q12. What is spoofing? What types are there? (2 pages)</summary>Faking an identity field: IP spoofing (source address), ARP spoofing (MAC for an IP), DNS spoofing (fake answers), email spoofing (fake From). Defences: ingress filtering, Dynamic ARP Inspection, DNSSEC, SPF/DKIM/DMARC. (Section 5.)</details>
+      <details class="qa"><summary>Q13. What is DNS cache poisoning and how can it be prevented? (GeeksforGeeks networking Q45)</summary>A forged DNS answer is accepted and cached by a resolver, so all its users are sent to the attacker's address until the entry expires. Prevent with random query IDs and source ports, DNSSEC signatures, restricting open recursion, and HTTPS certificate checks. (Section 5.)</details>
+      <details class="qa"><summary>Q14. What are the risks of public Wi-Fi? (2 pages)</summary>Sniffing of unencrypted traffic, evil-twin hotspots, man-in-the-middle, session hijacking (stolen cookies), credential theft. Use HTTPS-only sites, never ignore certificate warnings, use a VPN, avoid sensitive work on unknown networks. (Section 3.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Why can't you stop a DDoS just by blocking the attacker's IP?</summary>The traffic comes from thousands of different (often innocent, infected) devices, and in reflection attacks the packets come from legitimate servers. You need filtering at scale: CDN / scrubbing, rate limits, and upstream help from the ISP.</details>
+      <details class="qa"><summary>Does HTTPS stop phishing? Does the padlock mean a site is safe?</summary>No. HTTPS only encrypts the connection to whatever site you opened. Phishing sites can have valid certificates for their own (fake) domain. FBI IC3: don't trust a site just because it has "https" or a lock icon. Check the domain.</details>
+      <details class="qa"><summary>Does HTTPS stop CSRF or SQL injection?</summary>No. Both attacks travel inside normal, encrypted requests. OWASP: "HTTPS by itself does nothing to defend against CSRF." The fixes are in the application: tokens for CSRF, parameterised queries for SQL injection.</details>
+      <details class="qa"><summary>Can a firewall stop SQL injection or phishing?</summary>A network firewall (layers 3/4) allows HTTPS on port 443, so it can't see SQL injection inside the request; a WAF can block common patterns. A firewall can't stop a user typing a password into a phishing page or opening an infected attachment.</details>
+      <details class="qa"><summary>Why does IP spoofing work for floods but not for logging in?</summary>Replies go to the faked address, so the attacker never sees the SYN-ACK and can't complete the TCP handshake. Floods and reflection don't need replies.</details>
+      <details class="qa"><summary>Spear phishing vs phishing?</summary>Phishing: broad, sent to many people. Spear phishing: targeted at one person or company, using their name and details, so it is more convincing.</details>
+      <details class="qa"><summary>Brute force vs credential stuffing?</summary>Brute force guesses many passwords for one account. Credential stuffing tries real username/password pairs leaked from another site, exploiting password reuse. MFA and unique passwords defeat both.</details>
+      <details class="qa"><summary>What is an evil twin?</summary>A fake Wi-Fi access point with the same name as a real one (often with a stronger signal). Devices join it, putting the attacker in the middle.</details>
+      <details class="qa"><summary>What does HSTS do?</summary>A response header that tells the browser to always use HTTPS for that site, upgrade any http:// link, and never let the user click past certificate errors. The preload list protects even the first visit.</details>
+      <details class="qa"><summary>Passive vs active attack?</summary>Passive only observes (sniffing, eavesdropping) and is hard to detect; active modifies, injects or floods (DoS, spoofing, MITM that alters data).</details>
+      <details class="qa"><summary>How do SYN cookies help? (link to Lesson 26)</summary>The server keeps no record of a half-open connection; it encodes what it needs in its own initial sequence number and rebuilds it when the final ACK arrives, so a SYN flood can't fill its table.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying DoS and DDoS are the same. DDoS = <b>many</b> sources (usually a botnet).</li>
+        <li>Saying "a firewall protects against all attacks". It filters traffic by rules; it doesn't fix SQL injection, XSS, phishing or a virus you open yourself.</li>
+        <li>Saying "the padlock means the site is genuine". It means the <b>connection</b> is encrypted.</li>
+        <li>Saying "escaping or validating input is enough for SQL injection". The primary fix is <b>parameterised queries</b>; validation only complements it.</li>
+        <li>Saying "XSS attacks the server". The script runs in the <b>victim's browser</b>; the server only delivers it.</li>
+        <li>Mixing up XSS and CSRF: XSS runs code; CSRF forges a request and can't read the response.</li>
+        <li>Saying a virus and a worm are the same: a virus needs a host file and a user action; a worm spreads by itself.</li>
+        <li>Saying ARP spoofing works across the internet. It works only inside the <b>local network</b>.</li>
+        <li>Calling all sniffing illegal: Wireshark on your own or permitted network is normal troubleshooting.</li>
+        <li>Saying "blocking the IP stops a DDoS". Not alone: the sources are many and often spoofed or innocent.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>13. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CS:</b> the official Computer Networks syllabus for GATE 2026 (layering, switching, data link, routing, IPv4/CIDR/NAT, ARP/DHCP/ICMP, TCP/UDP, sockets, DNS, SMTP, HTTP, FTP, email) and for GATE 2027 has <b>no network security topic</b>. Expect no attack questions in GATE CS.</li>
+        <li><b>IBPS SO (IT Officer):</b> Oliveboard's 2026 syllabus page lists <b>Cyber Security</b> in Mains professional knowledge (cryptography, malware, authentication, digital signatures, firewalls, information security). Bankersadda lists "Malware, phishing, DDoS, encryption…, SSL/TLS, firewalls, digital signatures." Exact patterns change; check the official notification.</li>
+        <li><b>Exam MCQs we found (GATE Overflow):</b>
+          <ul>
+            <li>ISRO CSE 2025 Q39: a user "persuaded to reveal personal data" → <b>phishing</b> (not eavesdropping, SQL injection or defacement).</li>
+            <li>ISRO CSE 2023 Q38: CAPTCHA protects against → <b>automated scripted attacks</b>.</li>
+            <li>ISRO CSE 2025 Q42: a firewall can protect against → <b>network scanning</b> (not dumpster diving, physical theft or shoulder surfing).</li>
+            <li>UGC NET CSE Jan 2025 Q33: "an independent malicious program that propagates itself across a network" → <b>worm</b>.</li>
+            <li>NIELIT 2021 (Scientist A) Q101: a DoS where the attacker opens many half-open or fully open TCP connections → <b>connection flooding</b>. This uses Kurose &amp; Ross's three DoS categories: <b>vulnerability attack</b> (a few crafted messages crash a buggy service), <b>bandwidth flooding</b> (clog the access link), <b>connection flooding</b>.</li>
+            <li>UGC NET CSE Dec 2022: match <b>phishing</b> (legitimate-looking email leading to a fake site), <b>pharming</b> (redirects users to a fake website without consent), <b>spyware</b> (secretly gathers information, for example key presses).</li>
+            <li>ISRO CSE 2023 Q59 (Lesson 24): the cause of ping of death → <b>buffer overflow</b>.</li>
+          </ul></li>
+        <li><b>One-line facts:</b> DoS breaks <b>availability</b>; sniffing breaks confidentiality; MITM breaks confidentiality and integrity. Smurf = ICMP echo to a broadcast address with the victim's spoofed source (Lesson 24). SYN flood = half-open connections (Lesson 26). <b>BCP 38 / RFC 2827</b> = ingress filtering against IP spoofing. <b>DNSSEC</b> = digital signatures for DNS: authentication and integrity, not encryption. <b>HSTS</b> = force HTTPS. <b>SPF, DKIM, DMARC</b> = email sender authentication. Virus needs a host; worm self-replicates over the network; trojan is disguised; ransomware encrypts and demands payment; botnet = network of compromised "zombie" devices.</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>14. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" target="_blank" rel="noopener">Cloudflare Learning: What is a DDoS attack?</a></td><td>Diagrams of botnets and the three attack kinds (volumetric, protocol, application layer) with examples. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/security/threats/man-in-the-middle-attack/" target="_blank" rel="noopener">Cloudflare Learning: What is an on-path attacker?</a></td><td>Man-in-the-middle explained, including fake Wi-Fi networks and TLS as the defence. Found by search.</td></tr>
+        <tr><td><a href="https://portswigger.net/web-security/sql-injection" target="_blank" rel="noopener">PortSwigger Web Security Academy: SQL injection</a></td><td>Free, interactive lessons with diagrams and legal practice labs (the Academy also covers <a href="https://portswigger.net/web-security/csrf" target="_blank" rel="noopener">CSRF</a> and XSS). The safe, legal way to see these attacks.</td></tr>
+        <tr><td><a href="https://phishingquiz.withgoogle.com/" target="_blank" rel="noopener">Jigsaw (Google) Phishing Quiz</a></td><td>An interactive quiz: 8 emails, decide which are phishing; each answer explains the signs. Found by search (news reports from January 2019).</td></tr>
+        <tr><td><a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Cheat Sheets</a>: SQL injection, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">XSS</a>, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" target="_blank" rel="noopener">CSRF</a></td><td>The industry reference for the defences quoted in sections 7 and 8. Text, with short code examples.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=DDoS+attack+explained+animation" target="_blank" rel="noopener">YouTube search: "DDoS attack explained animation"</a></td><td>Short animated explainers. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=SQL+injection+XSS+CSRF+explained" target="_blank" rel="noopener">YouTube search: "SQL injection XSS CSRF explained"</a></td><td>Explanations of the web trio. ⚠️ <b>Search link</b>: a specific video was not verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>15. Quick revision</h2>
+      <ol>
+        <li><b>DoS</b> = make a service unavailable (one source); <b>DDoS</b> = many sources, usually a <b>botnet</b>. Kinds: volumetric (bandwidth, amplification), protocol (SYN flood), application (HTTP flood). Defend: rate limits, filtering, SYN cookies, BCP 38, CDN / scrubbing, WAF.</li>
+        <li><b>MITM</b> = attacker between two parties, reads and changes (evil twin, ARP spoofing, DNS spoofing); <b>sniffing</b> = passive capture. Defend: HTTPS + certificate checks, HSTS, VPN, WPA2/WPA3.</li>
+        <li><b>Phishing</b> = tricking people (spear = targeted; smishing = SMS; vishing = voice). Check the real domain; padlock ≠ genuine; never share OTP/PIN; UPI PIN only to <b>send</b> money; MFA; India: 1930 / cybercrime.gov.in.</li>
+        <li><b>Spoofing</b> = faking identity: IP (ingress filtering), ARP (DAI), DNS cache poisoning (random ID + port, DNSSEC), email (SPF/DKIM/DMARC). <b>Passwords</b>: brute force, credential stuffing, spraying → MFA, rate limits, unique passwords, slow hashes.</li>
+        <li><b>Web trio:</b> SQL injection → parameterised queries; XSS (script runs in the victim's browser) → output encoding + CSP + HttpOnly; CSRF (forged request with your cookie) → anti-CSRF token + SameSite. <b>Malware:</b> virus needs a host, worm spreads itself, trojan is disguised, ransomware encrypts.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>16. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 65 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a DDoS attack? How is it different from a DoS attack? Name its three kinds with one example each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A DoS attack tries to make a service unavailable to real users, usually by flooding it. A DDoS does the same from many machines at once (usually a botnet of infected devices), so it is far larger and can't be stopped by blocking one address. Kinds: volumetric (fill the bandwidth; e.g. DNS or memcached amplification), protocol (fill connection tables; e.g. SYN flood), application layer (costly requests; e.g. HTTP flood on a search page).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why)</b> Why can't a website stop a DDoS attack just by blocking the attacker's IP address? What helps instead?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The traffic comes from thousands of different addresses (infected devices, or legitimate servers in a reflection attack), and source addresses may be spoofed, so there is no single address to block. What helps: rate limiting, filtering, SYN cookies, ISPs doing ingress filtering (BCP 38), and above all a CDN or DDoS scrubbing service with huge capacity in front of the site, plus a WAF for application-layer floods.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> At a café you see two Wi-Fi networks with the same name. What attack could this be? What can the attacker see if you log in to a site over HTTP, and over HTTPS? How do you protect yourself?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">It could be an evil twin (fake hotspot) that puts the attacker in the middle. Over HTTP the attacker can read and change everything, including the password and session cookie. Over HTTPS the content is encrypted; the attacker may still learn which site you visit (DNS / SNI), and if it pretends to be the site, the browser shows a certificate warning. Protect: use HTTPS-only sites, never click past certificate warnings, rely on HSTS, use a VPN on public Wi-Fi, avoid sensitive work on unknown networks.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Scenario)</b> You get an SMS: "Your bank account will be blocked today. Update your KYC at mybank.example.kyc-verify.test." List four signs that this is phishing and what you should do.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Signs: urgency and a threat ("blocked today"); an unexpected message asking you to act through a link; the real domain is kyc-verify.test, not the bank's (the bank name is only a decoy at the start); it will ask for login, OTP or PIN, which banks never ask for. What to do: don't tap the link; open the bank's app or type its address yourself, or call the official number; never share OTP/PIN; delete or report the message; if money was lost, call 1930 or report at cybercrime.gov.in quickly.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Difference)</b> Compare SQL injection, XSS and CSRF: what each one does and the main defence for each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">SQL injection: user input becomes part of a database query and changes its logic (read, change or delete data); defence: parameterised queries, plus least privilege. XSS: an attacker's script is injected into a trusted site and runs in victims' browsers (can steal cookies/tokens); defence: output encoding / sanitising, CSP, HttpOnly cookies. CSRF: a logged-in user's browser is tricked into sending an unwanted state-changing request with its cookie; defence: anti-CSRF tokens, SameSite cookies, re-authentication.</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> Which attack mainly targets the <b>availability</b> of a service?
+        <div class="opts"><button data-k="a">(a) Packet sniffing</button><button data-k="b">(b) DDoS</button><button data-k="c">(c) Phishing</button><button data-k="d">(d) SQL injection</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. DoS/DDoS stops real users from using the service. Sniffing and phishing target confidentiality; SQL injection targets confidentiality and integrity.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> According to OWASP, the primary defence against SQL injection is:
+        <div class="opts"><button data-k="a">(a) Using HTTPS</button><button data-k="b">(b) Manually escaping quotes in the input</button><button data-k="c">(c) Parameterised queries (prepared statements)</button><button data-k="d">(d) A CAPTCHA on the form</button></div>
+        <div class="feedback explain">Answer: <b>(c)</b>. HTTPS doesn't change what the query does; OWASP calls manual escaping "STRONGLY DISCOURAGED"; a CAPTCHA only slows automation.</div>
+      </div>
+      <div class="quiz-q" data-answer="a">
+        <b>M3.</b> An independent malicious program that copies itself across a network without needing a host program is a:
+        <div class="opts"><button data-k="a">(a) Worm</button><button data-k="b">(b) Virus</button><button data-k="c">(c) Trojan horse</button><button data-k="d">(d) Logic bomb</button></div>
+        <div class="feedback explain">Answer: <b>(a) Worm</b> (asked in UGC NET CSE January 2025). A virus needs a host file; a trojan pretends to be useful and doesn't self-replicate.</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../38-firewall-vpn-proxy/">← Lesson 38</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../40-bandwidth-latency/"><b>Lesson 40: Bandwidth, Latency, Throughput, Jitter →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>

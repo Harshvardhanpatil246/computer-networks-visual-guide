@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 38: Firewall, VPN, Proxy (forward and reverse) | CN Visual Guide</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🌐 CN <span>Visual Guide</span></a>
+  <nav>
+    <a href="../../index.html">All lessons</a>
+    <a href="#interview">Interview prep</a>
+    <a href="#practice">Practice</a>
+    <a href="questions.html">📋 Question bank</a>
+  </nav>
+</header>
+
+<div class="lesson-layout">
+  <aside class="toc">
+    <h4>Lesson 38</h4>
+    <a href="#firewall">1. What is a firewall?</a>
+    <a href="#types">2. Types of firewalls</a>
+    <a href="#dmz">3. Host, cloud and DMZ</a>
+    <a href="#limits">4. What a firewall cannot do</a>
+    <a href="#vpn">5. What is a VPN? How it works</a>
+    <a href="#vpntypes">6. Remote-access vs site-to-site</a>
+    <a href="#tunnelmode">7. IPsec: tunnel vs transport mode</a>
+    <a href="#privacy">8. What a VPN hides (and doesn't)</a>
+    <a href="#forward">9. Proxy server: forward proxy</a>
+    <a href="#reverse">10. Reverse proxy</a>
+    <a href="#compare">11. Firewall vs proxy vs VPN</a>
+    <a href="#example">12. Real-world example</a>
+    <a href="#interview">13. Interview preparation</a>
+    <a href="#gate">14. GATE / Govt corner</a>
+    <a href="#watch">15. Watch more</a>
+    <a href="#revision">16. Quick revision</a>
+    <a href="#practice">17. Practice</a>
+    <a href="questions.html">📋 Question bank (64)</a>
+  </aside>
+
+  <main class="lesson">
+    <div class="lesson-head">
+      <a class="back" href="../../index.html">← All lessons</a>
+      <div class="legend"><span class="pill must">🔴 MUST LEARN</span><span class="pill">Module 7 · Security</span><span class="pill">~35 min</span></div>
+      <h1>Lesson 38: Firewall, VPN, Proxy (forward and reverse)</h1>
+      <p class="oneliner">In one line: a <b>firewall</b> <b>allows or blocks</b> traffic using rules; a <b>VPN</b> carries your traffic through an <b>encrypted tunnel</b> across an untrusted network like the Internet; a <b>proxy</b> is a middleman that makes requests <b>for someone else</b>: a <b>forward proxy</b> acts for <b>clients</b> (a company or school web proxy), a <b>reverse proxy</b> acts for <b>servers</b> (Nginx in front of app servers).</p>
+      <p style="color:var(--muted)">Recap: Lesson 8 showed a VPN tunnel as "a packet inside a packet" (IPsec tunnel mode). Lesson 14 said <b>NAT is not a firewall</b>. Lesson 15 showed that firewalls and cloud <b>security groups</b> open or close <b>ports</b>. Lesson 16 previewed the firewall and the proxy as devices. Lesson 24 showed firewalls <b>dropping ICMP</b>, so ping can fail while a website works. Lesson 37 explained the encryption that VPNs use. This lesson puts the three security "middle boxes" together: what each one does, how, and how they differ.</p>
+      <div class="explain" style="margin-top:10px"><b>📌 Asked as (company pages we opened):</b>
+        <ul style="margin:6px 0 0">
+          <li><b>Cognizant GenC</b> and <b>Accenture:</b> "What are the main functions of a firewall in network security?" and "How does a VPN (Virtual Private Network) work, and what are its benefits?" (placementpreparation.io, Networking and Protocols Q2 and Q4)</li>
+          <li><b>IBM:</b> "What is a firewall and how does it protect a network?" (placementpreparation.io, Topic 5 Q7)</li>
+          <li><b>Tech Mahindra:</b> "What is a firewall and how does it work?" (placementpreparation.io, T5 Q7)</li>
+          <li><b>Infosys:</b> "What is a Firewall?" (PrepInsta, "Infosys Frequently Asked Questions" Q2)</li>
+          <li><b>Deloitte:</b> "What do you mean by tunnel mode?" (placementpreparation.io, Networking and Security)</li>
+        </ul>
+        <p style="margin:6px 0 0">General lists: "What is a firewall?" on 13 more pages (underratedcoder Q14, GUVI Q19, Simplilearn Q6, Guru99 Q37, Edureka Q24, GeeksforGeeks Q59, SoftwareTestingHelp Q12, Unstop Q15, PrepInsta Q12, Final Round AI Q2, Masai School Q32, Tutorialspoint, placementpreparation.io blog Q15) · "What is a VPN?" on 10 · "What is a proxy server?" on 6 · "What is a reverse proxy vs forward proxy?" (underratedcoder Q25) · "What is a DMZ?" (GUVI, Unstop, PrepInsta) · "What is IPsec?" (GUVI, Unstop). Exams: GATE CSE 2011, UGC NET 2020, IBPS SO IT 2022 and 2024 (memory-based), SSC CGL 2023. The <b>TCS, Wipro, Capgemini and HCL</b> pages we opened had <b>no</b> question on this topic. These are third-party prep sites, not the companies themselves.</p></div>
+      <button class="watch-all">▶ Watch the full lesson (all scenes, auto-play)</button>
+      <a class="bank-link" href="questions.html">📋 Question bank: 64 questions</a>
+    </div>
+
+    <section class="block" id="firewall">
+      <h2>1. What is a firewall? Rules, first match, default deny <span class="pill must">🔴 Most asked in this lesson</span></h2>
+      <div data-scene="firewall"></div>
+      <p class="sub"><b>Why does it exist?</b> A server on the Internet receives packets from <b>anyone</b>. If every port is reachable, so are the database, the admin panel and every forgotten test service. Something must stand at the entrance and let in <b>only what the service needs</b>. That is a firewall.</p>
+      <ul>
+        <li><b>Firewall</b> = "A device or program that controls the flow of network traffic between networks or hosts that employ differing security postures" (NIST SP 800-41 Rev. 1). In plain words: it sits between a <b>trusted</b> side and an <b>untrusted</b> side (usually the Internet) and decides, packet by packet, <b>allow or block</b>.</li>
+        <li><b>Rule</b> = one line of instructions, like "allow TCP port 443 from anyone". The whole ordered list is the <b>ruleset</b>.</li>
+        <li>A basic firewall decides using the <b>headers</b> (Lesson 8): source IP, destination IP, protocol (TCP, UDP, ICMP), source and destination <b>port</b> (Lesson 15), and <b>direction</b>. Checking incoming traffic is <b>ingress filtering</b>; checking outgoing traffic is <b>egress filtering</b> (NIST).</li>
+      </ul>
+      <pre>
+ Internet ──► [ FIREWALL ] ──► Web server 10.0.0.5
+   Ruleset (checked top to bottom, first match wins)
+   1. ALLOW  TCP  any           → port 443   (HTTPS)
+   2. ALLOW  TCP  203.0.113.10  → port 22    (SSH, admin's IP only)
+   3. DENY   everything else                 (default deny)
+
+ TCP 443 from 198.51.100.7   → rule 1          → ALLOWED
+ TCP 22  from 198.51.100.7   → rule 3          → BLOCKED (wrong source for rule 2)
+ TCP 3306 (MySQL) from anyone → rule 3          → BLOCKED
+ (203.0.113.x and 198.51.100.x are documentation addresses)</pre>
+      <ul>
+        <li><b>Order matters:</b> NIST: "many firewalls check traffic against rules in a sequential manner until a match is found". Put specific rules above general ones.</li>
+        <li><b>Default deny</b> (deny by default) = "block all inbound and outbound traffic that has not been expressly permitted" (NIST glossary), which NIST calls "a more secure approach than permitting all traffic that is not explicitly forbidden". The same idea is an <b>allow list (whitelist)</b>.</li>
+        <li><b>Drop vs reject</b> <span class="pill aware">🟢</span>: dropping is silent (the sender sees "connection timed out", Lessons 24 and 26); rejecting sends an error back (Linux iptables REJECT sends ICMP port unreachable by default, or a TCP reset), so the sender sees "refused" at once.</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this (Cognizant / Accenture / IBM ask for the functions):</b> "A firewall filters traffic in both directions by rules on IP addresses, protocols and ports. It works on default deny: everything not explicitly allowed is blocked. Modern firewalls are stateful, so replies to our own requests come in but unsolicited packets don't. It separates zones like the Internet, a DMZ and the internal LAN, logs what it blocks, and advanced ones inspect applications, prevent intrusions and terminate VPNs."</p></div>
+    </section>
+
+    <section class="block" id="types">
+      <h2>2. Types of firewalls: stateless, stateful, application-layer, NGFW, WAF <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="stateful"></div>
+      <table>
+        <tr><th>Type</th><th>What it looks at</th><th>Remembers connections?</th><th>Example</th></tr>
+        <tr><td><b>Packet filter (stateless)</b></td><td>Headers only: IP, protocol, port, direction. NIST: "not concerned about the content of packets"</td><td>❌ No (each packet judged alone)</td><td>A router with access control lists (ACLs); AWS network ACLs</td></tr>
+        <tr><td><b>Stateful inspection</b> (also called dynamic packet filtering)</td><td>Headers + a <b>state table</b> of connections (IPs, ports, state)</td><td>✅ Yes</td><td>Windows Defender Firewall, AWS security groups, home routers</td></tr>
+        <tr><td><b>Application-layer / proxy firewall</b> <span class="pill imp">🟡</span></td><td>The <b>content</b> (layer 7): e.g. block .exe email attachments, instant messaging over port 80, the FTP "put" command (NIST)</td><td>✅ Yes</td><td>Proxy firewall: two separate connections, client ↔ proxy and proxy ↔ server</td></tr>
+        <tr><td><b>Next-generation firewall (NGFW)</b> <span class="pill imp">🟡</span></td><td>Stateful + identifies <b>apps and users regardless of port</b> + integrated <b>intrusion prevention (IPS)</b> + often HTTPS inspection (Fortinet)</td><td>✅ Yes</td><td>A company's edge firewall</td></tr>
+        <tr><td><b>Web application firewall (WAF)</b> <span class="pill imp">🟡</span></td><td>HTTP requests to one website. OWASP: "an application firewall for HTTP applications"; rules "cover common attacks such as Cross-site Scripting (XSS) and SQL Injection"</td><td>✅ Yes</td><td>In front of a web app, often on the reverse proxy (section 10)</td></tr>
+      </table>
+      <ul>
+        <li><b>Why stateless is weak:</b> to let replies in, it needs wide rules ("allow inbound from source port 443 to ports 1024–65535"), and an attacker can craft packets that fit them.</li>
+        <li><b>Why stateful is better:</b> NIST: if an attacker sends "a packet with a header indicating it is part of an established connection ... If the firewall uses stateful inspection, it will first verify that the packet is part of an established connection listed in the state table." For UDP (no connection), "a DNS response from an external source would be permitted to pass only if the firewall had previously seen a corresponding DNS query" (NIST).</li>
+        <li><b>IDS vs IPS</b> <span class="pill aware">🟢</span>: an intrusion <b>detection</b> system alerts on attacks; an intrusion <b>prevention</b> system also blocks them. NGFWs often include an IPS. (Attacks: Lesson 39.)</li>
+      </ul>
+      <div class="explain"><p><b>Say it like this:</b> "A packet filter checks each packet's headers on its own. A stateful firewall also remembers connections, so it lets in replies to our requests and blocks packets that don't belong to any connection. Application-layer firewalls look at the content, next-generation firewalls add app awareness and intrusion prevention, and a WAF protects a web app from attacks like SQL injection."</p></div>
+    </section>
+
+    <section class="block" id="dmz">
+      <h2>3. Where firewalls run: network, host, cloud, and the DMZ <span class="pill imp">🟡 Important</span></h2>
+      <div data-scene="dmz"></div>
+      <table>
+        <tr><th>Kind</th><th>Where</th><th>Example and facts</th></tr>
+        <tr><td><b>Network firewall</b></td><td>A device at the edge between two networks</td><td>The office firewall between the LAN and the Internet; protects many machines at once.</td></tr>
+        <tr><td><b>Host-based firewall</b></td><td>Software on one computer</td><td><b>Windows Defender Firewall</b>: Microsoft says it is "enabled by default"; default: "block all incoming traffic, unless solicited or matching a rule" and "allow all outgoing traffic, unless matching a rule". Profiles: domain, private, <b>public</b> (used for unidentified networks like café Wi-Fi).</td></tr>
+        <tr><td><b>Cloud security group</b> (AWS)</td><td>Attached to each cloud server</td><td>"acts as a virtual firewall"; "Security groups are stateful"; "You can specify allow rules, but not deny rules"; a new group has no inbound rules, so "no inbound traffic is allowed until you add inbound rules", and all outbound traffic is allowed.</td></tr>
+        <tr><td><b>Network ACL</b> (AWS) <span class="pill aware">🟢</span></td><td>A whole subnet</td><td>Stateless ("Return traffic ... Must be explicitly allowed"), allow <b>and</b> deny rules, evaluated "in ascending order until a match".</td></tr>
+      </table>
+      <p><b>Use both, network and host firewalls</b> (defence in depth): traffic between two PCs inside the same LAN never passes the edge firewall, so only host firewalls can filter it (NIST SP 800-41, 2.2).</p>
+      <h3>DMZ (demilitarized zone) <span class="pill imp">🟡 GUVI, Unstop, PrepInsta ask it</span></h3>
+      <pre>
+                     ┌──────────── DMZ ─────────────┐
+                     │  Web server    Mail server    │   public-facing servers
+ Internet ──► [ FIREWALL ]                           │
+                     └───────── Internal LAN ──────── staff PCs, database
+
+ ✔ Internet → web server, TCP 443        ✖ Internet → internal LAN
+ ✔ web server → database, port 5432 only  ✖ DMZ → staff PCs</pre>
+      <ul>
+        <li>A <b>DMZ</b> is a separate zone, behind the firewall, for servers that <b>must</b> be reachable from the Internet. NIST: "It is common to put public-facing servers, such as web and email servers, on the DMZ", and "Traffic between systems on the DMZ and systems on the protected network goes through the firewall".</li>
+        <li><b>Why:</b> if an attacker breaks into the web server, they are still in the DMZ, and the firewall still blocks them from the internal LAN.</li>
+        <li><b>Cloud version:</b> a <b>public subnet</b> for the load balancer, <b>private subnets</b> for app servers and databases, and a security group on each tier (AWS's example: load balancer open to the Internet on HTTP/HTTPS, web servers only from the load balancer, database only from the web servers).</li>
+      </ul>
+    </section>
+
+    <section class="block" id="limits">
+      <h2>4. What a firewall cannot do <span class="pill imp">🟡 Good follow-up</span></h2>
+      <ul>
+        <li><b>Encrypted traffic:</b> NIST: "Firewalls can only work effectively on traffic that they can inspect." Inside HTTPS, SSH or a VPN it sees only headers, unless it decrypts the traffic.</li>
+        <li><b>Insiders:</b> IBPS SO 2024 asked which threat a traditional firewall controls <b>least</b>: "Data theft by authorized internal users."</li>
+        <li><b>Traffic that never passes it:</b> machines talking inside one LAN. Use host firewalls.</li>
+        <li><b>Attacks inside allowed traffic:</b> SQL injection over port 443 passes a packet filter. That is what a WAF is for.</li>
+        <li><b>Viruses:</b> a firewall controls <b>network access</b>; an <b>antivirus</b> finds and removes <b>malware</b> on the computer. You need both (SoftwareTestingHelp Q43 asks "firewall vs antivirus").</li>
+        <li><b>NAT is not a firewall</b> (Lesson 14). NIST: NAT "is sometimes thought of as a firewall technology, but it is actually a routing technology."</li>
+      </ul>
+    </section>
+
+    <section class="block" id="vpn">
+      <h2>5. What is a VPN? How does it work? <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="vpn"></div>
+      <p class="sub"><b>Why does it exist?</b> An employee in a café needs the company's private servers. Those servers have private addresses (Lesson 10) and are not on the public Internet, and the café Wi-Fi is untrusted. Two offices in different cities want one private network without laying their own cable. A VPN solves both: <b>reach</b> a private network, <b>securely</b>, over the shared Internet.</p>
+      <ul>
+        <li><b>VPN = Virtual Private Network.</b> "Private" because only your devices can use it; "virtual" because it is built on top of the shared Internet, not on your own wires.</li>
+        <li>NIST: VPNs "use additional protocols to encrypt traffic and provide user authentication and integrity checking", and are "most often used to provide secure network communications across untrusted networks" (SP 800-41, 2.1.6).</li>
+        <li><b>Tunnel</b> = one packet carried inside another (encapsulation, Lesson 8). A VPN tunnel is <b>encrypted</b>, so the outer packet hides what is inside.</li>
+      </ul>
+      <pre>
+ Inner packet:  10.8.0.5 → 10.0.0.20 | data                  ← encrypted, invisible outside
+ Outer packet:  laptop's public IP → VPN gateway | [ 🔒 encrypted inner packet ]</pre>
+      <ol>
+        <li><b>Connect and log in:</b> the VPN client contacts the company's <b>VPN gateway</b> (often part of the firewall), the user proves who they are (password, certificate, one-time code), and both sides agree on secret keys (Lesson 37).</li>
+        <li><b>Virtual interface:</b> NIST: "The host obtains a new virtual interface configured with one or more IP addresses" (here 10.8.0.5, an office address).</li>
+        <li><b>Encrypt and wrap:</b> each packet for the office is encrypted whole and put inside a new outer packet addressed to the gateway.</li>
+        <li><b>Cross the Internet:</b> the café Wi-Fi and ISP see only the outer header: you ↔ VPN gateway, plus size and timing.</li>
+        <li><b>Unwrap and deliver:</b> the gateway checks, decrypts and forwards the original packet on the office LAN. Replies return the same way.</li>
+      </ol>
+      <table>
+        <tr><th>Benefits (Cognizant / Accenture ask this)</th><th>Costs and limits</th></tr>
+        <tr><td>Secure <b>remote access</b> to private company resources from anywhere</td><td>Extra headers + encryption = overhead; packets get bigger, which can cause MTU problems (Lesson 8)</td></tr>
+        <tr><td><b>Confidentiality and integrity</b> on untrusted networks (café, hotel, airport Wi-Fi)</td><td>underratedcoder: "A VPN is not automatically faster, and it does not replace HTTPS to a website."</td></tr>
+        <tr><td><b>Join offices over the Internet</b> instead of private leased lines (SoftwareTestingHelp: cheaper than WAN links)</td><td>The VPN provider / company gateway sees your traffic (section 8)</td></tr>
+        <tr><td><b>Access control:</b> the VPN can specify "which users and groups are authorized to access which resources" (NIST)</td><td>A stolen VPN login opens the private network: use strong authentication</td></tr>
+        <tr><td>Websites see the VPN server's IP, not yours (Kaspersky)</td><td>Not anonymity: logins and cookies still identify you</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="vpntypes">
+      <h2>6. Types of VPN: remote-access vs site-to-site <span class="pill must">🔴 Must learn</span></h2>
+      <table>
+        <tr><th></th><th>Remote access (host-to-gateway)</th><th>Site-to-site (gateway-to-gateway)</th></tr>
+        <tr><td>Connects</td><td><b>One device</b> to a network</td><td><b>A whole network</b> to another network</td></tr>
+        <tr><td>VPN software runs on</td><td>The user's laptop or phone (VPN client) + the gateway</td><td>Only the two <b>gateways</b> (firewall or router)</td></tr>
+        <tr><td>Does the user notice?</td><td>Yes: opens the client and logs in</td><td>No: NIST says these VPNs are "typically transparent to users"</td></tr>
+        <tr><td>Example</td><td>Employee at home reaches the intranet</td><td>Pune branch ↔ Mumbai head office; office ↔ cloud network</td></tr>
+        <tr><td>Typical protocols</td><td>IPsec, SSL/TLS VPN, WireGuard</td><td>IPsec in tunnel mode</td></tr>
+        <tr><td>Other names</td><td>Client VPN; "Point-to-Site" (Microsoft)</td><td>LAN-to-LAN</td></tr>
+      </table>
+      <p>GeeksforGeeks (Q8, "What is a VPN? Explain its types."): Remote Access VPN "Connects individual users to a private network over the Internet"; Site-to-Site VPN "Connects two or more private networks over the Internet." GUVI: "Remote access VPNs connect individual devices, while site-to-site VPNs link entire office networks."</p>
+    </section>
+
+    <section class="block" id="tunnelmode">
+      <h2>7. VPN protocols: IPsec, tunnel mode vs transport mode, TLS VPNs, WireGuard <span class="pill imp">🟡 Deloitte asks "tunnel mode"</span></h2>
+      <div data-scene="tunnelmode"></div>
+      <p><b>IPsec</b> = a suite of protocols that secures traffic <b>at the IP layer</b> (RFC 4301), so it protects every app above it. GUVI: "IPsec authenticates and encrypts IP packets to provide secure communication."</p>
+      <table>
+        <tr><th>Part</th><th>Job</th><th>Number</th></tr>
+        <tr><td><b>ESP</b> (Encapsulating Security Payload)</td><td><b>Encryption + integrity</b>; RFC 4301: offers integrity "and also offers confidentiality". The one used in practice.</td><td>IP protocol <b>50</b></td></tr>
+        <tr><td><b>AH</b> (Authentication Header)</td><td><b>Integrity + authentication only, no encryption</b>. NIST discourages it.</td><td>IP protocol <b>51</b></td></tr>
+        <tr><td><b>IKE</b> (Internet Key Exchange)</td><td>Authenticates both ends and agrees the keys. NIST: "The IKE protocol consists of UDP messages on port 500 and 4500." If NAT is detected, it moves to 4500 and wraps ESP in UDP (NAT traversal, Lesson 14).</td><td>UDP <b>500</b> / <b>4500</b></td></tr>
+      </table>
+      <pre>
+ Original packet:  [ IP: A → B ][ TCP ][ data ]
+
+ Transport mode:   [ IP: A → B ][ ESP ][ 🔒 TCP + data ][ ESP tail ]
+                   original header kept; only the payload is protected   (host to host)
+
+ Tunnel mode:      [ NEW IP: GW1 → GW2 ][ ESP ][ 🔒 IP: A → B + TCP + data ][ ESP tail ]
+                   the WHOLE original packet is encrypted, a new header is added   (VPNs, gateways)</pre>
+      <table>
+        <tr><th></th><th>Tunnel mode</th><th>Transport mode</th></tr>
+        <tr><td>What is protected</td><td>The <b>whole original packet</b>, header included</td><td>Only the <b>payload</b> (TCP/UDP header + data)</td></tr>
+        <tr><td>IP header</td><td><b>New</b> outer header with the tunnel endpoints (e.g. two gateways)</td><td>The <b>original</b> header, visible</td></tr>
+        <tr><td>Hides real source/destination?</td><td>✅ Yes: NIST: it "conceals ... the actual source or destination of the packet, protocol, and ports used"</td><td>❌ No</td></tr>
+        <tr><td>Used for</td><td>Site-to-site and remote-access VPNs. RFC 4301: when either end is a security gateway, the SA "MUST be tunnel mode" (two small exceptions)</td><td>Host-to-host, e.g. inside a data centre</td></tr>
+        <tr><td>Overhead / NAT</td><td>More overhead (extra header); works through NAT with UDP encapsulation</td><td>Less overhead; NIST: "Transport mode is incompatible with NAT"</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ Deloitte: "What do you mean by tunnel mode?"</b> "Tunnel mode is an IPsec mode in which the entire original IP packet, header and data, is encrypted and placed inside a new IP packet whose header has the addresses of the two tunnel endpoints, usually two VPN gateways. So the Internet only sees gateway-to-gateway traffic. It's used for site-to-site and remote-access VPNs. Transport mode keeps the original header and protects only the payload, and is used host to host." (Edureka: "Tunnel mode is used to encrypt the whole IP packet including the headers and the payload.")</p></div>
+      <ul>
+        <li><b>SSL/TLS VPNs</b> <span class="pill aware">🟢</span>: NIST: "Although these are still called SSL VPNs, they now use the TLS protocol", over TCP (TLS) or UDP (DTLS), and "Usually, it is run over port 443 (HTTPS) since most networks pass on this traffic". Examples: OpenVPN (IANA port 1194), Cisco AnyConnect / OpenConnect.</li>
+        <li><b>WireGuard</b> <span class="pill aware">🟢</span>: "an extremely simple yet fast and modern VPN that utilizes state-of-the-art cryptography"; it "securely encapsulates IP packets over UDP" (wireguard.com). NIST: it runs "over a single, preconfigured UDP port" and is less flexible than IPsec.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="privacy">
+      <h2>8. What a VPN hides, and what it does not (+ split tunnelling) <span class="pill imp">🟡 Be honest here</span></h2>
+      <table>
+        <tr><th>Who</th><th>Can see (VPN on)</th><th>Cannot see</th></tr>
+        <tr><td>Café Wi-Fi owner / your ISP</td><td>That you are connected <b>to a VPN server</b> (its IP), when, and how much data</td><td>The sites or servers inside the tunnel, and the content</td></tr>
+        <tr><td><b>The VPN provider</b> (or your company's VPN gateway)</td><td>Your real IP, the sites you visit, and any unencrypted data</td><td>The content of <b>HTTPS</b> pages (still encrypted end to end)</td></tr>
+        <tr><td>The website</td><td>The <b>VPN server's</b> IP address</td><td>Your real IP (but logins, cookies and fingerprinting still identify you)</td></tr>
+      </table>
+      <ul>
+        <li><b>Privacy Guides:</b> with a VPN, "the ISP then only sees that you are connected to a VPN", but "VPN providers can also see and modify your traffic the same way your ISP could"; "VPNs cannot encrypt data outside the connection between your device and the VPN server", so you "must still ensure HTTPS is in use regardless of whether you use a VPN."</li>
+        <li><b>EFF:</b> "A VPN also hides your outgoing traffic from your ISP and the local network owner", but "while a VPN hides your browsing data from the ISP, it's all visible to the VPN provider." And: "A VPN is not a tool for anonymity."</li>
+        <li><b>One line:</b> a VPN <b>moves trust</b> from your ISP to the VPN provider; it does not remove the need for trust.</li>
+      </ul>
+      <h3>Split tunnelling vs full tunnel <span class="pill aware">🟢</span></h3>
+      <ul>
+        <li><b>Split tunnel:</b> only traffic for the company goes through the VPN; the rest goes straight to the Internet. NIST: "Only traffic for the organization itself will be sent over the VPN connection ... This is called a split-tunnel VPN." It saves company bandwidth.</li>
+        <li><b>Full tunnel:</b> everything goes through the VPN, so company firewalls and proxies can filter it.</li>
+        <li>NIST says split tunnelling is "strongly discouraged": a hacked laptop connected to both the Internet and the office could be used to reach the office network.</li>
+      </ul>
+    </section>
+
+    <section class="block" id="forward">
+      <h2>9. Proxy server, and the forward proxy <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="forward"></div>
+      <ul>
+        <li><b>Proxy server</b> = an intermediary between clients and servers. GUVI: a proxy "acts as an intermediary between clients requesting resources and servers providing them."</li>
+        <li><b>Forward proxy</b> = acts for <b>clients</b>. RFC 9110: a proxy is "chosen by the client, usually via local configuration rules", and proxies "are often used to group an organization's HTTP requests through a common intermediary for the sake of security services, annotation services, or shared caching."</li>
+      </ul>
+      <table>
+        <tr><th>Job</th><th>How</th></tr>
+        <tr><td><b>One controlled exit</b></td><td>The browser sends requests to the proxy; the proxy opens <b>its own</b> connection to the website. NIST (application proxy): "two separate connections".</td></tr>
+        <tr><td><b>Filtering and logging</b></td><td>Refuse blocked sites, record who went where. GeeksforGeeks: it "Can enforce outbound access and content filtering policies." (SoftwareTestingHelp's answer mentions a blacklist of websites.)</td></tr>
+        <tr><td><b>Caching</b></td><td>NIST: "Many organizations enable caching of frequently used web pages on the proxy to reduce network traffic and improve response times." Squid: "a caching proxy for the Web supporting HTTP, HTTPS, FTP, and more" (it normally listens on port 3128).</td></tr>
+        <tr><td><b>Hides the clients</b></td><td>MDN: "Forward proxies can hide the identities of clients". Not full anonymity: proxies may add <code>X-Forwarded-For</code>, which "Identifies the originating IP addresses of a client" (MDN).</td></tr>
+        <tr><td><b>HTTPS through the proxy</b></td><td>The browser sends <code>CONNECT news.example:443</code>; RFC 9110: the proxy then restricts itself to "blind forwarding of data". It sees the host name and port, not the content, unless the company installs its own certificate to inspect TLS.</td></tr>
+      </table>
+      <p style="color:var(--muted)">Guru99 asks: "What are proxy servers, and how do they protect computer networks?" Its answer: they prevent external users from identifying the IP addresses of the internal network.</p>
+    </section>
+
+    <section class="block" id="reverse">
+      <h2>10. Reverse proxy <span class="pill must">🔴 Must learn</span></h2>
+      <div data-scene="reverse"></div>
+      <ul>
+        <li><b>Reverse proxy</b> = acts for <b>servers</b>. RFC 9110 calls it a "gateway (a.k.a. reverse proxy)": it "acts as an origin server for the outbound connection but translates received requests and forwards them inbound to another server or servers." Clients think it <b>is</b> the website.</li>
+        <li>Nginx describes itself as "an HTTP web server, reverse proxy, content cache, load balancer, TCP/UDP proxy server, and mail proxy server". A one-line config: <code>proxy_pass http://app_servers;</code></li>
+      </ul>
+      <table>
+        <tr><th>Job</th><th>What it means</th></tr>
+        <tr><td><b>Hide and protect backends</b></td><td>Only the proxy is public. MDN: "reverse proxies can hide the identities of servers". IBPS SO 2022 lists "Using a reverse proxy to hide server IP addresses" as good practice.</td></tr>
+        <tr><td><b>TLS termination</b></td><td>HTTPS ends at the proxy, which holds the certificate; it forwards to backends as plain HTTP inside the private network or re-encrypts (GeeksforGeeks: "Can terminate TLS and optionally re-encrypt traffic"). underratedcoder: "often ending TLS and spreading load."</td></tr>
+        <tr><td><b>Load balancing</b></td><td>Spread requests across servers; skip failed ones. (How it chooses: Lesson 41.)</td></tr>
+        <tr><td><b>Caching and compression</b></td><td>MDN: "Cache static content", "Compression".</td></tr>
+        <tr><td><b>Security</b></td><td>WAF rules, rate limiting, request filtering (GeeksforGeeks).</td></tr>
+      </table>
+      <p><b>Your app behind a reverse proxy</b> sees every request coming from the proxy's IP. The proxy passes the real client IP in a header, e.g. Nginx <code>proxy_set_header X-Real-IP $remote_addr;</code>. Trust that header only when the request came from your own proxy.</p>
+    </section>
+
+    <section class="block" id="compare">
+      <h2>11. Firewall vs proxy vs VPN, and forward vs reverse proxy <span class="pill must">🔴 Comparison tables</span></h2>
+      <table>
+        <tr><th></th><th>Firewall</th><th>Proxy</th><th>VPN</th></tr>
+        <tr><td>Main job</td><td><b>Allow or block</b> traffic by rules</td><td><b>Make or receive requests on someone's behalf</b></td><td><b>Encrypted tunnel</b> across an untrusted network</td></tr>
+        <tr><td>Works at</td><td>Layers 3–4 (packet filter, stateful); up to 7 (NGFW, WAF)</td><td>Layer 7 (application, e.g. HTTP)</td><td>IPsec and WireGuard carry whole IP packets (layer 3); TLS VPNs carry them inside TLS</td></tr>
+        <tr><td>Encrypts your traffic?</td><td>No (it filters)</td><td>Usually no (HTTPS stays end to end)</td><td><b>Yes</b></td></tr>
+        <tr><td>Covers</td><td>All traffic that passes through it</td><td>Apps set to use it (forward) / one website (reverse)</td><td>All of the device's traffic (unless split tunnel)</td></tr>
+        <tr><td>Hides your IP from websites?</td><td>No</td><td>Yes (forward proxy)</td><td>Yes</td></tr>
+        <tr><td>Example</td><td>Windows Defender Firewall, AWS security group, office firewall</td><td>School/office proxy (Squid); Nginx in front of app servers</td><td>Work-from-home VPN; IPsec between two offices</td></tr>
+      </table>
+      <table>
+        <tr><th></th><th>Forward proxy</th><th>Reverse proxy</th></tr>
+        <tr><td>Acts for</td><td><b>Clients</b></td><td><b>Servers</b></td></tr>
+        <tr><td>Sits</td><td>In front of the clients (company network edge)</td><td>In front of the servers (website edge)</td></tr>
+        <tr><td>Set up by</td><td>The client side (browser/OS settings, company IT)</td><td>The website owner; clients don't know it exists</td></tr>
+        <tr><td>Hides</td><td>Clients from websites</td><td>Servers from clients</td></tr>
+        <tr><td>Typical jobs</td><td>Filter sites, log, cache, one exit</td><td>TLS termination, load balancing, caching, WAF, one entrance</td></tr>
+        <tr><td>Example</td><td>School/office proxy (Squid)</td><td>Nginx; a CDN's edge servers (Lesson 41)</td></tr>
+      </table>
+      <table>
+        <tr><th></th><th>Proxy</th><th>VPN</th></tr>
+        <tr><td>Scope</td><td>Kaspersky: "Proxies typically work at the application level"</td><td>"VPNs work at the operating system level, so they redirect all your traffic"</td></tr>
+        <tr><td>Encryption</td><td>"A proxy does not encrypt anything" (HTTPS still protects content)</td><td>"creates an encrypted tunnel between your device and a VPN server"</td></tr>
+        <tr><td>Typical use</td><td>Web filtering and caching; fronting websites (reverse)</td><td>Remote access to private networks; untrusted Wi-Fi</td></tr>
+      </table>
+      <div class="explain"><p><b>🗣️ "Forward vs reverse proxy?" (underratedcoder Q25)</b> "A forward proxy works for clients: it sits in front of users, like a company proxy, and fetches the Internet for them, which is how a company filters, logs and caches outbound web traffic and hides its users' IPs. A reverse proxy works for servers: it sits in front of the app servers, like Nginx, so clients only see the proxy; it terminates TLS, balances load, caches, and can run WAF rules. The trick is to ask who it works for, not which way the traffic flows."</p></div>
+      <p style="color:var(--muted)">Honest note: "proxy vs VPN" and "firewall vs proxy vs VPN" did not appear as questions on the fresher lists we opened, but they are natural follow-ups and are explained widely (AWS's comparison page, Kaspersky).</p>
+    </section>
+
+    <section class="block" id="example">
+      <h2>12. Real-world example: one working day</h2>
+      <table>
+        <tr><th>What happens</th><th>Which tool</th></tr>
+        <tr><td>9:00, at home, you open the company VPN client; the internal Git server and test database become reachable</td><td><b>Remote-access VPN</b> (your ISP sees only encrypted traffic to the gateway)</td></tr>
+        <tr><td>You open a news site; the company uses full tunnel, so it passes the office's web proxy, which checks the blocked-site list and serves a cached copy</td><td><b>Forward proxy</b></td></tr>
+        <tr><td>On café Wi-Fi, your laptop refuses unsolicited inbound connections ("public" profile)</td><td><b>Host-based firewall</b> (Windows Defender Firewall)</td></tr>
+        <tr><td>Users reach your app at https://shop.example; Nginx ends TLS, runs WAF rules and spreads requests over three app servers</td><td><b>Reverse proxy</b> + <b>WAF</b></td></tr>
+        <tr><td>The cloud allows 443 to the load balancer from anyone, the app port only from the load balancer, SSH only from the office IP, the database port only from the app servers; everything else is blocked</td><td><b>Security groups</b>, default deny</td></tr>
+        <tr><td>The Pune branch reaches the same servers; staff there do nothing special</td><td><b>Site-to-site IPsec VPN</b> (tunnel mode) between the offices' firewalls</td></tr>
+      </table>
+      <div class="explain"><p><b>For a software engineer:</b> "connection timed out" usually means a firewall dropped your SYN; "connection refused" means the packet arrived but nothing listens (Lesson 26). Ping failing while HTTPS works = ICMP blocked (Lesson 24). Never open database ports (3306, 5432, 6379, 27017) to the whole Internet; AWS advises allowing SSH (22) and RDP (3389) only from specific IP ranges. Behind a corporate proxy, tools like npm, pip and git may need proxy settings, and company TLS inspection can cause certificate errors. "Works without VPN, hangs with VPN" can be an MTU problem (Lesson 8).</p></div>
+    </section>
+
+    <section class="block" id="interview">
+      <h2>13. Interview preparation 🎯</h2>
+      <h3>✅ Interview definitions: say it like this</h3>
+      <p class="say">"A firewall is a network security device or software that monitors incoming and outgoing traffic and allows or blocks it based on rules, such as IP addresses, protocols and ports. It sits between a trusted network and an untrusted one like the Internet."</p>
+      <p class="say">"A VPN, a virtual private network, creates an encrypted tunnel over a public network like the Internet, so a remote user or a branch office can use a private network securely, as if directly connected to it."</p>
+      <p class="say">"A proxy server is an intermediary that sends requests on behalf of others. A forward proxy acts for clients, like a company proxy that filters and caches web access. A reverse proxy acts for servers, like Nginx in front of app servers, handling TLS, load balancing and caching."</p>
+      <h3>🗣️ 30-second answer: "What is a firewall, and what is a VPN?" (Masai School Q32)</h3>
+      <p class="say">"A firewall controls traffic: it checks each packet against rules, like allow TCP 443 and deny everything else, and blocks what isn't allowed. Most firewalls today are stateful, so replies to our own requests get in but unsolicited packets don't, and next-generation firewalls also look inside the traffic. A VPN does a different job: it protects traffic in transit. It wraps packets in an encrypted tunnel to a VPN gateway, so the café Wi-Fi or ISP can't read them, and you can reach private company servers from anywhere. Remote-access VPNs connect one user; site-to-site VPNs connect whole offices, usually with IPsec in tunnel mode. In short, a firewall decides what may pass, and a VPN protects what passes."</p>
+
+      <h3>❓ Most asked questions <small style="color:var(--muted)">(ordered by how many pages we found them on; click to open)</small></h3>
+      <details class="qa"><summary>Q1. What is a firewall? What are its functions? How does it protect a network? (17 pages, incl. Cognizant GenC, Accenture, IBM, Tech Mahindra, Infosys pages)</summary>A device or software between a trusted and an untrusted network that allows or blocks traffic by rules (IP, protocol, port, direction). Functions: filter inbound and outbound traffic, default deny, track connections (stateful), separate zones (DMZ), log and alert; advanced ones inspect applications, prevent intrusions and terminate VPNs. (Sections 1–3.)</details>
+      <details class="qa"><summary>Q2. What is a VPN? How does it work, and what are its benefits? (12 pages, incl. Cognizant GenC, Accenture)</summary>An encrypted tunnel over the Internet. The client authenticates to a VPN gateway, keys are agreed, each packet is encrypted and wrapped in an outer packet to the gateway, which decrypts and forwards it. Benefits: secure remote access, protection on untrusted Wi-Fi, joining offices over the Internet, access control. (Section 5.)</details>
+      <details class="qa"><summary>Q3. What is a proxy server? How does it protect a network? (6 pages: GUVI, Simplilearn, Guru99, SoftwareTestingHelp, Unstop, PrepInsta)</summary>An intermediary that makes requests on behalf of others. A forward proxy hides internal clients' IPs, filters and logs web access, and caches pages; a reverse proxy hides and protects servers, terminates TLS and balances load. (Sections 9–10.)</details>
+      <details class="qa"><summary>Q4. What are the types of firewalls? (Unstop, Final Round AI, GUVI, placementpreparation.io; IBPS SO 2024; GATE 2011)</summary>Packet filter (stateless, headers only), stateful inspection (state table, also called dynamic packet filtering), application-layer / proxy firewall (content, two connections), next-generation firewall (apps regardless of port + IPS), plus WAF for web apps. By placement: network vs host-based, and cloud security groups. (Sections 2–3.)</details>
+      <details class="qa"><summary>Q5. What are the types of VPN? How are VPNs used in companies? (GeeksforGeeks Q8, GUVI, SoftwareTestingHelp Q42, Edureka Q44)</summary>Remote access: one device with a VPN client connects to the company gateway (work from home). Site-to-site: two networks joined by their gateways, transparent to users (branch ↔ head office). (Section 6.)</details>
+      <details class="qa"><summary>Q6. What do you mean by tunnel mode? (Deloitte page, Guru99 Q85, Edureka Q44)</summary>An IPsec mode that encrypts the entire original packet, header and data, and puts it inside a new IP packet with the tunnel endpoints' addresses (usually two gateways). Used for VPNs; required at security gateways. Transport mode keeps the original header and protects only the payload, host to host. (Section 7.)</details>
+      <details class="qa"><summary>Q7. What is a DMZ? (GUVI Q29, Unstop Q55, PrepInsta Q17; IBPS SO 2022)</summary>A separate zone behind the firewall for public-facing servers (web, mail). The Internet may reach only those servers on needed ports; the internal LAN stays closed; DMZ servers reach internal systems only through narrow rules. A hacked DMZ server is contained. (Section 3.)</details>
+      <details class="qa"><summary>Q8. What is a reverse proxy vs a forward proxy? (underratedcoder Q25; GUVI Q20 answer)</summary>Forward: works for clients (company proxy: filter, cache, hide clients). Reverse: works for servers (Nginx: TLS termination, load balancing, caching, WAF, hide servers). (Section 11.)</details>
+      <details class="qa"><summary>Q9. What is IPsec? What are its protocols? (GUVI Q27, Unstop Q74)</summary>A network-layer suite that authenticates and encrypts IP packets; used for VPNs. ESP = encryption + integrity (protocol 50); AH = integrity only (51); IKE = keys (UDP 500/4500). Modes: tunnel, transport. (Section 7.)</details>
+      <details class="qa"><summary>Q10. Firewall vs antivirus? Firewall vs IDS/IPS? (SoftwareTestingHelp Q43; placementpreparation.io experienced Q11)</summary>A firewall controls network access by rules; an antivirus finds malware on the computer. An IDS detects and alerts on attacks; an IPS detects and blocks them; a firewall enforces allow/deny rules (NGFWs often include an IPS). (Sections 2, 4.)</details>
+
+      <h3>🔁 Follow-up questions</h3>
+      <details class="qa"><summary>Stateful vs stateless firewall?</summary>Stateless judges each packet alone by headers; stateful keeps a state table, lets in replies to known connections and blocks packets that don't match one.</details>
+      <details class="qa"><summary>What does "default deny" mean? Why does rule order matter?</summary>Block everything not explicitly allowed. Many firewalls check rules top to bottom and the first match wins, so specific rules go above general ones.</details>
+      <details class="qa"><summary>Is NAT a firewall?</summary>No. NIST calls NAT "a routing technology"; it only hides addresses as a side effect (Lesson 14).</details>
+      <details class="qa"><summary>Does a VPN make you anonymous? Does it replace HTTPS?</summary>No and no. The VPN provider sees your traffic, logins and cookies still identify you, and the VPN does not encrypt beyond its own server. Keep HTTPS.</details>
+      <details class="qa"><summary>What is split tunnelling?</summary>Only company traffic uses the VPN; the rest goes straight out. Saves bandwidth, but NIST "strongly discouraged" it for companies.</details>
+      <details class="qa"><summary>Can a firewall inspect HTTPS?</summary>Not the content, unless it decrypts it (NGFW or proxy with a company certificate installed on staff PCs). Otherwise it sees addresses, ports and the host name.</details>
+      <details class="qa"><summary>Where would you put the web server and the database?</summary>Web server in the DMZ / public subnet behind the firewall; database in the internal / private network, reachable only from the app servers on its port.</details>
+      <details class="qa"><summary>How is a WAF different from a network firewall?</summary>A WAF inspects HTTP requests to one web app (SQL injection, XSS); a network firewall mainly uses IPs, protocols and ports.</details>
+      <details class="qa"><summary>Proxy vs VPN?</summary>Proxy: per application, usually no added encryption, used for filtering/caching or fronting websites. VPN: whole device, encrypted tunnel, used for remote access and untrusted networks.</details>
+
+      <h3>⚠️ Common mistakes</h3>
+      <div class="mistake"><ul>
+        <li>Saying a VPN and a proxy are the same. A VPN encrypts and covers the whole device; a proxy usually just relays chosen apps' traffic.</li>
+        <li>Saying a firewall <b>encrypts</b> traffic. It filters; encryption is the VPN's or TLS's job.</li>
+        <li>Saying <b>NAT</b> is a firewall, or that a firewall stops <b>viruses</b> and <b>insiders</b>.</li>
+        <li>Explaining forward vs reverse proxy by <b>traffic direction</b>. Explain by <b>who it works for</b>.</li>
+        <li>Saying a VPN makes you <b>anonymous</b>, or that the VPN provider can't see anything.</li>
+        <li>Saying <b>transport mode</b> hides the IP header (only tunnel mode does), or that <b>AH</b> encrypts (only ESP does).</li>
+        <li>Saying a stateless filter remembers connections, or that a security group has <b>deny</b> rules.</li>
+      </ul></div>
+    </section>
+
+    <section class="block" id="gate">
+      <h2>14. GATE / Govt exam corner <span class="pill gate">🎯 Read once</span></h2>
+      <ul>
+        <li><b>GATE CSE 2011 (1 mark):</b> "A layer-4 firewall (a device that can look at all protocol headers up to the transport layer) CANNOT" → <b>block TCP traffic from a specific user on a multi-user system during 9:00 PM and 5:00 AM</b>. All users of one machine share its IP, and no header up to layer 4 names the user. It <b>can</b> block HTTP (TCP port 80) by time, block all ICMP (IP protocol 1), and stop incoming traffic from an IP while allowing outgoing.</li>
+        <li><b>UGC NET CS 2020 (Testbook):</b> firewalls can filter packets on source IP, destination IP, TCP source port, UDP source port and TCP destination port → <b>all of them</b>.</li>
+        <li><b>IBPS SO IT Mains 2024 (memory-based, Adda247):</b> Q31 tool that blocks or allows ports like HTTP and SSH → <b>firewall</b>; Q52 firewall that monitors the state of every connection → <b>dynamic packet filtering firewall</b> (stateful); Q37 threat least controlled by a traditional firewall → <b>data theft by authorized internal users</b>; Q24 permit only approved entries, reject all others by default → <b>whitelisting</b>; Q26 private-to-public address translation → <b>NAT</b> (not VPN, proxy or firewall); Q23 NGFW "generation" → key says <b>third</b> ⚠️ (sources number generations differently: learn the key, but explain what an NGFW does in interviews).</li>
+        <li><b>IBPS SO IT Mains 2022 (memory-based):</b> Q48 practice NOT desirable → "Allowing unrestricted root login via SSH"; desirable: "Using a reverse proxy to hide server IP addresses", "Deploying servers in a DMZ ... for public-facing services".</li>
+        <li><b>SSC CGL Tier II 2023 (Oliveboard):</b> a firewall is "A security mechanism that filters and controls network traffic". <b>Adda247 practice MCQ:</b> the single controlled point between the internal and the untrusted network = <b>choke point</b>.</li>
+        <li><b>Numbers:</b> ESP = IP protocol <b>50</b>, AH = <b>51</b> (IANA); IKE = <b>UDP 500</b>, NAT traversal = <b>UDP 4500</b>; OpenVPN = <b>1194</b>; SSL/TLS VPNs usually <b>TCP 443</b>; Squid proxy usually <b>3128</b>; ICMP = 1, TCP = 6, UDP = 17, GRE = 47.</li>
+        <li><b>Facts:</b> AH = integrity + authentication, <b>no confidentiality</b>; ESP = confidentiality + integrity. Tunnel mode = new IP header, whole packet protected; transport mode = original header, payload protected. IPsec works at the <b>network layer</b>; early IPv6 standards said every node must support it, RFC 6434 (2011) changed that to "should" (Lesson 12).</li>
+      </ul>
+    </section>
+
+    <section class="block links-list" id="watch">
+      <h2>15. Watch more</h2>
+      <table>
+        <tr><th>Resource</th><th>What you'll see</th></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/security/what-is-a-firewall/" target="_blank" rel="noopener">Cloudflare Learning: What is a firewall?</a></td><td>An illustrated explainer of firewall types: proxy-based, stateful, next-generation, WAF. Found by search (the site blocks our automated reader).</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/access-management/what-is-a-vpn/" target="_blank" rel="noopener">Cloudflare Learning: What is a VPN?</a> · <a href="https://www.cloudflare.com/learning/network-layer/ipsec-vs-ssl-vpn/" target="_blank" rel="noopener">IPsec VPNs vs. SSL VPNs</a></td><td>How the encrypted tunnel works, and the two main VPN families. Found by search.</td></tr>
+        <tr><td><a href="https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/" target="_blank" rel="noopener">Cloudflare Learning: What is a reverse proxy?</a></td><td>Forward and reverse proxy diagrams side by side. Found by search.</td></tr>
+        <tr><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling" target="_blank" rel="noopener">MDN: Proxy servers and tunneling</a></td><td>Forward vs reverse proxies, the CONNECT method, X-Forwarded-For. Opened and checked.</td></tr>
+        <tr><td><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf" target="_blank" rel="noopener">NIST SP 800-41 Rev. 1: Guidelines on Firewalls and Firewall Policy (PDF)</a></td><td>The official guide this lesson uses. Section 2 explains every firewall type in plain language; Figure 3-2 shows a firewall with a DMZ. Opened and checked.</td></tr>
+        <tr><td><a href="https://www.youtube.com/results?search_query=firewall+vs+proxy+vs+VPN+explained" target="_blank" rel="noopener">YouTube search: "firewall vs proxy vs VPN explained"</a> · <a href="https://www.youtube.com/results?search_query=IPsec+tunnel+mode+vs+transport+mode" target="_blank" rel="noopener">"IPsec tunnel mode vs transport mode"</a></td><td>Many short animated comparisons. ⚠️ <b>Search links</b>: no specific video was verified.</td></tr>
+      </table>
+    </section>
+
+    <section class="block" id="revision">
+      <h2>16. Quick revision</h2>
+      <ol>
+        <li><b>Firewall</b> = allow/block by rules (IP, protocol, port, direction); first match wins; <b>default deny</b>. Types: <b>stateless</b> packet filter, <b>stateful</b> (state table), <b>application/proxy</b>, <b>NGFW</b> (apps + IPS), <b>WAF</b> (HTTP). Network vs <b>host-based</b> (Windows Defender Firewall); cloud <b>security groups</b> (stateful, allow-only). <b>DMZ</b> for public servers.</li>
+        <li>A firewall <b>cannot</b> read encrypted traffic, stop insiders, or replace antivirus. <b>NAT is not a firewall.</b></li>
+        <li><b>VPN</b> = encrypted tunnel: log in, agree keys, encrypt the inner packet inside an outer packet to the gateway. <b>Remote access</b> (one device) vs <b>site-to-site</b> (two networks, users unaware).</li>
+        <li><b>IPsec</b>: ESP encrypts (50), AH integrity only (51), IKE keys (UDP 500/4500). <b>Tunnel mode</b> = whole packet + new header (VPNs, gateways); <b>transport mode</b> = payload only (host to host). Also TLS VPNs (443) and WireGuard (UDP). A VPN hides traffic from the ISP, <b>not from the VPN provider</b>; not anonymity; keep HTTPS.</li>
+        <li><b>Forward proxy</b> works for clients (filter, cache, hide clients; HTTPS via CONNECT). <b>Reverse proxy</b> works for servers (TLS termination, load balancing, caching, WAF, hide servers). Proxy = per app, usually unencrypted; VPN = whole device, encrypted.</li>
+      </ol>
+    </section>
+
+    <section class="block" id="practice">
+      <h2>17. Practice</h2>
+      <p class="sub">Write your own answer first. The model answer only opens after you have written something.</p>
+      <p><a class="bank-link" style="margin-left:0" href="questions.html">📋 Want more? Open the full question bank: 64 interview, scenario, MCQ and true/false questions</a></p>
+
+      <div class="quiz-q written">
+        <b>Q1. (Definition)</b> What is a firewall? Name four things a basic firewall rule can check, and explain "default deny".
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">A firewall is a device or software between a trusted and an untrusted network that allows or blocks traffic using rules. A basic rule can check source IP, destination IP, protocol (TCP/UDP/ICMP), source/destination port and direction (inbound/outbound). Default deny means everything not explicitly allowed is blocked, so only the needed services (e.g. 443) are reachable.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q2. (Why / How)</b> How does a VPN work? Describe one packet's trip from a laptop in a café to a private office server, and give three benefits.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">The VPN client logs in to the office VPN gateway and both agree on keys; the laptop gets a virtual interface with an office address. The packet to the office server is encrypted whole and wrapped in an outer packet addressed to the gateway. The café Wi-Fi and ISP see only laptop ↔ gateway. The gateway decrypts it and delivers the original packet on the office LAN; replies return the same way. Benefits: secure remote access to private resources, protection on untrusted networks, connecting offices over the Internet, per-user access control (and websites see the VPN server's IP).</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q3. (Scenario)</b> You deploy a web app on a cloud server. Write the inbound rules for HTTPS, SSH (admin only) and a PostgreSQL database on another server. What happens to all other traffic?
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Web server: allow TCP 443 from anywhere (and 80 for a redirect); allow TCP 22 only from the admin's IP (/32). Database server: allow TCP 5432 only from the web/app servers. Everything else is blocked by default deny (security groups allow nothing that no rule allows). Security groups are stateful, so replies need no extra rules.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q4. (Difference)</b> Forward proxy vs reverse proxy: who does each act for, where does it sit, and give two jobs and one example of each.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Forward proxy: acts for clients, sits in front of users (company/school network edge), configured on the client side; jobs: filtering/logging, caching, hiding client IPs; example: an office proxy such as Squid. Reverse proxy: acts for servers, sits in front of a website's servers, clients don't know it's there; jobs: TLS termination, load balancing, caching, WAF, hiding backends; example: Nginx in front of app servers.</div>
+      </div>
+      <div class="quiz-q written">
+        <b>Q5. (Follow-up)</b> "What do you mean by tunnel mode?" Answer it, compare it with transport mode, and say which one a site-to-site VPN uses.
+        <textarea placeholder="Type your answer…"></textarea>
+        <button class="check">Check with model answer</button>
+        <div class="feedback explain">Tunnel mode is an IPsec mode that encrypts the entire original IP packet (header + data) and places it inside a new IP packet whose header carries the tunnel endpoints (e.g. two gateways), hiding the real source and destination. Transport mode keeps the original IP header and protects only the payload; less overhead, host-to-host, not NAT-friendly. A site-to-site VPN uses tunnel mode (RFC 4301 requires it when either end is a security gateway).</div>
+      </div>
+
+      <div class="quiz-q" data-answer="b">
+        <b>M1.</b> A firewall that keeps a table of open connections and lets in replies only to connections started from inside is a:
+        <div class="opts"><button data-k="a">(a) stateless packet filter</button><button data-k="b">(b) stateful inspection firewall</button><button data-k="c">(c) forward proxy</button><button data-k="d">(d) VPN gateway</button></div>
+        <div class="feedback explain">Answer: <b>(b)</b>. Stateful inspection (also called dynamic packet filtering) keeps a state table; a stateless filter has no memory.</div>
+      </div>
+      <div class="quiz-q" data-answer="c">
+        <b>M2.</b> In IPsec, which protocol provides encryption (confidentiality)?
+        <div class="opts"><button data-k="a">(a) AH</button><button data-k="b">(b) IKE</button><button data-k="c">(c) ESP</button><button data-k="d">(d) ICMP</button></div>
+        <div class="feedback explain">Answer: <b>(c) ESP</b>. AH gives integrity only; IKE sets up keys.</div>
+      </div>
+      <div class="quiz-q" data-answer="d">
+        <b>M3.</b> A layer-4 firewall (it can see headers up to the transport layer) CANNOT:
+        <div class="opts"><button data-k="a">(a) block all ICMP traffic</button><button data-k="b">(b) block HTTP traffic at night</button><button data-k="c">(c) block incoming traffic from one IP address</button><button data-k="d">(d) block TCP traffic from one particular user on a shared multi-user computer</button></div>
+        <div class="feedback explain">Answer: <b>(d)</b>. All users of one machine share its IP address; no header up to layer 4 identifies the user (GATE CSE 2011).</div>
+      </div>
+    </section>
+
+    <p style="margin-top:40px"><a href="../37-encryption-hashing/">← Lesson 37</a> · <a href="../../index.html">All lessons</a> · Next: <a href="../39-network-attacks/"><b>Lesson 39: Common Attacks (DoS, MITM, Phishing…) →</b></a></p>
+  </main>
+</div>
+
+<footer>CN Visual Guide · Learn Computer Networks step by step, for placements &amp; interviews.</footer>
+
+<script src="../../assets/js/engine.js"></script>
+<script src="scenes.js"></script>
+<script>mountScenes(SCENES); mountQuiz();</script>
+</body>
+</html>
